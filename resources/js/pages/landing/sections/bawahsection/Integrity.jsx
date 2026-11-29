@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { IntegrityBackdrop } from '../../../../components/backdrops';
 
 // TODO: ganti dengan nomor WhatsApp pengaduan resmi desa (format 62xxxxxxxxxx).
 const WHATSAPP_URL = 'https://wa.me/62XXXXXXXXXX';
@@ -8,8 +9,9 @@ const btn =
 
 export default function Integrity() {
     return (
-        <section aria-labelledby="integritas-judul" className="bg-canvas px-5 pt-16 sm:px-10 sm:pt-20">
-            <div className="mx-auto grid max-w-[1120px] items-center gap-10 rounded-3xl bg-navy p-6 shadow-[0_24px_60px_-28px_rgba(24,50,75,0.55)] sm:p-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-14">
+        <section aria-labelledby="integritas-judul" className="relative overflow-hidden bg-surface px-5 pt-16 sm:px-10 sm:pt-20">
+            <IntegrityBackdrop />
+            <div className="relative mx-auto grid max-w-[1120px] items-center gap-10 rounded-3xl bg-navy p-6 shadow-[0_24px_60px_-28px_rgba(24,50,75,0.55)] sm:p-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-14">
                 {/* Kolom kiri */}
                 <div className="min-w-0">
                     <span className="inline-flex items-center gap-2 rounded-full bg-alert px-3 py-1.5 text-[11px] font-bold tracking-[0.08em] text-white">

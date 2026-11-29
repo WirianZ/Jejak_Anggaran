@@ -38,7 +38,7 @@ export default function TransTabs({ tabs = TABS }) {
                     role="tablist"
                     aria-label="Rincian anggaran desa"
                     onKeyDown={handleKeyDown}
-                    className="mx-auto flex w-max gap-1.5 rounded-2xl border border-line bg-white p-1.5 shadow-[0_2px_8px_rgba(24,50,75,0.06)]"
+                    className="mx-auto flex w-max gap-1 rounded-xl border border-line bg-white p-1 shadow-[0_2px_8px_rgba(24,50,75,0.06)]"
                 >
                     {tabs.map(({ id, label, icon: Icon }, idx) => {
                         const isActive = id === active.id;
@@ -53,13 +53,13 @@ export default function TransTabs({ tabs = TABS }) {
                                 aria-controls={`panel-${id}`}
                                 tabIndex={isActive ? 0 : -1}
                                 onClick={() => setActiveId(id)}
-                                className={`inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-4 text-[13px] font-semibold transition-colors focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 ${
+                                className={`inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 ${
                                     isActive
                                         ? 'bg-[#18324B] text-white'
                                         : 'text-body hover:bg-surface hover:text-navy'
                                 }`}
                             >
-                                <Icon className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
+                                <Icon className="h-3.5 w-3.5" strokeWidth={1.9} aria-hidden="true" />
                                 {label}
                             </button>
                         );
@@ -73,7 +73,7 @@ export default function TransTabs({ tabs = TABS }) {
                 role="tabpanel"
                 aria-labelledby={`tab-${active.id}`}
                 tabIndex={0}
-                className="mt-6 focus:outline-none"
+                className="mt-4 focus:outline-none"
             >
                 {active.panel()}
             </div>

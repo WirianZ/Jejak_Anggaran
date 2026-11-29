@@ -6,12 +6,12 @@ export default function PhotoCard({ photo }) {
 
     return (
         <figure className="overflow-hidden rounded-2xl border border-line bg-white">
-            <div className="relative aspect-[4/3] bg-gradient-to-br from-soft to-surface">
+            <div className="relative aspect-[16/10] bg-gradient-to-br from-soft to-surface">
                 {src ? (
                     <img src={src} alt={title} loading="lazy" className="h-full w-full object-cover" />
                 ) : (
                     <div className="grid h-full w-full place-items-center text-primary-dark/50" aria-hidden="true">
-                        <Camera className="h-8 w-8" strokeWidth={1.5} />
+                        <Camera className="h-6 w-6" strokeWidth={1.5} />
                     </div>
                 )}
                 {pending && (
@@ -22,16 +22,16 @@ export default function PhotoCard({ photo }) {
                 )}
             </div>
 
-            <figcaption className="p-3.5">
-                <p className="text-[13px] font-bold leading-snug text-navy">{title}</p>
-                <div className="mt-2.5 flex items-center gap-2">
-                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-soft text-[11px] font-extrabold text-primary-dark" aria-hidden="true">
+            <figcaption className="p-3">
+                <p className="text-xs font-bold leading-snug text-navy">{title}</p>
+                <div className="mt-2 flex items-center gap-2">
+                    <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-soft text-[10px] font-extrabold text-primary-dark" aria-hidden="true">
                         {initial}
                     </span>
-                    <span className="truncate text-xs font-semibold text-navy">{user}</span>
+                    <span className="truncate text-[11px] font-semibold text-navy">{user}</span>
                 </div>
-                <p className="mt-1.5 flex items-center gap-1.5 text-xs text-body">
-                    <MapPin className="h-3.5 w-3.5 shrink-0 text-primary-dark" strokeWidth={2} aria-hidden="true" />
+                <p className="mt-1 flex items-center gap-1.5 text-[11px] text-body">
+                    <MapPin className="h-3 w-3 shrink-0 text-primary-dark" strokeWidth={2} aria-hidden="true" />
                     <span className="truncate">{location}</span>
                 </p>
             </figcaption>

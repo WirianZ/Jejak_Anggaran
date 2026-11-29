@@ -1,4 +1,5 @@
 import { Clock, BadgeCheck, Landmark, HardHat } from 'lucide-react';
+import { InfoStripBackdrop, InfoStripConnector } from '../../../../components/backdrops';
 
 // Data contoh. Ganti dengan data asli, atau kirim lewat props `items` dari Laravel (props Inertia).
 const DEFAULT_ITEMS = [
@@ -34,7 +35,7 @@ const DEFAULT_ITEMS = [
 
 function InfoCard({ label, value, note, icon: Icon }) {
     return (
-        <article className="flex h-full flex-col rounded-2xl border border-line bg-white px-4 py-4 shadow-[0_2px_8px_rgba(24,50,75,0.06)] transition-all duration-300 hover:-translate-y-0.5 hover:border-primary hover:shadow-[0_18px_36px_-18px_rgba(24,50,75,0.3),0_2px_6px_rgba(24,50,75,0.06)]">
+        <article className="relative flex h-full flex-col rounded-2xl border border-line bg-white px-4 py-4 shadow-[0_2px_8px_rgba(24,50,75,0.06)] transition-all duration-300 hover:-translate-y-0.5 hover:border-primary hover:shadow-[0_18px_36px_-18px_rgba(24,50,75,0.3),0_2px_6px_rgba(24,50,75,0.06)]">
             <div className="flex items-start justify-between gap-3">
                 <h3 className="text-[10px] font-bold uppercase leading-tight tracking-[0.08em] text-body">
                     {label}
@@ -57,9 +58,11 @@ function InfoCard({ label, value, note, icon: Icon }) {
 
 export default function InfoStrip({ items = DEFAULT_ITEMS }) {
     return (
-        <section aria-label="Informasi layanan dan anggaran desa" className="bg-white pb-8 pt-12">
-            <div className="mx-auto max-w-[1280px] px-5 sm:px-10">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section aria-label="Informasi layanan dan anggaran desa" className="relative overflow-hidden bg-surface pb-8 pt-12">
+            <InfoStripBackdrop />
+            <div className="relative mx-auto max-w-[1280px] px-5 sm:px-10">
+                <div className="relative grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <InfoStripConnector />
                     {items.map((item) => (
                         <InfoCard key={item.id} {...item} />
                     ))}

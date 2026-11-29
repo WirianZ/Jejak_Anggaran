@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FaqBackdrop } from '../../../../components/backdrops';
 
 const FAQS = [
     {
@@ -28,8 +29,9 @@ export default function Faq() {
     const [open, setOpen] = useState(0);
 
     return (
-        <section id="faq" aria-labelledby="faq-judul" className="bg-canvas px-5 pb-20 pt-16 sm:px-10 sm:pb-24 sm:pt-20">
-            <div className="mx-auto max-w-[860px]">
+        <section id="faq" aria-labelledby="faq-judul" className="relative -mt-px overflow-hidden bg-gradient-to-b from-surface to-soft px-5 pb-20 pt-16 sm:px-10 sm:pb-24 sm:pt-20">
+            <FaqBackdrop />
+            <div className="relative mx-auto max-w-[860px]">
                 <header className="text-center">
                     <span className="inline-block rounded-full border border-edge bg-soft px-3.5 py-1.5 text-xs font-bold tracking-[0.08em] text-navy">
                         PUSAT BANTUAN WARGA

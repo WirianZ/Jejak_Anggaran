@@ -16,8 +16,8 @@ const TILES = {
 };
 
 function markerIcon(color, selected) {
-    const size = selected ? 36 : 28;
-    const ring = selected ? `,0 0 0 6px ${color}40` : '';
+    const size = selected ? 30 : 24;
+    const ring = selected ? `,0 0 0 5px ${color}40` : '';
     return L.divIcon({
         className: '', // hilangkan kotak putih bawaan leaflet
         iconSize: [size, size],
@@ -89,7 +89,7 @@ export default function RadarMap({ projects, selectedId, onSelect, className = '
         const map = mapRef.current;
         if (!map || projects.length === 0) return;
         const bounds = L.latLngBounds(projects.map((p) => [p.lat, p.lng]));
-        map.fitBounds(bounds, { padding: [56, 56], maxZoom: 16 });
+        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 16 });
     }, [projects]);
 
     // 5) geser peta bila proyek terpilih berada di luar layar
@@ -103,14 +103,14 @@ export default function RadarMap({ projects, selectedId, onSelect, className = '
 
     return (
         // isolate: menjaga z-index internal leaflet agar tidak menimpa navbar
-        <div className={`relative isolate overflow-hidden rounded-[20px] border border-line bg-surface shadow-[0_2px_8px_rgba(24,50,75,0.06)] ${className}`}>
+        <div className={`relative isolate overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_2px_8px_rgba(24,50,75,0.06)] ${className}`}>
             <div ref={containerRef} role="region" aria-label="Peta lokasi pembangunan desa" className="h-full w-full" />
 
             {/* Tombol mode peta */}
             <div
                 role="group"
                 aria-label="Mode peta"
-                className="absolute right-3 top-3 z-[1000] flex gap-1 rounded-xl border border-line bg-white p-1 shadow-[0_4px_16px_rgba(24,50,75,0.15)]"
+                className="absolute right-2.5 top-2.5 z-[1000] flex gap-1 rounded-xl border border-line bg-white p-1 shadow-[0_4px_16px_rgba(24,50,75,0.15)]"
             >
                 {MODES.map(({ id, label, icon: Icon }) => {
                     const active = mode === id;
@@ -120,7 +120,7 @@ export default function RadarMap({ projects, selectedId, onSelect, className = '
                             type="button"
                             aria-pressed={active}
                             onClick={() => setMode(id)}
-                            className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary ${
+                            className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-semibold transition-colors focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary ${
                                 active ? 'bg-[#18324B] text-white' : 'text-body hover:bg-surface hover:text-navy'
                             }`}
                         >
@@ -132,10 +132,10 @@ export default function RadarMap({ projects, selectedId, onSelect, className = '
             </div>
 
             {/* Legenda */}
-            <div className="absolute bottom-3 left-3 z-[1000] flex gap-3 rounded-xl border border-line bg-white/95 px-3 py-2 text-[11px] font-semibold text-navy shadow-[0_4px_16px_rgba(24,50,75,0.15)]">
+            <div className="absolute bottom-2.5 left-2.5 z-[1000] flex gap-2.5 rounded-xl border border-line bg-white/95 px-2.5 py-1.5 text-[10px] font-semibold text-navy shadow-[0_4px_16px_rgba(24,50,75,0.15)]">
                 {Object.entries(STATUS_META).map(([id, m]) => (
                     <span key={id} className="inline-flex items-center gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: m.color }} aria-hidden="true" />
+                        <span className="h-2 w-2 rounded-full" style={{ backgroundColor: m.color }} aria-hidden="true" />
                         {m.label}
                     </span>
                 ))}

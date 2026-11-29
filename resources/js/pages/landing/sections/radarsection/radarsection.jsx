@@ -5,6 +5,7 @@ import ProjectList from './projectlist';
 import ProjectDetail from './projectdetail';
 import UploadCard from './uploadcard';
 import { sampleDocs, sampleProjects } from './radardata';
+import { RadarBackdrop } from '../../../../components/backdrops';
 
 // Semua prop opsional. Kirim dari Laravel lewat Inertia bila data sudah dinamis.
 // submitUrl: endpoint POST untuk unggah foto (kosong = mode demo).
@@ -37,24 +38,25 @@ export default function RadarSection({ projects = sampleProjects, photos: initia
     };
 
     // Tinggi peta dan daftar proyek disamakan di layar besar
-    const BOX = 'lg:h-[560px]';
+    const BOX = 'lg:h-[420px]';
 
     return (
         <section
             id="radar-pembangunan"
             aria-labelledby="radar-title"
-            className="relative overflow-hidden bg-white py-16 sm:py-20 lg:py-24"
+            className="relative -mt-px overflow-hidden bg-gradient-to-b from-soft to-surface pb-10 pt-6 sm:pb-12 sm:pt-8 lg:pb-10 lg:pt-8"
         >
-            <div className="mx-auto max-w-[1280px] px-5 sm:px-10">
+            <RadarBackdrop />
+            <div className="relative mx-auto max-w-[1280px] px-5 sm:px-10">
                 <RadarHeader projectCount={projects.length} photoCount={photos.length} onUploadClick={goToUpload} />
 
                 {/* Urutan di mobile: peta, daftar, detail, unggah. Di desktop: 2 kolom x 2 baris */}
-                <div className="mt-12 grid grid-cols-1 gap-6 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start xl:grid-cols-[minmax(0,1fr)_420px]">
+                <div className="mt-5 grid grid-cols-1 gap-4 lg:mt-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start xl:grid-cols-[minmax(0,1fr)_380px]">
                     <RadarMap
                         projects={filtered}
                         selectedId={selected?.id}
                         onSelect={setSelectedId}
-                        className={`h-[360px] sm:h-[460px] ${BOX} lg:col-start-1 lg:row-start-1`}
+                        className={`h-[300px] sm:h-[360px] ${BOX} lg:col-start-1 lg:row-start-1`}
                     />
 
                     <ProjectList
@@ -64,7 +66,7 @@ export default function RadarSection({ projects = sampleProjects, photos: initia
                         counts={counts}
                         selectedId={selected?.id}
                         onSelect={setSelectedId}
-                        className={`max-h-[560px] ${BOX} lg:col-start-2 lg:row-start-1`}
+                        className={`max-h-[420px] ${BOX} lg:col-start-2 lg:row-start-1`}
                     />
 
                     <div className="lg:col-start-1 lg:row-start-2">

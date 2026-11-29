@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { FooterBackdrop } from '../../../../components/backdrops';
 
 // TODO: ganti dengan data kantor desa yang sebenarnya.
 const KONTAK = {
@@ -62,8 +63,9 @@ function Info({ icon, children }) {
 
 export default function Footer() {
     return (
-        <footer className="border-t border-edge bg-soft px-5 pb-8 pt-14 sm:px-10">
-            <div className="mx-auto max-w-[1120px]">
+        <footer className="relative overflow-hidden border-t border-edge bg-soft px-5 pb-8 pt-14 sm:px-10">
+            <FooterBackdrop />
+            <div className="relative mx-auto max-w-[1120px]">
                 <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr] lg:gap-12">
                     {/* Brand */}
                     <div className="sm:col-span-2 lg:col-span-1">

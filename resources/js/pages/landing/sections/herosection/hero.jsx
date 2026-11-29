@@ -1,11 +1,22 @@
 import { useState } from 'react';
 import { Link } from '@inertiajs/react';
-import { FileSearch, Scale, ClipboardList, ArrowRight, Search, MailCheck } from 'lucide-react';
+import {
+    FileSearch, Scale, ClipboardList, ArrowRight, Search, MailCheck,
+    Inbox, ShieldCheck, Cog, BadgeCheck, LifeBuoy, Lock, Check,
+} from 'lucide-react';
+import { HeroBackdrop } from '../../../../components/backdrops';
 
 const BENEFITS = [
     { label: 'Analisis dokumen', icon: FileSearch },
     { label: 'Perbandingan harga', icon: Scale },
     { label: 'Laporan ringkas', icon: ClipboardList },
+];
+
+const STEPS = [
+    { title: 'Diterima', desc: 'Pengajuan sudah masuk ke sistem desa', icon: Inbox },
+    { title: 'Verifikasi', desc: 'Petugas sedang memeriksa kelengkapan berkas', icon: ShieldCheck },
+    { title: 'Diproses', desc: 'Surat sedang disusun dan ditandatangani', icon: Cog },
+    { title: 'Selesai', desc: 'Surat siap diambil atau diunduh', icon: BadgeCheck },
 ];
 
 const btnPrimary =
@@ -21,6 +32,9 @@ function TrackCard() {
     const [sessionCode, setSessionCode] = useState('');
     const [ticketCode, setTicketCode] = useState('');
     const [error, setError] = useState('');
+    const [checkedCode, setCheckedCode] = useState('');
+    // Contoh: tahap ke-2 (index 1) sedang berjalan. Ganti dengan data dari backend.
+    const [activeStep] = useState(1);
 
     const handleCheck = (e) => {
         e.preventDefault();
@@ -29,6 +43,7 @@ function TrackCard() {
             return;
         }
         setError('');
+        setCheckedCode(sessionCode.trim());
         // TODO: hubungkan ke backend, mis. router.get('/lacak', { kode: sessionCode.trim(), tiket: ticketCode.trim() })
         console.log('Lacak pengajuan:', { sessionCode: sessionCode.trim(), ticketCode: ticketCode.trim() });
     };
@@ -37,7 +52,7 @@ function TrackCard() {
         <section
             id="lacak-berkas"
             aria-labelledby="lacak-title"
-            className="relative w-full max-w-[460px] rounded-[18px] border border-line bg-white p-6 shadow-[0_30px_60px_-28px_rgba(24,50,75,0.35),0_2px_8px_rgba(24,50,75,0.06)]"
+            className="relative flex w-full max-w-[460px] flex-col rounded-[18px] border border-line bg-white p-5 shadow-[0_30px_60px_-28px_rgba(24,50,75,0.35),0_2px_8px_rgba(24,50,75,0.06)]"
         >
             <div className="flex items-center justify-between gap-3">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D5E5F4] bg-soft px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-navy">
@@ -58,7 +73,7 @@ function TrackCard() {
                 </div>
             </div>
 
-            <form onSubmit={handleCheck} className="mt-6" noValidate>
+            <form onSubmit={handleCheck} className="mt-4" noValidate>
                 <label htmlFor="kode-sesi" className="block text-[10px] font-bold uppercase tracking-[0.08em] text-body">
                     Nomor Sesi / Kode Tiket Pemohonan
                 </label>
@@ -91,7 +106,7 @@ function TrackCard() {
                     </p>
                 )}
 
-                <label htmlFor="kode-tiket" className="mt-5 block text-[10px] font-bold uppercase tracking-[0.08em] text-body">
+                <label htmlFor="kode-tiket" className="mt-3 block text-[10px] font-bold uppercase tracking-[0.08em] text-body">
                     Kode Tiket Permohonan
                 </label>
                 <input
@@ -104,17 +119,80 @@ function TrackCard() {
                     className={`${inputClass} mt-1.5`}
                 />
             </form>
+
+            {/* Pemisah */}
+            <div className="my-4 h-px w-full bg-gradient-to-r from-transparent via-line to-transparent" aria-hidden="true" />
+
+            {/* Tahapan (horizontal, ringkas) */}
+            <div className="flex items-center justify-between gap-3">
+                <h3 className="text-[10px] font-bold uppercase tracking-[0.08em] text-body">Tahapan Pengajuan</h3>
+                <span className="max-w-[55%] truncate rounded-full border border-[#D5E5F4] bg-soft px-2.5 py-1 text-[10px] font-bold text-navy">
+                    {checkedCode || 'Contoh tampilan'}
+                </span>
+            </div>
+
+            <ol className="mt-3 grid grid-cols-4">
+                {STEPS.map(({ title, icon: Icon }, i) => {
+                    const done = i < activeStep;
+                    const current = i === activeStep;
+                    const last = i === STEPS.length - 1;
+                    return (
+                        <li key={title} className="relative flex flex-col items-center text-center">
+                            {!last && (
+                                <span
+                                    aria-hidden="true"
+                                    className={`absolute left-1/2 top-[15px] h-px w-full ${done ? 'bg-primary' : 'bg-line'}`}
+                                />
+                            )}
+                            <span
+                                aria-hidden="true"
+                                className={`relative grid h-8 w-8 place-items-center rounded-[10px] border transition-colors ${
+                                    done
+                                        ? 'border-primary-dark bg-primary-dark text-white'
+                                        : current
+                                        ? 'border-primary bg-soft text-primary-dark ring-4 ring-primary/15'
+                                        : 'border-line bg-surface text-body/60'
+                                }`}
+                            >
+                                {done ? <Check className="h-4 w-4" strokeWidth={2.4} /> : <Icon className="h-4 w-4" strokeWidth={1.9} />}
+                            </span>
+                            <p className={`mt-1.5 text-[11px] font-bold leading-tight ${done || current ? 'text-navy' : 'text-body/70'}`}>
+                                {title}
+                            </p>
+                        </li>
+                    );
+                })}
+            </ol>
+
+            {/* Keterangan tahap aktif */}
+            <p className="mt-3 rounded-xl border border-line bg-surface px-3 py-2 text-xs leading-snug text-body" aria-live="polite">
+                <span className="font-bold text-navy">{STEPS[activeStep].title}:</span> {STEPS[activeStep].desc}
+            </p>
+
+            {/* Footer */}
+            <div className="mt-3 flex items-center justify-between gap-3">
+                <p className="flex items-center gap-1.5 text-[11px] text-body">
+                    <Lock className="h-3 w-3 text-primary-dark" aria-hidden="true" />
+                    Hanya bisa dilacak dengan kode tiket
+                </p>
+                <a
+                    href="#faq"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-navy transition-colors hover:text-primary-dark focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary"
+                >
+                    <LifeBuoy className="h-3.5 w-3.5" aria-hidden="true" />
+                    Bantuan
+                </a>
+            </div>
         </section>
     );
 }
 
 export default function Hero() {
     return (
-        <main className="relative overflow-hidden bg-white">
-            {/* dekorasi pucat */}
-            <div aria-hidden="true" className="absolute -right-[110px] -top-[60px] h-[480px] w-[480px] rounded-full bg-soft" />
+        <section aria-label="Beranda" className="relative overflow-hidden bg-gradient-to-b from-white to-surface">
+            <HeroBackdrop />
 
-            <div className="relative mx-auto flex max-w-[1280px] flex-wrap items-center gap-10 px-5 pb-10 pt-10 sm:px-10 lg:gap-14 lg:pb-8 lg:pt-10">
+            <div className="relative mx-auto flex max-w-[1280px] flex-wrap items-center gap-8 px-5 pb-6 pt-6 sm:px-10 lg:gap-14 lg:pb-4 lg:pt-6">
                 {/* Kolom kiri */}
                 <div className="min-w-0 max-w-[580px] flex-[1_1_440px]">
                     <div className="inline-flex items-center gap-2 rounded-full border border-[#D5E5F4] bg-soft px-3 py-1.5">
@@ -159,6 +237,6 @@ export default function Hero() {
                     <TrackCard />
                 </div>
             </div>
-        </main>
+        </section>
     );
 }
