@@ -4,7 +4,7 @@ import { Camera, CheckCircle2, ImagePlus, Send, X } from 'lucide-react';
 
 const MAX_MB = 5;
 const field =
-    'h-11 w-full rounded-xl border border-line bg-white px-3.5 text-sm text-navy placeholder:text-body/60 focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/20';
+    'h-9 w-full rounded-xl border border-line bg-white px-3 text-[13px] text-navy placeholder:text-body/60 focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/20';
 
 // submitUrl: endpoint Laravel (POST, multipart). Bila kosong, komponen berjalan mode demo
 // (foto hanya ditambahkan di tampilan, tidak dikirim ke server).
@@ -90,24 +90,24 @@ export default function UploadCard({ id = 'unggah-temuan', projects, defaultProj
         <section
             id={id}
             aria-labelledby="unggah-title"
-            className="scroll-mt-24 rounded-[20px] border border-line bg-white p-5 shadow-[0_2px_8px_rgba(24,50,75,0.06)] sm:p-6"
+            className="scroll-mt-24 rounded-2xl border border-line bg-white p-4 shadow-[0_2px_8px_rgba(24,50,75,0.06)] sm:p-5"
         >
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D5E5F4] bg-soft px-3 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-navy">
-                <Camera className="h-3.5 w-3.5 text-primary-dark" strokeWidth={2.2} aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D5E5F4] bg-soft px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-navy">
+                <Camera className="h-3 w-3 text-primary-dark" strokeWidth={2.2} aria-hidden="true" />
                 Partisipasi Warga
             </span>
 
-            <h3 id="unggah-title" className="mt-4 text-lg font-bold tracking-[-0.01em] text-navy">
+            <h3 id="unggah-title" className="mt-3 text-base font-bold tracking-[-0.01em] text-navy">
                 Unggah Temuan Foto
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-body">
+            <p className="mt-1 text-[13px] leading-snug text-body">
                 Melihat kondisi proyek di sekitarmu? Kirim foto beserta judul dan lokasinya. Foto akan
                 diperiksa perangkat desa sebelum tampil sebagai bukti lapangan.
             </p>
 
-            <form onSubmit={submit} className="mt-5 space-y-3.5">
+            <form onSubmit={submit} className="mt-3 space-y-2.5">
                 <label className="block">
-                    <span className="mb-1.5 block text-xs font-bold text-navy">Proyek</span>
+                    <span className="mb-1 block text-[11px] font-bold text-navy">Proyek</span>
                     <select value={projectId} onChange={(e) => setProjectId(e.target.value)} className={field}>
                         {projects.map((p) => (
                             <option key={p.id} value={p.id}>
@@ -119,10 +119,10 @@ export default function UploadCard({ id = 'unggah-temuan', projects, defaultProj
 
                 {/* Area pilih foto */}
                 <div>
-                    <span className="mb-1.5 block text-xs font-bold text-navy">Foto</span>
+                    <span className="mb-1 block text-[11px] font-bold text-navy">Foto</span>
                     {preview ? (
                         <div className="relative overflow-hidden rounded-xl border border-line">
-                            <img src={preview} alt="Pratinjau foto yang dipilih" className="aspect-[4/3] w-full object-cover" />
+                            <img src={preview} alt="Pratinjau foto yang dipilih" className="aspect-[16/9] w-full object-cover" />
                             <button
                                 type="button"
                                 onClick={clearFile}
@@ -133,27 +133,27 @@ export default function UploadCard({ id = 'unggah-temuan', projects, defaultProj
                             </button>
                         </div>
                     ) : (
-                        <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-primary/50 bg-surface px-4 py-7 text-center transition-colors hover:bg-soft focus-within:ring-[3px] focus-within:ring-primary/30">
-                            <ImagePlus className="h-6 w-6 text-primary-dark" strokeWidth={1.8} aria-hidden="true" />
-                            <span className="text-[13px] font-semibold text-navy">Pilih atau ambil foto</span>
-                            <span className="text-[11px] text-body">JPG, PNG, atau WEBP, maksimal {MAX_MB} MB</span>
+                        <label className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border border-dashed border-primary/50 bg-surface px-4 py-4 text-center transition-colors hover:bg-soft focus-within:ring-[3px] focus-within:ring-primary/30">
+                            <ImagePlus className="h-5 w-5 text-primary-dark" strokeWidth={1.8} aria-hidden="true" />
+                            <span className="text-xs font-semibold text-navy">Pilih atau ambil foto</span>
+                            <span className="text-[10px] text-body">JPG, PNG, atau WEBP, maksimal {MAX_MB} MB</span>
                             <input ref={inputRef} type="file" accept="image/*" onChange={onFile} className="sr-only" />
                         </label>
                     )}
                 </div>
 
                 <label className="block">
-                    <span className="mb-1.5 block text-xs font-bold text-navy">Judul foto</span>
+                    <span className="mb-1 block text-[11px] font-bold text-navy">Judul foto</span>
                     <input value={form.title} onChange={set('title')} maxLength={80} placeholder="Contoh: Saluran belum tersambung" className={field} />
                 </label>
 
                 <label className="block">
-                    <span className="mb-1.5 block text-xs font-bold text-navy">Lokasi pengambilan</span>
+                    <span className="mb-1 block text-[11px] font-bold text-navy">Lokasi pengambilan</span>
                     <input value={form.location} onChange={set('location')} maxLength={80} placeholder="Contoh: Dusun Krajan RT 03" className={field} />
                 </label>
 
                 <label className="block">
-                    <span className="mb-1.5 block text-xs font-bold text-navy">Nama pengunggah</span>
+                    <span className="mb-1 block text-[11px] font-bold text-navy">Nama pengunggah</span>
                     <input value={form.name} onChange={set('name')} maxLength={60} placeholder="Nama Anda" className={field} />
                 </label>
 
@@ -170,9 +170,9 @@ export default function UploadCard({ id = 'unggah-temuan', projects, defaultProj
                 <button
                     type="submit"
                     disabled={!canSubmit}
-                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-cta bg-cta px-5 text-sm font-semibold text-white transition-colors hover:border-cta-hover hover:bg-cta-hover focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-cta bg-cta px-4 text-[13px] font-semibold text-white transition-colors hover:border-cta-hover hover:bg-cta-hover focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                    <Send className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
+                    <Send className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
                     {sending ? 'Mengirim…' : 'Kirim Temuan'}
                 </button>
             </form>

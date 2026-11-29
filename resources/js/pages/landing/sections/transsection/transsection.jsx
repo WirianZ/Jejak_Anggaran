@@ -2,7 +2,8 @@ import { Landmark, Wallet, PiggyBank, TrendingUp, CheckCircle2, BadgeCheck } fro
 import TransparencyHeader from './transheader';
 import SummaryCard from './summarycard';
 import AllocationBar from './allocationbar';
-import TransTabs from './transtabs';   
+import TransTabs from './transtabs';
+import { TransparencyBackdrop } from '../../../../components/backdrops';
 import {
     budgetMeta,
     paguTotal,
@@ -55,12 +56,10 @@ export default function TransparencySection({
         <section
             id="transparansi-anggaran"
             aria-labelledby="transparansi-title"
-            // Mulai dari bg-surface agar menyambung dengan akhir gradient section katalog di atasnya
-            className="relative -mt-px overflow-hidden bg-surface py-16 sm:py-20 lg:py-24"
+            // Mulai dari white agar menyambung dengan akhir gradient section katalog di atasnya
+            className="relative -mt-px overflow-hidden bg-gradient-to-b from-white to-soft py-8 sm:py-10 lg:py-8"
         >
-            {/* dekorasi pucat, senada dengan hero & katalog */}
-            <div aria-hidden="true" className="absolute -right-[140px] top-[60px] h-[420px] w-[420px] rounded-full bg-soft/70" />
-            <div aria-hidden="true" className="absolute -left-[120px] bottom-[-100px] h-[360px] w-[360px] rounded-full bg-soft/60" />
+            <TransparencyBackdrop />
 
             <div className="relative mx-auto max-w-[1280px] px-5 sm:px-10">
                 <TransparencyHeader
@@ -70,17 +69,17 @@ export default function TransparencySection({
                     terminPdfUrl={meta.terminPdfUrl}
                 />
 
-                <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3 lg:mt-14">
+                <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3 lg:mt-5">
                     {cards.map(({ id, ...card }) => (
                         <SummaryCard key={id} {...card} />
                     ))}
                 </div>
 
-                <div className="mt-6">
+                <div className="mt-4">
                     <AllocationBar allocations={allocations} total={s.realisasi} />
                 </div>
 
-                <div className="mt-12 lg:mt-14">
+                <div className="mt-8 lg:mt-8">
                     <TransTabs />
                 </div>
 

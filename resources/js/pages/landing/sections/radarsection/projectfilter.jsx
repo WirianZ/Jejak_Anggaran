@@ -15,7 +15,7 @@ export default function ProjectFilter({ value, onChange, counts }) {
                         type="button"
                         aria-pressed={active}
                         onClick={() => onChange(id)}
-                        className={`inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary ${
+                        className={`inline-flex h-7 flex-1 items-center justify-center gap-1.5 rounded-lg text-[11px] font-semibold transition-colors focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary ${
                             active ? 'bg-white text-navy shadow-[0_1px_4px_rgba(24,50,75,0.12)]' : 'text-body hover:text-navy'
                         }`}
                     >
