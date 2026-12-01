@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link } from '@inertiajs/react';
 import { Menu, X } from 'lucide-react';
-import { useAuthModal } from './auth/authmodal';
 
 const NAV_LINKS = [
     { label: 'Layanan Surat', href: '#layanan-surat' },
@@ -16,7 +15,6 @@ const linkClass =
 
 export default function Navbar() {
     const [open, setOpen] = useState(false);
-    const { open: openAuth } = useAuthModal();
 
     return (
         <header className="sticky top-0 z-50 border-b border-line bg-white/90 backdrop-blur">
@@ -33,8 +31,18 @@ export default function Navbar() {
                 </nav>
 
                 <div className="hidden items-center gap-2 lg:flex">
-                    <button type="button" onClick={() => openAuth('login')} className="inline-flex h-9 items-center rounded-lg border border-line bg-white px-3.5 text-[13px] font-semibold text-navy transition-colors hover:border-primary hover:bg-surface focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary">Masuk</button>
-                    <button type="button" onClick={() => openAuth('register')} className="inline-flex h-9 items-center rounded-lg border border-cta bg-cta px-3.5 text-[13px] font-semibold text-white transition-colors hover:border-cta-hover hover:bg-cta-hover focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2">Daftar Akun Warga</button>
+                    <Link
+                        href="/login"
+                        className="inline-flex h-9 items-center rounded-lg border border-line bg-white px-3.5 text-[13px] font-semibold text-navy transition-colors hover:border-primary hover:bg-surface focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary"
+                    >
+                        Masuk
+                    </Link>
+                    <Link
+                        href="/register"
+                        className="inline-flex h-9 items-center rounded-lg border border-cta bg-cta px-3.5 text-[13px] font-semibold text-white transition-colors hover:border-cta-hover hover:bg-cta-hover focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
+                    >
+                        Daftar Akun Warga
+                    </Link>
                 </div>
 
                 <button
@@ -59,8 +67,12 @@ export default function Navbar() {
                         ))}
                     </nav>
                     <div className="mt-3 grid grid-cols-2 gap-2.5">
-                        <button type="button" onClick={() => { setOpen(false); openAuth('login'); }} className="inline-flex h-11 items-center justify-center rounded-xl border border-line text-sm font-semibold text-navy">Masuk</button>
-                        <button type="button" onClick={() => { setOpen(false); openAuth('register'); }} className="inline-flex h-11 items-center justify-center rounded-xl bg-cta text-sm font-semibold text-white">Daftar Akun Warga</button>
+                        <Link href="/login" className="inline-flex h-11 items-center justify-center rounded-xl border border-line text-sm font-semibold text-navy">
+                            Masuk
+                        </Link>
+                        <Link href="/register" className="inline-flex h-11 items-center justify-center rounded-xl bg-cta text-sm font-semibold text-white">
+                            Daftar Akun Warga
+                        </Link>
                     </div>
                 </div>
             )}
