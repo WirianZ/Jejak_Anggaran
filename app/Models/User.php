@@ -10,6 +10,10 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
+    public const ROLE_ADMIN = 1;
+    public const ROLE_WARGA = 2;
+    public const ROLE_PEGAWAI = 3;
+
     protected $table = 'users';
     protected $primaryKey = 'id_user';
 
@@ -46,4 +50,15 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Role::class, 'id_role', 'id_role');
     }
+
+    public function isPegawai(): bool
+    {
+        return in_array($this->id_role, [self::ROLE_ADMIN, self::ROLE_PEGAWAI]);
+    }
+
+    public function dashboardUrl(): string
+    {
+        return $this->isPegawai() ? '/dashboard/pegawai' : '/dashboard/warga';
+    }
+    
 }
