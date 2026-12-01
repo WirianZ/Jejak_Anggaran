@@ -1,7 +1,6 @@
 import './bootstrap';
 import { createInertiaApp } from '@inertiajs/react';
 import { createRoot } from 'react-dom/client';
-import { AuthModalProvider } from './components/auth/authmodal';
 
 createInertiaApp({
     resolve: (name) => {
@@ -17,10 +16,6 @@ createInertiaApp({
         return page;
     },
     setup({ el, App, props }) {
-        createRoot(el).render(
-            <AuthModalProvider initialMode={props.initialPage.props.authModal ?? null}>
-                <App {...props} />
-            </AuthModalProvider>
-        );
+        createRoot(el).render(<App {...props} />);
     },
 });

@@ -4,6 +4,9 @@ const ICON_PATHS = {
     id: <><rect x="3" y="5" width="18" height="14" rx="2.5" /><circle cx="9" cy="11" r="2" /><path d="M6.5 16c.6-1.4 1.6-2 2.5-2s1.9.6 2.5 2M14 10h4M14 13.5h3" /></>,
     user: <><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" /></>,
     phone: <><path d="M6.5 3h2.8l1.4 4-2 1.3a11 11 0 0 0 5 5l1.3-2 4 1.4v2.8a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4.5 5.2 2 2 0 0 1 6.5 3z" /></>,
+    mail: <><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M4 7l8 6 8-6" /></>,
+    pin: <><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></>,
+    key: <><circle cx="8" cy="15" r="4" /><path d="M11 12l8-8M16 7l2.5 2.5M14 9l2 2" /></>,
     lock: <><rect x="5" y="11" width="14" height="9" rx="2.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>,
 };
 
@@ -17,18 +20,21 @@ function LeadingIcon({ name }) {
 }
 
 export const inputClass = (error) =>
-    `h-[46px] w-full rounded-xl border bg-white px-4 text-[15px] text-navy placeholder:text-[#94A3B8] transition-colors focus:outline-none focus:ring-[3px] ${
+    `h-[46px] w-full rounded-xl border bg-white px-4 text-[15px] text-navy placeholder:text-[#94A3B8] transition-colors focus:outline-none focus:ring-[3px] read-only:cursor-not-allowed read-only:bg-surface read-only:text-muted ${
         error
             ? 'border-alert focus:ring-alert/25'
             : 'border-edge hover:border-primary focus:border-primary-dark focus:ring-primary/30'
     }`;
 
-function Wrapper({ id, label, error, hint, children }) {
+function Wrapper({ id, label, error, hint, aside, children }) {
     return (
         <div>
-            <label htmlFor={id} className="mb-2 block text-sm font-semibold text-navy">
-                {label}
-            </label>
+            <div className="mb-2 flex items-center justify-between gap-3">
+                <label htmlFor={id} className="block text-sm font-semibold text-navy">
+                    {label}
+                </label>
+                {aside}
+            </div>
             {children}
             {error ? (
                 <p id={`${id}-error`} role="alert" className="mt-2 text-[13px] font-medium text-alert">
@@ -47,9 +53,9 @@ function Wrapper({ id, label, error, hint, children }) {
 
 const describedBy = (id, error, hint) => (error ? `${id}-error` : hint ? `${id}-hint` : undefined);
 
-export function TextField({ id, label, error, hint, icon, ...props }) {
+export function TextField({ id, label, error, hint, icon, aside, className = '', ...props }) {
     return (
-        <Wrapper id={id} label={label} error={error} hint={hint}>
+        <Wrapper id={id} label={label} error={error} hint={hint} aside={aside}>
             <div className="relative">
                 <LeadingIcon name={icon} />
                 <input
@@ -57,7 +63,7 @@ export function TextField({ id, label, error, hint, icon, ...props }) {
                     name={id}
                     aria-invalid={error ? 'true' : undefined}
                     aria-describedby={describedBy(id, error, hint)}
-                    className={`${inputClass(error)} ${icon ? 'pl-11' : ''}`}
+                    className={`${inputClass(error)} ${icon ? 'pl-11' : ''} ${className}`}
                     {...props}
                 />
             </div>
@@ -65,11 +71,11 @@ export function TextField({ id, label, error, hint, icon, ...props }) {
     );
 }
 
-export function PasswordField({ id, label, error, hint, icon = 'lock', ...props }) {
+export function PasswordField({ id, label, error, hint, aside, icon = 'lock', ...props }) {
     const [show, setShow] = useState(false);
 
     return (
-        <Wrapper id={id} label={label} error={error} hint={hint}>
+        <Wrapper id={id} label={label} error={error} hint={hint} aside={aside}>
             <div className="relative">
                 <LeadingIcon name={icon} />
                 <input
