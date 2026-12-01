@@ -39,7 +39,7 @@ class AuthController extends Controller
         ]);
 
         $user = User::create([
-            'id_role' => 2, // role "User"
+            'id_role' => User::ROLE_WARGA, // role "User"
             'nik' => $data['nik'],
             'nama_lengkap' => $data['nama'],
             'no_hp' => $data['nohp'] ?? null,
@@ -49,7 +49,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect('/');
+        return redirect()->route('dashboard');
     }
 
     public function logout(Request $request)

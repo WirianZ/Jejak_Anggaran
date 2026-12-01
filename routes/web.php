@@ -8,11 +8,37 @@ Route::get('/', function () {
     return Inertia::render('landing/home');
 });
 
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login')->middleware('guest');
-Route::post('/login', [AuthController::class, 'login'])->middleware('guest');
-Route::post('/register', [AuthController::class, 'register'])->middleware('guest');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', fn () => Inertia::render('auth/login'))->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::get('/register', fn () => Inertia::render('auth/register'));
+    Route::post('/register', [AuthController::class, 'register']);
+});
+
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-Route::get('/login', fn () => Inertia::render('auth/login'));
-Route::get('/register', fn () => Inertia::render('auth/register'));
-Route::get('/dashboard', fn () => Inertia::render('dashboard/home'));
-Route::get('/profile', fn () => Inertia::render('profile/home'));
+
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', function () {
+        return redirect(auth()->user()->dashboardUrl());
+    })->name('dashboard');
+
+    Route::get('/dashboard/pegawai', function () {
+        return Inertia::render('dashboard/pegawai', [
+            'user' => [
+                'nama_lengkap' => auth()->user()->nama_lengkap,
+                'role' => auth()->user()->role->nama,
+            ],
+        ]);
+    })->middleware('role:pegawai');
+
+    Route::get('/dashboard/warga', function () {
+        return Inertia::render('dashboard/warga', [
+            'user' => [
+                'nama_lengkap' => auth()->user()->nama_lengkap,
+                'role' => auth()->user()->role->nama,
+            ],
+        ]);
+    })->middleware('role:warga');
+
+    Route::get('/profile', fn () => Inertia::render('profile/home'));
+});
