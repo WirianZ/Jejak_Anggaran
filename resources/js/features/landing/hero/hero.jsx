@@ -4,7 +4,7 @@ import {
     FileSearch, Scale, ClipboardList, ArrowRight, Search, MailCheck,
     Inbox, ShieldCheck, Cog, BadgeCheck, LifeBuoy, Lock, Check,
 } from 'lucide-react';
-import { HeroBackdrop } from '../../../../components/backdrops';
+import { HeroBackdrop } from '../../../components/ui/backdrops';
 
 const BENEFITS = [
     { label: 'Analisis dokumen', icon: FileSearch },

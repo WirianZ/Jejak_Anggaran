@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useForm, usePage } from '@inertiajs/react';
 import AuthLayout from '../../components/auth/authlayout';
 import LupaAkunModal from '../../components/auth/lupaakunmodal';
-import { PasswordField, TextField, digitsOnly, submitClass } from '../../components/auth/field';
+import { PasswordField, TextField, digitsOnly, submitClass } from '../../components/ui/field';
 
 const PESAN_DAFTAR_BERHASIL = 'Pendaftaran berhasil. Silakan masuk dengan NIK dan kata sandi Anda.';
 

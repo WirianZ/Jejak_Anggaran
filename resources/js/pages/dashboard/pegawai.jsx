@@ -1,5 +1,5 @@
 import { Head } from '@inertiajs/react';
-import DashboardNavbar from '../../components/dashboard/dashboardnavbar';
+import DashboardNavbar from '../../components/layout/dashboardnavbar';
 
 // Dashboard pegawai (placeholder): navbar sudah ada, isi halaman masih kosong.
 export default function DashboardPegawai({ user }) {

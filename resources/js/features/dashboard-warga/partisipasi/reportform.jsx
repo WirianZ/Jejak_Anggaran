@@ -3,7 +3,7 @@ import { router } from '@inertiajs/react';
 import { CheckCircle2, Send } from 'lucide-react';
 import FormField, { inputClass } from './formfield';
 import PhotoField from './photofield';
-import { submitClass } from '../../../components/auth/field';
+import { submitClass } from '../../../components/ui/field';
 
 // Form laporan warga. submitUrl kosong = mode demo (tidak dikirim ke server).
 // Saat dikirim ke Laravel, field yang dikirim: project_id, catatan, lokasi, foto (multipart).

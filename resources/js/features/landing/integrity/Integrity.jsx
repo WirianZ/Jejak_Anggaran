@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { IntegrityBackdrop } from '../../../../components/backdrops';
+import { IntegrityBackdrop } from '../../../components/ui/backdrops';
 
 // TODO: ganti dengan nomor WhatsApp pengaduan resmi desa (format 62xxxxxxxxxx).
 const WHATSAPP_URL = 'https://wa.me/62XXXXXXXXXX';

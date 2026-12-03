@@ -1,7 +1,7 @@
 import CatalogHeader from './catalogheader';
 import CatalogCard from './catalogcard';
 import { letterServices } from './catalogdata';
-import { CatalogBackdrop } from '../../../../components/backdrops';
+import { CatalogBackdrop } from '../../../components/ui/backdrops';
 
 export default function ECatalogSection() {
     const handleSubmit = (data) => {

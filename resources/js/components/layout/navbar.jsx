@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from '@inertiajs/react';
-import Brand from './nav/brand';
-import { NavShell, NavMenuButton, MobilePanel, navLinkClass } from './nav/navshell';
+import Brand from './brand';
+import { NavShell, NavMenuButton, MobilePanel, navLinkClass } from './navshell';
 
 const NAV_LINKS = [
     { label: 'Layanan Surat', href: '#layanan-surat' },

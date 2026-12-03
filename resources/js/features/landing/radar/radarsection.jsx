@@ -5,7 +5,7 @@ import ProjectList from './projectlist';
 import ProjectDetail from './projectdetail';
 import UploadCard from './uploadcard';
 import { sampleDocs, sampleProjects } from './radardata';
-import { RadarBackdrop } from '../../../../components/backdrops';
+import { RadarBackdrop } from '../../../components/ui/backdrops';
 
 // Semua prop opsional. Kirim dari Laravel lewat Inertia bila data sudah dinamis.
 // submitUrl: endpoint POST untuk unggah foto (kosong = mode demo).

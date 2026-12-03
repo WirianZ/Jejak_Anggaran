@@ -1,13 +1,13 @@
 import { Head } from '@inertiajs/react';
-import Navbar from '../../components/navbar';
-import HeroSection from './sections/herosection/hero';
-import InfoStrip from './sections/herosection/infostrip';
-import ECatalogSection from "./sections/catalogsection/catalogsection";
-import TransparencySection from './sections/transsection/transsection';
-import Radarsection from './sections/radarsection/radarsection';
-import IntegritySection from "./sections/bawahsection/Integrity";
-import FaqSection from "./sections/bawahsection/Faq";
-import FooterSection from "./sections/bawahsection/fotter";
+import Navbar from '../../components/layout/navbar';
+import HeroSection from '../../features/landing/hero/hero';
+import InfoStrip from '../../features/landing/hero/infostrip';
+import ECatalogSection from '../../features/landing/katalog/catalogsection';
+import TransparencySection from '../../features/landing/transparansi/transsection';
+import Radarsection from '../../features/landing/radar/radarsection';
+import IntegritySection from '../../features/landing/integrity/Integrity';
+import FaqSection from '../../features/landing/faq/Faq';
+import FooterSection from '../../components/layout/fotter';
 
 export default function Home({ title }) {
     return (
@@ -16,7 +16,7 @@ export default function Home({ title }) {
 
             <Navbar />
             <main>
-                <HeroSection />
+                <HeroSection/>
                 <InfoStrip />            
                 <ECatalogSection />
                 <TransparencySection />

@@ -1,5 +1,5 @@
 import { ImagePlus, MapPin } from 'lucide-react';
-import { STATUS_META, formatPct } from '../../landing/sections/radarsection/radardata';
+import { STATUS_META, formatPct } from '../../landing/radar/radardata';
 
 // Satu kartu proyek. Diklik = membuka pop-up laporan untuk proyek ini.
 export default function ProjectCard({ project, onSelect }) {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FaqBackdrop } from '../../../../components/backdrops';
+import { FaqBackdrop } from '../../../components/ui/backdrops';
 
 const FAQS = [
     {

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
-import DashboardNavbar from '../../components/dashboard/dashboardnavbar';
-import { PasswordField, SelectField, TextField, digitsOnly } from '../../components/auth/field';
+import DashboardNavbar from '../../components/layout/dashboardnavbar';
+import { PasswordField, SelectField, TextField, digitsOnly } from '../../components/ui/field';
 
 const JENIS_KELAMIN = ['Laki-laki', 'Perempuan'];
 const AGAMA = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu'];

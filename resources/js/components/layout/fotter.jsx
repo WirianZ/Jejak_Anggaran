@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { FooterBackdrop } from '../../../../components/backdrops';
+import { FooterBackdrop } from '../ui/backdrops';
 
 // TODO: ganti dengan data kantor desa yang sebenarnya.
 const KONTAK = {

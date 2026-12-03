@@ -3,7 +3,7 @@ import TransparencyHeader from './transheader';
 import SummaryCard from './summarycard';
 import AllocationBar from './allocationbar';
 import TransTabs from './transtabs';
-import { TransparencyBackdrop } from '../../../../components/backdrops';
+import { TransparencyBackdrop } from '../../../components/ui/backdrops';
 import {
     budgetMeta,
     paguTotal,

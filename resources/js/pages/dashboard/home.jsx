@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
-import DashboardNavbar from '../../components/dashboard/dashboardnavbar';
+import DashboardNavbar from '../../components/layout/dashboardnavbar';
 
 /* ------------------------------------------------------------------ *
  * Dashboard warga (tampilan saja).

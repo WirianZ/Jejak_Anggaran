@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { LogoMark } from '../nav/brand';
+import { LogoMark } from '../layout/brand';
 
 // Halaman login dan daftar layar penuh: kiri form, kanan foto (foto disembunyikan di layar kecil).
 // Foto ada di public/images/auth/.

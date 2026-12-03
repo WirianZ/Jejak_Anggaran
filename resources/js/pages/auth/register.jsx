@@ -1,6 +1,6 @@
 import { Link, router, useForm } from '@inertiajs/react';
 import AuthLayout from '../../components/auth/authlayout';
-import { PasswordField, TextField, digitsOnly, submitClass } from '../../components/auth/field';
+import { PasswordField, TextField, digitsOnly, submitClass } from '../../components/ui/field';
 
 export default function Register() {
     const { data, setData, post, processing, errors, reset } = useForm({ nik: '', nama: '', nohp: '', password: '' });

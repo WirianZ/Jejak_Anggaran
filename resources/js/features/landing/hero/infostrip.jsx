@@ -1,5 +1,5 @@
 import { Clock, BadgeCheck, Landmark, HardHat } from 'lucide-react';
-import { InfoStripBackdrop, InfoStripConnector } from '../../../../components/backdrops';
+import { InfoStripBackdrop, InfoStripConnector } from '../../../components/ui/backdrops';
 
 // Data contoh. Ganti dengan data asli, atau kirim lewat props `items` dari Laravel (props Inertia).
 const DEFAULT_ITEMS = [

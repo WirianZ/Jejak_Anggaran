@@ -2,7 +2,7 @@ import { useState } from 'react';
 import PartisipasiHeader from './partisipasiheader';
 import ProjectGrid from './projectgrid';
 import ReportModal from './reportmodal';
-import { sampleProjects } from '../../landing/sections/radarsection/radardata';
+import { sampleProjects } from '../../landing/radar/radardata';
 
 // Section 2 dashboard warga: Partisipasi Warga.
 // projects: daftar proyek desa (ganti dengan data dari Laravel lewat props Inertia).

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { ChevronDown, LogOut, User } from 'lucide-react';
-import Brand from '../nav/brand';
-import { NavShell, NavMenuButton, MobilePanel, navLinkClass } from '../nav/navshell';
+import Brand from './brand';
+import { NavShell, NavMenuButton, MobilePanel, navLinkClass } from './navshell';
 
 // Jam layanan desa. Ganti dengan jam sebenarnya.
 const JAM_LAYANAN = 'XX:XX - XX:XX WIB';
