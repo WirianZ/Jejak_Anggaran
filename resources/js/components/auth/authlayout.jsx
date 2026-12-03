@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import { LogoMark } from '../nav/brand';
 
 // Halaman login dan daftar layar penuh: kiri form, kanan foto (foto disembunyikan di layar kecil).
 // Foto ada di public/images/auth/.
@@ -11,7 +12,7 @@ export default function AuthLayout({ title, image, headline, children }) {
                 <section className="flex min-h-dvh flex-col px-6 py-8 sm:px-12 lg:px-16 xl:px-24">
                     <div className="flex items-center justify-between gap-4">
                         <Link href="/" aria-label="Praja Hub, ke beranda" className="inline-flex items-center gap-2.5 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                            <span className="grid h-9 w-9 place-items-center rounded-[10px] bg-cta text-sm font-bold text-white">P</span>
+                            <LogoMark className="h-9 w-9 rounded-[10px]" iconClassName="h-5 w-5" />
                             <span className="text-[17px] font-bold tracking-tight text-navy">
                                 Praja <span className="text-primary-dark">Hub</span>
                             </span>

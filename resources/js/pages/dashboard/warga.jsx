@@ -1,14 +1,19 @@
-import { router } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
+import DashboardNavbar from '../../components/dashboard/dashboardnavbar';
+import PartisipasiSection from './wargadashboard/partisipasisection';
 
-export default function DashboardWarga({ user }) {
+export default function DashboardWarga() {
     return (
-        <div className="p-8">
-            <h1 className="text-2xl font-bold">Dashboard Warga</h1>
-            <p>Halo, {user.nama_lengkap}</p>
-            <button onClick={() => router.post('/logout')}
-                className="mt-4 bg-red-600 text-white rounded px-4 py-2">
-                Keluar
-            </button>
-        </div>
+        <>
+            <Head title="Dashboard Warga - Praja Hub" />
+            <DashboardNavbar />
+
+            <main className="min-h-[calc(100dvh-56px)] bg-surface">
+                <div className="mx-auto max-w-[1280px] space-y-12 px-5 py-8 sm:px-10">
+                    {/* Section 1: letakkan di sini */}
+                    <PartisipasiSection />
+                </div>
+            </main>
+        </>
     );
 }

@@ -23,7 +23,7 @@ class AuthController extends Controller
 
         if (Auth::attempt($data, $request->boolean('remember'))) {
             $request->session()->regenerate();
-            return redirect()->intended('/');
+            return redirect()->intended(route('dashboard'));
         }
 
         return back()->withErrors(['nik' => 'NIK atau password salah.'])->onlyInput('nik');
@@ -50,7 +50,7 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         return redirect()->route('dashboard');
-    }
+    } 
 
     public function logout(Request $request)
     {
