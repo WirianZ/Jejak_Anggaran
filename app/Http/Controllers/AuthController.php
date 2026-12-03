@@ -23,7 +23,7 @@ class AuthController extends Controller
 
         if (Auth::attempt($data, $request->boolean('remember'))) {
             $request->session()->regenerate();
-            return redirect()->intended('/');
+            return redirect()->intended(route('dashboard'));
         }
 
         return back()->withErrors(['nik' => 'NIK atau password salah.'])->onlyInput('nik');
@@ -39,7 +39,7 @@ class AuthController extends Controller
         ]);
 
         $user = User::create([
-            'id_role' => 2, // role "User"
+            'id_role' => User::ROLE_WARGA, // role "User"
             'nik' => $data['nik'],
             'nama_lengkap' => $data['nama'],
             'no_hp' => $data['nohp'] ?? null,
@@ -49,8 +49,8 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect('/');
-    }
+        return redirect()->route('dashboard');
+    } 
 
     public function logout(Request $request)
     {
