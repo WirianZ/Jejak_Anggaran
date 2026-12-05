@@ -94,10 +94,10 @@ function TrackCard() {
                     />
                     <button
                         type="submit"
-                        className="inline-flex h-10 w-12 shrink-0 flex-col items-center justify-center gap-px rounded-xl border border-cta bg-cta text-[10px] font-bold text-white transition-colors hover:border-cta-hover hover:bg-cta-hover focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
+                        className="inline-flex h-10 w-12 shrink-0 items-center justify-center rounded-xl border border-cta bg-cta text-white transition-colors hover:border-cta-hover hover:bg-cta-hover focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
                     >
-                        <Search className="h-3.5 w-3.5" aria-hidden="true" />
-                        Cek
+                        <Search className="h-5 w-5" aria-hidden="true" />
+                    
                     </button>
                 </div>
                 {error && (
@@ -195,21 +195,21 @@ export default function Hero() {
             <div className="relative mx-auto flex max-w-[1280px] flex-wrap items-center gap-8 px-5 pb-6 pt-6 sm:px-10 lg:gap-14 lg:pb-4 lg:pt-6">
                 {/* Kolom kiri */}
                 <div className="min-w-0 max-w-[580px] flex-[1_1_440px]">
-                    <div className="inline-flex items-center gap-2 rounded-full border border-[#D5E5F4] bg-soft px-3 py-1.5">
+                    <div className="hero-in inline-flex items-center gap-2 rounded-full border border-[#D5E5F4] bg-soft px-3 py-1.5" style={{ '--d': '100ms' }}>
                         <span className="h-[6px] w-[6px] rounded-full bg-primary-dark" aria-hidden="true" />
                         <span className="text-[11px] font-bold tracking-[0.08em] text-navy">TRANSPARANSI ANGGARAN PUBLIK</span>
                     </div>
 
-                    <h1 className="mt-5 text-balance text-[clamp(30px,min(3.6vw,6vh),50px)] font-extrabold leading-[1.1] tracking-[-0.03em] text-navy">
+                    <h1 className="hero-in mt-5 text-balance text-[clamp(30px,min(3.6vw,6vh),50px)] font-extrabold leading-[1.1] tracking-[-0.03em] text-navy" style={{ '--d': '220ms' }}>
                         Mengawal <span className="text-primary-dark">Anggaran</span>, Membangun{' '}
                         <span className="text-primary-dark">Transparansi.</span>
                     </h1>
 
-                    <p className="mt-5 max-w-[500px] text-[15px] leading-[1.6] text-body">
+                    <p className="hero-in mt-5 max-w-[500px] text-[15px] leading-[1.6] text-body" style={{ '--d': '340ms' }}>
                         Periksa kewajaran anggaran proyek publik, pahami rincian biaya, dan dorong transparansi dengan analisis yang lebih mudah.
                     </p>
 
-                    <div className="mt-7 flex flex-wrap gap-3">
+                    <div className="hero-in mt-7 flex flex-wrap gap-3" style={{ '--d': '460ms' }}>
                         <a href="#layanan-surat" className={btnPrimary}>
                             Ajukan Surat Mandiri
                             <ArrowRight className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
@@ -220,7 +220,7 @@ export default function Hero() {
                     </div>
 
                     {/* 3 fitur dalam satu baris */}
-                    <ul className="mt-6 flex flex-nowrap items-center gap-x-5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    <ul className="hero-in mt-6 flex flex-nowrap items-center gap-x-5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ '--d': '580ms' }}>
                         {BENEFITS.map(({ label, icon: Icon }) => (
                             <li key={label} className="flex shrink-0 items-center gap-2">
                                 <span className="grid h-7 w-7 place-items-center rounded-lg bg-soft text-primary-dark" aria-hidden="true">
@@ -233,7 +233,7 @@ export default function Hero() {
                 </div>
 
                 {/* Kolom kanan: form lacak pengajuan surat */}
-                <div className="relative flex min-w-0 max-w-[600px] flex-[1_1_380px] justify-center lg:justify-end">
+                <div className="hero-in relative flex min-w-0 max-w-[600px] flex-[1_1_380px] justify-center lg:justify-end" style={{ '--d': '300ms' }}>
                     <TrackCard />
                 </div>
             </div>

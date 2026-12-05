@@ -1,5 +1,6 @@
 import { Clock, BadgeCheck, Landmark, HardHat } from 'lucide-react';
 import { InfoStripBackdrop, InfoStripConnector } from '../../../components/ui/backdrops';
+import CountUp from '../../../components/ui/countup';
 
 // Data contoh. Ganti dengan data asli, atau kirim lewat props `items` dari Laravel (props Inertia).
 const DEFAULT_ITEMS = [
@@ -7,6 +8,7 @@ const DEFAULT_ITEMS = [
         id: 'waktu-pelayanan',
         label: 'Waktu Pelayanan',
         value: '<30 menit',
+        count: { to: 30, suffix: ' menit' },
         note: 'Rata-rata proses sejak berkas lengkap',
         icon: Clock,
     },
@@ -21,6 +23,7 @@ const DEFAULT_ITEMS = [
         id: 'pagu-apbdes',
         label: 'Pagu APBDes',
         value: 'Rp 1,2 M',
+        count: { to: 1.2, decimals: 1, prefix: 'Rp ', suffix: ' M' },
         note: 'Total anggaran desa tahun berjalan',
         icon: Landmark,
     },
@@ -28,12 +31,13 @@ const DEFAULT_ITEMS = [
         id: 'proyek-fisik',
         label: 'Proyek Fisik Aktif',
         value: '7 proyek',
+        count: { to: 7, suffix: ' proyek' },
         note: 'Dapat dipantau langsung oleh warga',
         icon: HardHat,
     },
 ];
 
-function InfoCard({ label, value, note, icon: Icon }) {
+function InfoCard({ label, value, count, note, icon: Icon }) {
     return (
         <article className="relative flex h-full flex-col rounded-2xl border border-line bg-white px-4 py-4 shadow-[0_2px_8px_rgba(24,50,75,0.06)] transition-all duration-300 hover:-translate-y-0.5 hover:border-primary hover:shadow-[0_18px_36px_-18px_rgba(24,50,75,0.3),0_2px_6px_rgba(24,50,75,0.06)]">
             <div className="flex items-start justify-between gap-3">
@@ -49,7 +53,7 @@ function InfoCard({ label, value, note, icon: Icon }) {
             </div>
 
             <p className="mt-3 text-[clamp(20px,1.9vw,26px)] font-extrabold leading-none tracking-[-0.03em] text-navy tabular-nums">
-                {value}
+                {count ? <CountUp {...count} /> : value}
             </p>
             <p className="mt-2 text-xs leading-snug text-body">{note}</p>
         </article>

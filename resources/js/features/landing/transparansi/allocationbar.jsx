@@ -1,14 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import useInView from '../../../hooks/useinview';
 import { formatPercent, formatRupiah } from './transdata';
 
 export default function AllocationBar({ allocations, total }) {
-    const [active, setActive] = useState(null); // id segmen yang sedang di-hover/fokus
-    const [ready, setReady] = useState(false); // memicu animasi lebar saat mount
-
-    useEffect(() => {
-        const raf = requestAnimationFrame(() => setReady(true));
-        return () => cancelAnimationFrame(raf);
-    }, []);
+    const [active, setActive] = useState(null);
+    const [barRef, ready] = useInView(); // true saat bar terlihat di layar
 
     const items = allocations.map((a) => ({ ...a, pct: (a.amount / total) * 100 }));
     const dim = (id) => (active && active !== id ? 'opacity-35' : 'opacity-100');
@@ -33,6 +29,7 @@ export default function AllocationBar({ allocations, total }) {
 
             {/* Progress bar bersegmen */}
             <div
+                ref={barRef}
                 role="img"
                 aria-label={`Alokasi belanja: ${items.map((i) => `${i.label} ${formatPercent(i.pct)}`).join(', ')}`}
                 className="mt-3 flex h-3 w-full gap-[3px] overflow-hidden rounded-full bg-surface"

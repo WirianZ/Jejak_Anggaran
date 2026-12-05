@@ -1,17 +1,42 @@
-import { Head, Link } from '@inertiajs/react';
+import { useState, useEffect } from 'react';
+import { Head, Link, router } from '@inertiajs/react';
 import { LogoMark } from '../layout/brand';
 
 // Halaman login dan daftar layar penuh: kiri form, kanan foto (foto disembunyikan di layar kecil).
 // Foto ada di public/images/auth/.
 export default function AuthLayout({ title, image, headline, children }) {
+
+    const [leaving, setLeaving] = useState(false);
+
+    useEffect(() => {
+        router.prefetch('/', { method: 'get' }, { cacheFor: '5m' });
+    }, []);
+
+    const keBeranda = (e) => {
+        // Biarkan perilaku normal untuk Ctrl/Cmd+klik (buka tab baru), dsb.
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+
+        e.preventDefault(); // tahan perpindahan halaman
+        if (leaving) return; // cegah klik ganda
+
+        const kurangiGerak = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (kurangiGerak) {
+            router.visit('/');
+            return;
+        }
+
+        setLeaving(true); // mulai animasi keluar
+        setTimeout(() => router.visit('/'), 450); // pindah setelah animasi selesai
+    };
+    
     return (
         <>
             <Head title={`${title} - Praja Hub`} />
 
             <main className="min-h-dvh bg-white lg:grid lg:grid-cols-2">
-                <section className="flex min-h-dvh flex-col px-6 py-8 sm:px-12 lg:px-16 xl:px-24">
+                <section className={`${leaving ? 'auth-form-leave' : 'auth-form-enter'} flex min-h-dvh flex-col px-6 py-8 sm:px-12 lg:px-16 xl:px-24`}>
                     <div className="flex items-center justify-between gap-4">
-                        <Link href="/" aria-label="Praja Hub, ke beranda" className="inline-flex items-center gap-2.5 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                        <Link href="/" onClick={keBeranda} aria-label="Praja Hub, ke beranda" className="inline-flex items-center gap-2.5 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                             <LogoMark className="h-9 w-9 rounded-[10px]" iconClassName="h-5 w-5" />
                             <span className="text-[17px] font-bold tracking-tight text-navy">
                                 Praja <span className="text-primary-dark">Hub</span>
@@ -20,6 +45,7 @@ export default function AuthLayout({ title, image, headline, children }) {
 
                         <Link
                             href="/"
+                            onClick={keBeranda}
                             className="inline-flex items-center gap-1.5 rounded text-sm font-semibold text-body transition-colors hover:text-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         >
                             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -32,7 +58,7 @@ export default function AuthLayout({ title, image, headline, children }) {
                     <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center py-10">{children}</div>
                 </section>
 
-                <aside className="relative hidden overflow-hidden bg-navy lg:sticky lg:top-0 lg:block lg:h-dvh">
+                <aside className={`${leaving ? 'auth-photo-leave' : 'auth-photo-enter'} relative hidden overflow-hidden bg-navy lg:sticky lg:top-0 lg:block lg:h-dvh`}>
                     <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover" />
                     <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy/85 via-navy/10 to-transparent" />
                     <div className="absolute inset-x-0 bottom-0 p-12 text-white xl:p-16">
