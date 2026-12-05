@@ -4,6 +4,8 @@ import SummaryCard from './summarycard';
 import AllocationBar from './allocationbar';
 import TransTabs from './transtabs';
 import { TransparencyBackdrop } from '../../../components/ui/backdrops';
+import CountUp from '../../../components/ui/countup';
+import Reveal from '../../../components/ui/reveal';
 import {
     budgetMeta,
     paguTotal,
@@ -27,7 +29,7 @@ export default function TransparencySection({
             icon: Landmark,
             label: 'Total Pendapatan Desa (PAGU)',
             tag: `APBDes ${meta.year}`,
-            value: formatRupiah(s.pagu),
+            value: <CountUp to={s.pagu} format={formatRupiah} />,
             footIcon: BadgeCheck,
             footText: `Anggaran penuh tahun ${meta.year}`,
         },
@@ -62,25 +64,33 @@ export default function TransparencySection({
             <TransparencyBackdrop />
 
             <div className="relative mx-auto max-w-[1280px] px-5 sm:px-10">
-                <TransparencyHeader
-                    year={meta.year}
-                    termin={meta.termin}
-                    apbdesPdfUrl={meta.apbdesPdfUrl}
-                    terminPdfUrl={meta.terminPdfUrl}
-                />
+                <Reveal>
+                    <TransparencyHeader
+                        year={meta.year}
+                        termin={meta.termin}
+                        apbdesPdfUrl={meta.apbdesPdfUrl}
+                        terminPdfUrl={meta.terminPdfUrl}
+                    />
+                </Reveal>
 
                 <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3 lg:mt-5">
-                    {cards.map(({ id, ...card }) => (
-                        <SummaryCard key={id} {...card} />
+                    {cards.map(({ id, ...card }, i) => (
+                        <Reveal key={id} delay={i * 80} className="h-full">
+                            <SummaryCard {...card} />
+                        </Reveal>
                     ))}
                 </div>
 
                 <div className="mt-4">
-                    <AllocationBar allocations={allocations} total={s.realisasi} />
+                    <Reveal>
+                        <AllocationBar allocations={allocations} total={s.realisasi} />
+                    </Reveal>
                 </div>
 
                 <div className="mt-8 lg:mt-8">
-                    <TransTabs />
+                    <Reveal>
+                        <TransTabs />
+                    </Reveal>
                 </div>
 
             </div>
