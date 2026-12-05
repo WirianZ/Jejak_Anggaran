@@ -1,0 +1,72 @@
+import { useRef, useState } from 'react';
+import { Bell, BellOff } from 'lucide-react';
+import useDismiss from '../ui/usedismiss';
+
+// Lonceng notifikasi. `notifikasi`: [{ id, judul, waktu, dibaca }].
+// Status "dibaca" di sini hanya di layar; simpan ke server setelah endpoint tersedia (TODO backend).
+export default function NotificationDropdown({ notifikasi, contoh = false }) {
+    const [buka, setBuka] = useState(false);
+    const [dibaca, setDibaca] = useState(() => new Set(notifikasi.filter((n) => n.dibaca).map((n) => n.id)));
+    const ref = useRef(null);
+    const tombol = useRef(null);
+    useDismiss(buka, ref, () => setBuka(false), tombol);
+
+    const belum = notifikasi.filter((n) => !dibaca.has(n.id)).length;
+
+    return (
+        <div ref={ref} className="relative">
+            <button
+                ref={tombol}
+                type="button"
+                onClick={() => setBuka((v) => !v)}
+                aria-expanded={buka}
+                aria-controls="panel-notifikasi"
+                aria-label={belum ? `Notifikasi, ${belum} belum dibaca` : 'Notifikasi'}
+                className="relative grid h-10 w-10 place-items-center rounded-xl border border-line bg-white text-navy transition-colors hover:border-primary hover:bg-surface focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary"
+            >
+                <Bell className="h-5 w-5" aria-hidden="true" />
+                {belum > 0 && (
+                    <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-alert px-1 text-[10px] font-bold text-white" aria-hidden="true">
+                        {belum}
+                    </span>
+                )}
+            </button>
+
+            {buka && (
+                <div id="panel-notifikasi" className="absolute right-0 top-[calc(100%+8px)] z-40 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-line bg-white shadow-[0_20px_44px_-18px_rgba(24,50,75,0.35)]">
+                    <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+                        <p className="text-sm font-bold text-navy">
+                            Notifikasi {contoh && <span className="ml-1 rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold text-muted ring-1 ring-line">Data contoh</span>}
+                        </p>
+                        <button
+                            type="button"
+                            disabled={belum === 0}
+                            onClick={() => setDibaca(new Set(notifikasi.map((n) => n.id)))}
+                            className="rounded-md text-xs font-semibold text-cta hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:text-[#94A3B8] disabled:no-underline"
+                        >
+                            Tandai semua dibaca
+                        </button>
+                    </div>
+                    {notifikasi.length ? (
+                        <ul className="max-h-72 divide-y divide-line overflow-y-auto">
+                            {notifikasi.map((n) => (
+                                <li key={n.id} className="flex gap-3 px-4 py-3">
+                                    <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${dibaca.has(n.id) ? 'bg-transparent' : 'bg-cta'}`} aria-hidden="true" />
+                                    <div className="min-w-0">
+                                        <p className={`text-[13px] leading-snug ${dibaca.has(n.id) ? 'text-body' : 'font-semibold text-navy'}`}>{n.judul}</p>
+                                        <p className="mt-0.5 text-xs text-muted">{n.waktu}</p>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <div className="flex flex-col items-center px-4 py-8 text-center text-sm text-muted">
+                            <BellOff className="mb-2 h-6 w-6" aria-hidden="true" />
+                            Belum ada notifikasi.
+                        </div>
+                    )}
+                </div>
+            )}
+        </div>
+    );
+}

@@ -2,6 +2,7 @@ import CatalogHeader from './catalogheader';
 import CatalogCard from './catalogcard';
 import { letterServices } from './catalogdata';
 import { CatalogBackdrop } from '../../../components/ui/backdrops';
+import Reveal from '../../../components/ui/reveal';
 
 export default function ECatalogSection() {
     const handleSubmit = (data) => {
@@ -19,11 +20,15 @@ export default function ECatalogSection() {
             <CatalogBackdrop />
 
             <div className="relative mx-auto max-w-[1280px] px-5 sm:px-10">
-                <CatalogHeader />
+                <Reveal>
+                    <CatalogHeader />
+                </Reveal>
 
                 <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:mt-7 lg:grid-cols-3 lg:gap-5">
-                    {letterServices.map((service) => (
-                        <CatalogCard key={service.id} {...service} onSubmit={handleSubmit} />
+                    {letterServices.map((service, i) => (
+                        <Reveal key={service.id} delay={(i % 3) * 80} className="h-full">
+                            <CatalogCard {...service} onSubmit={handleSubmit} />
+                        </Reveal>
                     ))}
                 </div>
             </div>
