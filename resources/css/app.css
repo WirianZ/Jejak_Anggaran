@@ -11,7 +11,7 @@
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 
-    /* Warna ProjaHub */
+    /* Warna Praja Hub */
     --color-primary: #6FA8D8;
     --color-primary-dark: #3B82F6;
     --color-soft: #EAF3FA;
@@ -22,4 +22,9 @@
     /* biru aksi untuk tombol dan teks kecil (kontras 4.5:1 dengan putih) */
     --color-cta: #2563EB;
     --color-cta-hover: #1D4FD0;
+    /* dipakai halaman login, daftar, dashboard, dan profil */
+    --color-canvas: #F5F7FA;
+    --color-edge: #DCE7F1;
+    --color-alert: #B4505C;
+    --color-muted: #526277;
 }

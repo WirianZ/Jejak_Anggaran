@@ -33,3 +33,9 @@ export const STATUS = {
 
 export const tanggalIndo = (iso) =>
     new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+// Tanggal ringkas dua baris untuk di bawah ikon surat: ['28 Nov', '2026'].
+export const tanggalRingkas = (iso) => {
+    const d = new Date(`${iso}T00:00:00`);
+    return [d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }), String(d.getFullYear())];
+};
