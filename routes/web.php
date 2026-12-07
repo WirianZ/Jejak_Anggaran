@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ManajemenSuratController;
+use App\Http\Controllers\PegawaiController;
+use App\Http\Controllers\SuratTerbitController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -22,14 +25,23 @@ Route::middleware('auth')->group(function () {
         return redirect(auth()->user()->dashboardUrl());
     })->name('dashboard');
 
-    Route::get('/dashboard/pegawai', function () {
-        return Inertia::render('dashboard/pegawai', [
-            'user' => [
-                'nama_lengkap' => auth()->user()->nama_lengkap,
-                'role' => auth()->user()->role->nama,
-            ],
-        ]);
-    })->middleware('role:pegawai');
+    // Semua halaman pegawai dikelompokkan di sini.
+    Route::middleware('role:pegawai')->prefix('dashboard/pegawai')->group(function () {
+        Route::get('/', [PegawaiController::class, 'dashboard']);
+        Route::post('/foto', [PegawaiController::class, 'updateFoto']);
+
+        Route::get('/manajemen-surat', [ManajemenSuratController::class, 'index']);
+        Route::get('/manajemen-surat/{pengajuan}', [ManajemenSuratController::class, 'show']);
+        Route::post('/manajemen-surat/{pengajuan}/verifikasi', [ManajemenSuratController::class, 'verifikasi']);
+        Route::post('/manajemen-surat/{pengajuan}/perbaikan', [ManajemenSuratController::class, 'perbaikan']);
+        Route::post('/manajemen-surat/{pengajuan}/tolak', [ManajemenSuratController::class, 'tolak']);
+
+        // Pembuatan surat: isi data surat -> cetak PDF -> terbitkan.
+        Route::get('/manajemen-surat/{pengajuan}/buat-surat', [SuratTerbitController::class, 'buat']);
+        Route::post('/manajemen-surat/{pengajuan}/buat-surat', [SuratTerbitController::class, 'simpan']);
+        Route::get('/manajemen-surat/{pengajuan}/surat.pdf', [SuratTerbitController::class, 'pdf']);
+        Route::post('/manajemen-surat/{pengajuan}/terbitkan', [SuratTerbitController::class, 'terbitkan']);
+    });
 
     Route::get('/dashboard/warga', function () {
         return Inertia::render('dashboard/warga', [

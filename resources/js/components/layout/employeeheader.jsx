@@ -28,7 +28,7 @@ export default function EmployeeHeader({ judul, pegawai, notifikasi, notifikasiC
 
                 <div className="flex shrink-0 items-center gap-2.5">
                     <NotificationDropdown notifikasi={notifikasi} contoh={notifikasiContoh} />
-                    <ProfileDropdown nama={pegawai.nama} role={pegawai.role} />
+                    <ProfileDropdown nama={pegawai.nama} role={pegawai.role} foto={pegawai.foto} />
                 </div>
             </div>
         </header>

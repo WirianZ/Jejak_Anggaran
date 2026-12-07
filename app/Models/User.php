@@ -10,9 +10,9 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    public const ROLE_ADMIN = 1;
-    public const ROLE_WARGA = 2;
-    public const ROLE_PEGAWAI = 3;
+    // Nilai ini HARUS sama dengan id_role di tabel `roles` (1 = Warga, 2 = Pegawai Desa).
+    public const ROLE_WARGA = 1;
+    public const ROLE_PEGAWAI = 2;
 
     protected $table = 'users';
     protected $primaryKey = 'id_user';
@@ -22,8 +22,12 @@ class User extends Authenticatable
         'nik',
         'no_kk',
         'nama_lengkap',
+        'email',
+        'foto',
         'no_hp',
         'password',
+        'jabatan',
+        'status',
         'jenis_kelamin',
         'agama',
         'tempat_lahir',
@@ -53,12 +57,17 @@ class User extends Authenticatable
 
     public function isPegawai(): bool
     {
-        return in_array($this->id_role, [self::ROLE_ADMIN, self::ROLE_PEGAWAI]);
+        return $this->id_role === self::ROLE_PEGAWAI;
+    }
+
+    // URL foto profil (null bila belum ada). asset() mengikuti host/port yang sedang dipakai.
+    public function fotoUrl(): ?string
+    {
+        return $this->foto ? asset('storage/'.$this->foto) : null;
     }
 
     public function dashboardUrl(): string
     {
         return $this->isPegawai() ? '/dashboard/pegawai' : '/dashboard/warga';
     }
-    
 }

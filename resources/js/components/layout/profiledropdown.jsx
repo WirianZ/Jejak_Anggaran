@@ -2,13 +2,13 @@ import { useRef, useState } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { ChevronDown, LogOut, User } from 'lucide-react';
 import useDismiss from '../ui/usedismiss';
-import { ambilInisial } from '../../features/dashboard-pegawai/shared/format';
+import Avatar from '../ui/avatar';
 
 const item =
     'flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-navy transition-colors hover:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary';
 
 // Tombol profil di header: inisial + nama, membuka menu ke bawah (Profil, Keluar).
-export default function ProfileDropdown({ nama, role }) {
+export default function ProfileDropdown({ nama, role, foto }) {
     const [buka, setBuka] = useState(false);
     const ref = useRef(null);
     const tombol = useRef(null);
@@ -24,9 +24,7 @@ export default function ProfileDropdown({ nama, role }) {
                 aria-controls="menu-profil-pegawai"
                 className="flex items-center gap-2.5 rounded-xl border border-line bg-white p-1.5 text-left transition-colors hover:border-primary hover:bg-surface focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary sm:pr-3"
             >
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-cta text-[13px] font-bold text-white" aria-hidden="true">
-                    {ambilInisial(nama)}
-                </span>
+                <Avatar nama={nama} foto={foto} className="h-9 w-9 text-[13px]" />
                 <span className="hidden min-w-0 sm:block">
                     <span className="block max-w-[150px] truncate text-[13px] font-bold leading-tight text-navy">{nama}</span>
                     <span className="mt-0.5 block text-[11px] font-medium leading-tight text-body">{role}</span>

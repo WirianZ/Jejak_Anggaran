@@ -3,7 +3,7 @@ import { Link } from '@inertiajs/react';
 import { PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import { LogoMark } from './brand';
 import { MENU_PEGAWAI } from '../../features/dashboard-pegawai/menu';
-import { ambilInisial } from '../../features/dashboard-pegawai/shared/format';
+import Avatar from '../ui/avatar';
 
 function ItemMenu({ m, aktif, ringkas, onPilih }) {
     const Ikon = m.ikon;
@@ -84,9 +84,7 @@ function IsiSidebar({ aktif, pegawai, ringkas, onToggle, onTutup, onPilih }) {
 
             <div className={`shrink-0 border-t border-line p-3 ${ringkas ? 'flex justify-center' : ''}`}>
                 <div className={`flex items-center gap-3 rounded-xl bg-surface p-2.5 ${ringkas ? 'bg-transparent p-0' : ''}`} title={ringkas ? `${pegawai.nama} · ${pegawai.role}` : undefined}>
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-cta text-[13px] font-bold text-white" aria-hidden="true">
-                        {ambilInisial(pegawai.nama)}
-                    </span>
+                    <Avatar nama={pegawai.nama} foto={pegawai.foto} className="h-9 w-9 text-[13px]" />
                     {!ringkas && (
                         <span className="min-w-0">
                             <span className="block truncate text-[13px] font-bold leading-tight text-navy">{pegawai.nama}</span>
