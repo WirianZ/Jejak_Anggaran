@@ -118,7 +118,7 @@ export default function RecentRequests({ pengajuan, contoh, statusFilter, onStat
                         ))}
                     </ul>
 
-                    <Pagination halaman={aktif} jumlahHalaman={jumlahHalaman} total={hasil.length} ukuran={UKURAN} onHalaman={setHalaman} />
+                    <Pagination halaman={aktif} jumlahHalaman={jumlahHalaman} total={hasil.length} ukuran={UKURAN} onHalaman={setHalaman} tengah />
                 </>
             )}
 

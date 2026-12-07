@@ -11,14 +11,19 @@ function nomorHalaman(sekarang, jumlah) {
 const tombol =
     'grid h-9 min-w-9 place-items-center rounded-lg border px-2 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-40';
 
-export default function Pagination({ halaman, jumlahHalaman, total, ukuran, onHalaman }) {
+// tengah: tombol nomor halaman ditaruh di tengah (info jumlah data tetap di kiri pada layar lebar,
+// ditumpuk dan rata tengah di HP). Tanpa `tengah`, tampilannya sama seperti sebelumnya.
+export default function Pagination({ halaman, jumlahHalaman, total, ukuran, onHalaman, tengah = false }) {
     if (total === 0) return null;
     const dari = (halaman - 1) * ukuran + 1;
     const sampai = Math.min(halaman * ukuran, total);
 
     return (
-        <nav aria-label="Halaman data" className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3.5">
-            <p className="text-[13px] text-muted">
+        <nav
+            aria-label="Halaman data"
+            className={`border-t border-line px-5 py-3.5 ${tengah ? 'grid justify-items-center gap-3 sm:grid-cols-[1fr_auto_1fr]' : 'flex flex-wrap items-center justify-between gap-3'}`}
+        >
+            <p className={`text-[13px] text-muted ${tengah ? 'text-center sm:justify-self-start sm:text-left' : ''}`}>
                 Menampilkan <span className="font-semibold text-navy">{dari}–{sampai}</span> dari <span className="font-semibold text-navy">{total}</span>
             </p>
             <div className="flex items-center gap-1.5">
@@ -45,6 +50,7 @@ export default function Pagination({ halaman, jumlahHalaman, total, ukuran, onHa
                     <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </button>
             </div>
+            {tengah && <span className="hidden sm:block" aria-hidden="true" />}
         </nav>
     );
 }

@@ -4,10 +4,12 @@ import ProfileDropdown from './profiledropdown';
 import { sapaan, tanggalHariIni } from '../../features/dashboard-pegawai/shared/format';
 
 // Header halaman pegawai: judul, sapaan + tanggal, notifikasi, dan profil.
+// Tinggi dikunci 72px, sama dengan header sidebar (employeesidebar.jsx), supaya garis bawah keduanya
+// sejajar dan logo, judul, serta profil berada di satu garis tengah. Ubah keduanya bersamaan.
 export default function EmployeeHeader({ judul, pegawai, notifikasi, notifikasiContoh, onBukaMenu }) {
     return (
-        <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
-            <div className="flex min-h-16 items-center justify-between gap-4 px-4 py-2.5 sm:px-8">
+        <header className="sticky top-0 z-30 h-[72px] border-b border-line bg-white/90 backdrop-blur">
+            <div className="flex h-full items-center justify-between gap-4 px-4 sm:px-8">
                 <div className="flex min-w-0 items-center gap-3">
                     <button
                         type="button"

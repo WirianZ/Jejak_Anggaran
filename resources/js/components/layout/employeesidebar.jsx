@@ -45,7 +45,8 @@ function ItemMenu({ m, aktif, ringkas, onPilih }) {
 function IsiSidebar({ aktif, pegawai, ringkas, onToggle, onTutup, onPilih }) {
     return (
         <>
-            <div className={`flex h-16 shrink-0 items-center border-b border-line px-4 ${ringkas ? 'justify-center' : 'justify-between gap-2'}`}>
+            {/* Tinggi 72px harus sama dengan header atas (employeeheader.jsx) */}
+            <div className={`flex h-[72px] shrink-0 items-center border-b border-line px-4 ${ringkas ? 'justify-center' : 'justify-between gap-2'}`}>
                 {!ringkas && (
                     <Link href="/dashboard/pegawai" className="flex min-w-0 items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary" aria-label="Praja Hub, dashboard pegawai">
                         <LogoMark />

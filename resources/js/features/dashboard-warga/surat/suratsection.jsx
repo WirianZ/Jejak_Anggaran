@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from '@inertiajs/react';
 import Svg from '../../../components/ui/icon';
 import SummaryCard from './summarycard';
 import SuratItem from './suratitem';
@@ -45,10 +46,21 @@ export default function SuratSection({ surat }) {
                 />
             </section>
 
-            <section aria-labelledby="judul-dokumen">
-                <div className="mb-3 flex items-baseline justify-between gap-3">
-                    <h2 id="judul-dokumen" className="text-lg font-bold text-navy">Dokumen Surat Anda</h2>
-                    <span className="text-[13px] text-muted">{tampil.length} dokumen</span>
+            <section id="dokumen-surat" aria-labelledby="judul-dokumen" className="scroll-mt-20">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 id="judul-dokumen" className="text-lg font-bold text-navy">Dokumen Surat Anda</h2>
+                        <p className="text-[13px] text-muted">{tampil.length} dokumen</p>
+                    </div>
+
+                    {/* TODO(backend): arahkan ke halaman form pengajuan surat bila sudah tersedia. */}
+                    <Link
+                        href="/#layanan-surat"
+                        className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-cta bg-cta px-5 text-sm font-semibold text-white transition-colors hover:border-cta-hover hover:bg-cta-hover focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
+                    >
+                        <Svg className="h-4 w-4"><path d="M12 5v14M5 12h14" /></Svg>
+                        Ajukan Surat Mandiri
+                    </Link>
                 </div>
 
                 {tampil.length ? (

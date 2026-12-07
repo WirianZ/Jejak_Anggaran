@@ -5,7 +5,7 @@ import { FooterBackdrop } from '../ui/backdrops';
 const KONTAK = {
     alamat: 'Jl. Raya Praja No. 01, Balai Desa Sukamaju, Jawa Tengah',
     telepon: '(024) 7654-3210',
-    email: 'pelayanan@projahub.id',
+    email: 'pelayanan@prajahub.id',
 };
 
 const LAYANAN = [
@@ -69,10 +69,10 @@ export default function Footer() {
                 <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr] lg:gap-12">
                     {/* Brand */}
                     <div className="sm:col-span-2 lg:col-span-1">
-                        <Link href="/" className="inline-flex items-center gap-[11px]" aria-label="ProjaHub, ke beranda">
+                        <Link href="/" className="inline-flex items-center gap-[11px]" aria-label="PrajaHub, ke beranda">
                             
                             <span className="text-[22px] font-bold leading-none tracking-[-0.02em] text-navy">
-                                Proja<span className="text-primary-dark">Hub</span>
+                                Praja<span className="text-primary-dark">Hub</span>
                             </span>
                         </Link>
                         <p className="mt-4 max-w-[360px] text-sm leading-[1.7] text-muted">
@@ -103,7 +103,7 @@ export default function Footer() {
                 </div>
 
                 <div className="mt-12 flex flex-col gap-4 border-t border-edge pt-6 text-sm text-muted md:flex-row md:items-center md:justify-between">
-                    <p>© 2026 ProjaHub. Create by Putra and Habsy.</p>
+                    <p>© 2026 PrajaHub. Create by Putra and Habsy.</p>
                     <ul className="flex flex-wrap gap-x-6 gap-y-2">
                         {LEGAL.map((l) => (
                             <li key={l.label}>
