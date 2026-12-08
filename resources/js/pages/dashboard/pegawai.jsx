@@ -18,6 +18,7 @@ export default function DashboardPegawai() {
         <>
             <Head title="Dashboard Pegawai - Praja Hub" />
             <EmployeeLayout aktif="dashboard" judul="Dashboard Pegawai">
+                <h1 className="sr-only">Dashboard Pegawai</h1>
                 <StatSection statistik={statistik} contoh={false} />
 
                 <RecentRequests pengajuan={pengajuan} contoh={false} statusFilter={statusFilter} onStatusFilter={setStatusFilter} />

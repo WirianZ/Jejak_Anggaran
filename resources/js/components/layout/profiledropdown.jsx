@@ -22,7 +22,7 @@ export default function ProfileDropdown({ nama, role, foto }) {
                 onClick={() => setBuka((v) => !v)}
                 aria-expanded={buka}
                 aria-controls="menu-profil-pegawai"
-                className="flex items-center gap-2.5 rounded-xl border border-line bg-white p-1.5 text-left transition-colors hover:border-primary hover:bg-surface focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary sm:pr-3"
+                className="flex items-center gap-2.5 rounded-xl p-1.5 text-left transition-colors hover:bg-surface focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary sm:pr-3"
             >
                 <Avatar nama={nama} foto={foto} className="h-9 w-9 text-[13px]" />
                 <span className="hidden min-w-0 sm:block">

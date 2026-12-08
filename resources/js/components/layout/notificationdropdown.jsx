@@ -23,11 +23,11 @@ export default function NotificationDropdown({ notifikasi, contoh = false }) {
                 aria-expanded={buka}
                 aria-controls="panel-notifikasi"
                 aria-label={belum ? `Notifikasi, ${belum} belum dibaca` : 'Notifikasi'}
-                className="relative grid h-10 w-10 place-items-center rounded-xl border border-line bg-white text-navy transition-colors hover:border-primary hover:bg-surface focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary"
+                className="relative grid h-10 w-10 place-items-center rounded-xl text-body transition-colors hover:bg-surface hover:text-navy focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary"
             >
                 <Bell className="h-5 w-5" aria-hidden="true" />
                 {belum > 0 && (
-                    <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-alert px-1 text-[10px] font-bold text-white" aria-hidden="true">
+                    <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white" aria-hidden="true">
                         {belum}
                     </span>
                 )}

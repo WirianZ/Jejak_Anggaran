@@ -50,6 +50,8 @@ class HandleInertiaRequests extends Middleware
             // Hanya dihitung untuk pegawai; dipakai oleh EmployeeLayout (sidebar, header, notifikasi).
             'pegawai' => fn () => $user?->isPegawai() ? $this->dataPegawai($user) : null,
             'notifikasi' => fn () => $user?->isPegawai() ? $this->notifikasiPegawai() : [],
+            // Lencana angka di menu Manajemen Surat: semua pengajuan yang masih menunggu verifikasi.
+            'jumlahMenunggu' => fn () => $user?->isPegawai() ? PengajuanSurat::where('status', PengajuanSurat::DIAJUKAN)->count() : 0,
             'flash' => [
                 'sukses' => fn () => $request->session()->get('sukses'),
                 'galat' => fn () => $request->session()->get('galat'),
