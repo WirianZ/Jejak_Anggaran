@@ -15,13 +15,13 @@ export const MENU_PEGAWAI = [
 
     { id: 'buku-kas', grup: 'Keuangan', label: 'Buku Kas', href: '/dashboard/pegawai/buku-kas', ikon: BookOpen, siap: false },
 
-    { id: 'master-user', grup: 'Manajemen', label: 'Master User', href: '/dashboard/pegawai/master-user', ikon: Users, siap: false },
+    { id: 'master-user', grup: 'Manajemen', label: 'Master User', href: '/dashboard/pegawai/master-user', ikon: Users, siap: true },
 
-    { id: 'master-jenis-surat', grup: 'Konfigurasi', label: 'Master Jenis Surat', href: '/dashboard/pegawai/master-jenis-surat', ikon: FileText, siap: false },
-    { id: 'wilayah-dusun', grup: 'Konfigurasi', label: 'Wilayah Dusun', href: '/dashboard/pegawai/wilayah-dusun', ikon: MapPinned, siap: false },
-    { id: 'profil-desa', grup: 'Konfigurasi', label: 'Profil Desa', href: '/dashboard/pegawai/profil-desa', ikon: Building2, siap: false },
+    { id: 'master-jenis-surat', grup: 'Konfigurasi', label: 'Master Jenis Surat', href: '/dashboard/pegawai/master-jenis-surat', ikon: FileText, siap: true },
+    { id: 'wilayah-dusun', grup: 'Konfigurasi', label: 'Wilayah Dusun', href: '/dashboard/pegawai/wilayah-dusun', ikon: MapPinned, siap: true },
+    { id: 'profil-desa', grup: 'Konfigurasi', label: 'Profil Desa', href: '/dashboard/pegawai/profil-desa', ikon: Building2, siap: true },
 
-    { id: 'faq', grup: 'Bantuan', label: 'FAQ', href: '/dashboard/pegawai/faq', ikon: CircleHelp, siap: false },
+    { id: 'faq', grup: 'Bantuan', label: 'FAQ', href: '/dashboard/pegawai/faq', ikon: CircleHelp, siap: true },
 ];
 
 // [{ grup: 'Utama', menu: [...] }, ...] untuk dirender sidebar.
