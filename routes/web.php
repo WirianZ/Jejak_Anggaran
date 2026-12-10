@@ -2,11 +2,19 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ManajemenSuratController;
+use App\Http\Controllers\MasterUserController;
 use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\SuratTerbitController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+<<<<<<< HEAD
 use App\Http\Controllers\Pegawai\PengaduanController;
+=======
+use App\Http\Controllers\MasterJenisSuratController;
+use App\Http\Controllers\WilayahDusunController;
+use App\Http\Controllers\ProfilDesaController;
+use App\Http\Controllers\FaqController;
+>>>>>>> 87b84bed11da478d0f1c6ffcce3435d1dc1d5e9c
 
 Route::get('/', function () {
     return Inertia::render('landing/home');
@@ -30,6 +38,23 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:pegawai')->prefix('dashboard/pegawai')->group(function () {
         Route::get('/', [PegawaiController::class, 'dashboard']);
         Route::post('/foto', [PegawaiController::class, 'updateFoto']);
+        
+        Route::get('/master-jenis-surat', [MasterJenisSuratController::class, 'index']);
+        Route::get('/master-jenis-surat/tambah', [MasterJenisSuratController::class, 'create']);
+        Route::post('/master-jenis-surat', [MasterJenisSuratController::class, 'store']);
+        Route::get('/master-jenis-surat/{surat}', [MasterJenisSuratController::class, 'show']);
+        Route::get('/master-jenis-surat/{surat}/edit', [MasterJenisSuratController::class, 'edit']);
+        Route::put('/master-jenis-surat/{surat}', [MasterJenisSuratController::class, 'update']);
+        Route::delete('/master-jenis-surat/{surat}', [MasterJenisSuratController::class, 'destroy']);
+
+        Route::get('/wilayah-dusun', [WilayahDusunController::class, 'index']);
+        Route::get('/wilayah-dusun/tambah', [WilayahDusunController::class, 'create']);
+        Route::post('/wilayah-dusun', [WilayahDusunController::class, 'simpan']);
+        Route::get('/wilayah-dusun/{id}', [WilayahDusunController::class, 'show'])->whereNumber('id');
+        Route::get('/wilayah-dusun/{id}/edit', [WilayahDusunController::class, 'edit'])->whereNumber('id');
+        Route::put('/wilayah-dusun/{id}', [WilayahDusunController::class, 'simpan'])->whereNumber('id');
+
+        Route::get('/master-user', [MasterUserController::class, 'index']);
 
         Route::get('/pengaduan', fn () => Inertia::render('dashboard/pengaduan'));
         Route::get('/pengaduan', [PengaduanController::class, 'index']);
@@ -49,6 +74,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/manajemen-surat/{pengajuan}/buat-surat', [SuratTerbitController::class, 'simpan']);
         Route::get('/manajemen-surat/{pengajuan}/surat.pdf', [SuratTerbitController::class, 'pdf']);
         Route::post('/manajemen-surat/{pengajuan}/terbitkan', [SuratTerbitController::class, 'terbitkan']);
+<<<<<<< HEAD
 
        Route::prefix('proyek-audit')->group(function () {
     Route::get('/', fn () => Inertia::render('pegawai/proyek/index'));
@@ -58,6 +84,19 @@ Route::middleware('auth')->group(function () {
 });
         Route::get('/buku-kas', fn () => Inertia::render('dashboard/bukukas'));
 
+=======
+    
+        Route::get('/profil-desa', [ProfilDesaController::class, 'index']);
+        Route::put('/profil-desa', [ProfilDesaController::class, 'simpan']);
+
+        Route::get('/faq', [FaqController::class, 'index']);
+        Route::get('/faq/tambah', [FaqController::class, 'create']);
+        Route::post('/faq', [FaqController::class, 'simpan']);
+        Route::get('/faq/{id}/edit', [FaqController::class, 'edit'])->whereNumber('id');
+        Route::put('/faq/{id}', [FaqController::class, 'simpan'])->whereNumber('id');
+        Route::delete('/faq/{id}', [FaqController::class, 'destroy'])->whereNumber('id');
+        
+>>>>>>> 87b84bed11da478d0f1c6ffcce3435d1dc1d5e9c
     });
 
     Route::get('/dashboard/warga', function () {
