@@ -3,6 +3,7 @@ import { ArrowLeft, Pencil } from 'lucide-react';
 import EmployeeLayout from '../../../components/layout/employeelayout';
 import { biru } from '../../../features/dashboard-pegawai/jenis-surat/bagian';
 import { URL_DUSUN } from '../../../features/dashboard-pegawai/wilayah-dusun/konstanta';
+import LatarPeta from '../../../features/dashboard-pegawai/wilayah-dusun/latarpeta';
 import InfoDusun from '../../../features/dashboard-pegawai/wilayah-dusun/infodusun';
 import StrukturRtRw from '../../../features/dashboard-pegawai/wilayah-dusun/strukturrtrw';
 import KepalaDusun from '../../../features/dashboard-pegawai/wilayah-dusun/kepaladusun';
@@ -11,7 +12,7 @@ import RiwayatPerubahan from '../../../features/dashboard-pegawai/wilayah-dusun/
 
 export default function DetailDusun({ dusun }) {
     return (
-        <EmployeeLayout aktif="wilayah-dusun" judul="Wilayah Dusun">
+        <EmployeeLayout aktif="wilayah-dusun" judul="Wilayah Dusun" latar={<LatarPeta />}>
             <Head title={`Dusun ${dusun.nama}`} />
             <Link href={URL_DUSUN} className="inline-flex items-center gap-1.5 text-sm font-semibold text-cta"><ArrowLeft className="h-4 w-4" />Kembali ke Wilayah Dusun</Link>
             <div className="flex flex-wrap items-end justify-between gap-4">

@@ -1,4 +1,4 @@
-import { Bagian } from '../jenis-surat/bagian';
+import Lembar from './lembar';
 import Baris, { kolomProfil } from './baris';
 import KartuOrang from './kartuorang';
 
@@ -6,12 +6,19 @@ export default function Pemerintahan({ data, setData, edit }) {
     const ubahPerangkat = (i, kunci, nilai) => setData('perangkat', data.perangkat.map((p, n) => (n === i ? { ...p, [kunci]: nilai } : p)));
 
     return (
-        <Bagian judul="Pemerintahan Desa" ket="Kepala desa, sekretaris, dan perangkat desa.">
+        <Lembar no="02" judul="Pemerintahan Desa" ket="Kepala desa, sekretaris, dan perangkat desa.">
             {!edit ? (
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div>
                     <KartuOrang besar nama={data.kepala_nama} jabatan={data.jabatan} ket={data.masa_jabatan} />
-                    <KartuOrang nama={data.sekretaris} jabatan="Sekretaris Desa" />
-                    {data.perangkat.map((p, i) => <KartuOrang key={i} nama={p.nama} jabatan={p.jabatan} />)}
+                    <ul className="relative ml-7 space-y-3 border-l-2 border-[#F0E3C4] pb-1 pl-7 pt-5">
+                        {[{ nama: data.sekretaris, jabatan: 'Sekretaris Desa' }, ...data.perangkat].map((p, i) => (
+                            <li key={i} className="relative">
+                                <span className="absolute -left-[1.95rem] top-1/2 h-0.5 w-7 bg-[#F0E3C4]" aria-hidden="true" />
+                                <span className="absolute -left-[2.2rem] top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-[#D4A24C] ring-4 ring-white" aria-hidden="true" />
+                                <KartuOrang nama={p.nama} jabatan={p.jabatan} />
+                            </li>
+                        ))}
+                    </ul>
                 </div>
             ) : (
                 <>
@@ -29,6 +36,6 @@ export default function Pemerintahan({ data, setData, edit }) {
                     ))}
                 </>
             )}
-        </Bagian>
+        </Lembar>
     );
 }

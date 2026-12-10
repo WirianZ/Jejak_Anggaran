@@ -1,9 +1,8 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
 import EmployeeLayout from '../../../components/layout/employeelayout';
 import SuratStatusBadge from '../../../features/dashboard-pegawai/shared/suratstatus';
-
-const URL_DAFTAR = '/dashboard/pegawai/manajemen-surat';
+import { Pesan } from '../../../features/dashboard-pegawai/jenis-surat/bagian';
 
 const input =
     'mt-1.5 h-11 w-full rounded-xl border border-edge bg-white px-3.5 text-sm text-navy placeholder:text-[#94A3B8] hover:border-primary focus:border-primary-dark focus:outline-none focus:ring-[3px] focus:ring-primary/30';
@@ -24,23 +23,30 @@ function Isian({ id, label, errors, children }) {
 
 // Isi data surat (nomor, tanggal, penandatangan). Setelah disimpan status menjadi "Menunggu TTD",
 // PDF dicetak untuk ditandatangani, lalu surat diterbitkan dari halaman detail.
-export default function BuatSurat({ pengajuan, form, sudahAda, pdfUrl }) {
+export default function BuatSurat({ pengajuan, form, sudahAda, pdfUrl, dariMaster, dasar, daftarUrl }) {
     const { data, setData, post, processing, errors } = useForm(form);
-    const detail = `${URL_DAFTAR}/${pengajuan.id}`;
+    const judulMenu = dariMaster ? 'Master Jenis Surat' : 'Manajemen Surat';
+
+    const terbitkan = () => {
+        const yakin = window.confirm('Pastikan surat sudah dicetak dan ditandatangani. Setelah diterbitkan, data surat tidak dapat diubah lagi. Terbitkan sekarang?');
+        if (yakin) router.post(`${dasar}/terbitkan`);
+    };
 
     const kirim = (e) => {
         e.preventDefault();
-        post(`${detail}/buat-surat`, { preserveScroll: true });
+        post(`${dasar}/buat-surat`, { preserveScroll: true });
     };
 
     return (
         <>
-            <Head title={`Buat Surat ${pengajuan.nomor} - Manajemen Surat`} />
-            <EmployeeLayout aktif="surat" judul="Manajemen Surat">
-                <Link href={detail} className="inline-flex items-center gap-1.5 rounded-md text-sm font-semibold text-cta hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <Head title={`Buat Surat ${pengajuan.nomor} - ${judulMenu}`} />
+            <EmployeeLayout aktif={dariMaster ? 'master-jenis-surat' : 'surat'} judul={judulMenu}>
+                <Link href={dariMaster ? daftarUrl : dasar} className="inline-flex items-center gap-1.5 rounded-md text-sm font-semibold text-cta hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                     <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                    Kembali ke detail pengajuan
+                    {dariMaster ? 'Kembali ke Pesanan Warga' : 'Kembali ke detail pengajuan'}
                 </Link>
+
+                <Pesan />
 
                 <section className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-5 shadow-sm sm:flex-row sm:items-start sm:justify-between sm:p-6">
                     <div className="min-w-0">
@@ -76,9 +82,12 @@ export default function BuatSurat({ pengajuan, form, sudahAda, pdfUrl }) {
                                     Buka PDF
                                 </a>
                             )}
-                            <button type="submit" disabled={processing} className={tombolBiru}>
+                            <button type="submit" disabled={processing} className={sudahAda && dariMaster ? tombolPutih : tombolBiru}>
                                 {processing ? 'Menyimpan…' : sudahAda ? 'Simpan perubahan' : 'Simpan dan buat surat'}
                             </button>
+                            {dariMaster && sudahAda && pengajuan.status === 'ttd' && (
+                                <button type="button" onClick={terbitkan} className={tombolBiru}>Terbitkan surat</button>
+                            )}
                         </div>
                     </form>
 

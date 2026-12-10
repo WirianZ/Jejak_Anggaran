@@ -10,7 +10,12 @@ namespace App\Support;
 class TemplateSurat
 {
     private const VIEW = [
+        1 => 'surat.nikah', // Surat Pengantar Nikah
         2 => 'surat.domisili', // Surat Keterangan Domisili
+        3 => 'surat.usaha', // Surat Keterangan Usaha
+        4 => 'surat.sktm', // Surat Keterangan Tidak Mampu (SKTM)
+        5 => 'surat.kelahiran', // Surat Keterangan Kelahiran
+        6 => 'surat.skck', // Surat Pengantar SKCK
     ];
 
     public static function ada(int $idSurat): bool

@@ -9,7 +9,8 @@ const KUNCI_RINGKAS = 'sidebar-pegawai-ringkas';
 // Data pegawai, notifikasi, dan jumlah surat menunggu datang dari props bersama (HandleInertiaRequests),
 // jadi halaman cukup memberi `aktif` dan `judul`.
 //   aktif: id menu yang sedang dibuka (lihat features/dashboard-pegawai/menu.jsx)
-export default function EmployeeLayout({ aktif, judul, children }) {
+//   latar: (opsional) elemen hiasan di belakang isi halaman, mis. <LatarArsip />. Tanpa ini latar tetap polos.
+export default function EmployeeLayout({ aktif, judul, latar = null, children }) {
     const { props } = usePage();
     const pegawai = props.pegawai ?? { nama: 'Pegawai', role: 'Pegawai', foto: null };
     const notifikasi = props.notifikasi ?? [];
@@ -38,7 +39,8 @@ export default function EmployeeLayout({ aktif, judul, children }) {
     const tutupDrawer = useCallback(() => setDrawerBuka(false), []);
 
     return (
-        <div className="min-h-dvh bg-[#F8FAFC]">
+        <div className="relative isolate min-h-dvh bg-[#F8FAFC]">
+            {latar}
             <a href="#isi-utama" className="sr-only z-[60] rounded-lg bg-white px-4 py-2 text-sm font-semibold text-navy focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
                 Lewati ke isi utama
             </a>

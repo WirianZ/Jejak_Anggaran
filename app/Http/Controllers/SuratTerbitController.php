@@ -21,12 +21,13 @@ use Inertia\Response;
  */
 class SuratTerbitController extends Controller
 {
-    private const URL = '/dashboard/pegawai/manajemen-surat';
+    private const URL_MANAJEMEN = '/dashboard/pegawai/manajemen-surat';
+    private const URL_MASTER = '/dashboard/pegawai/master-jenis-surat';
 
-    public function buat(PengajuanSurat $pengajuan): Response|RedirectResponse
+    public function buat(Request $request, PengajuanSurat $pengajuan): Response|RedirectResponse
     {
         if ($galat = $this->alasanTidakBisaDibuat($pengajuan)) {
-            return redirect(self::URL.'/'.$pengajuan->id_pengajuan)->with('galat', $galat);
+            return redirect($this->halamanAsal($request, $pengajuan))->with('galat', $galat);
         }
 
         $pengajuan->load(['surat', 'pemohon', 'suratTerbit']);
@@ -45,14 +46,17 @@ class SuratTerbitController extends Controller
                 'penandatangan_jabatan' => $surat?->penandatangan_jabatan ?? config('desa.jabatan_penandatangan'),
             ],
             'sudahAda' => (bool) $surat,
-            'pdfUrl' => $surat ? $this->urlPdf($pengajuan) : null,
+            'dariMaster' => $this->dariMaster($request),
+            'dasar' => $this->dasar($request, $pengajuan),
+            'daftarUrl' => $this->dariMaster($request) ? self::URL_MASTER : self::URL_MANAJEMEN,
+            'pdfUrl' => $surat ? $this->dasar($request, $pengajuan).'/surat.pdf' : null,
         ]);
     }
 
     public function simpan(Request $request, PengajuanSurat $pengajuan): RedirectResponse
     {
         if ($galat = $this->alasanTidakBisaDibuat($pengajuan)) {
-            return redirect(self::URL.'/'.$pengajuan->id_pengajuan)->with('galat', $galat);
+            return redirect($this->halamanAsal($request, $pengajuan))->with('galat', $galat);
         }
 
         $data = $request->validate([
@@ -97,11 +101,14 @@ class SuratTerbitController extends Controller
         });
 
         if (! $berhasil) {
-            return redirect(self::URL.'/'.$pengajuan->id_pengajuan)
+            return redirect($this->halamanAsal($request, $pengajuan))
                 ->with('galat', 'Status pengajuan sudah berubah, surat tidak dapat disimpan.');
         }
 
-        return redirect(self::URL.'/'.$pengajuan->id_pengajuan)
+        // Dari Master Jenis Surat tetap di halaman buat surat (ada tombol PDF dan Terbitkan di sana).
+        $tujuan = $this->dariMaster($request) ? $this->dasar($request, $pengajuan).'/buat-surat' : $this->dasar($request, $pengajuan);
+
+        return redirect($tujuan)
             ->with('sukses', 'Surat disimpan. Cetak PDF-nya untuk ditandatangani, lalu terbitkan.');
     }
 
@@ -147,10 +154,16 @@ class SuratTerbitController extends Controller
         });
 
         if (! $berhasil) {
-            return back()->with('galat', 'Surat tidak dapat diterbitkan: status berubah atau surat belum dibuat.');
+            $galat = 'Surat tidak dapat diterbitkan: status berubah atau surat belum dibuat.';
+
+            return $this->dariMaster($request)
+                ? redirect(self::URL_MASTER)->with('galat', $galat)
+                : back()->with('galat', $galat);
         }
 
-        return back()->with('sukses', 'Surat diterbitkan.');
+        return $this->dariMaster($request)
+            ? redirect(self::URL_MASTER)->with('sukses', 'Surat diterbitkan.')
+            : back()->with('sukses', 'Surat diterbitkan.');
     }
 
     /** Pesan galat bila pengajuan belum boleh dibuatkan surat, atau null bila boleh. */
@@ -175,9 +188,24 @@ class SuratTerbitController extends Controller
         return sprintf('%03d/%s/%d', $urut, config('desa.kode_surat'), $tahun);
     }
 
-    private function urlPdf(PengajuanSurat $pengajuan): string
+    /** True bila permintaan datang dari menu Master Jenis Surat (bukan Meja Kerja Surat). */
+    private function dariMaster(Request $request): bool
     {
-        return self::URL.'/'.$pengajuan->id_pengajuan.'/surat.pdf';
+        return $request->is('dashboard/pegawai/master-jenis-surat/*');
+    }
+
+    /** Alamat dasar satu pengajuan, sesuai menu asalnya. */
+    private function dasar(Request $request, PengajuanSurat $pengajuan): string
+    {
+        return $this->dariMaster($request)
+            ? self::URL_MASTER.'/pesanan/'.$pengajuan->id_pengajuan
+            : self::URL_MANAJEMEN.'/'.$pengajuan->id_pengajuan;
+    }
+
+    /** Tujuan bila pengajuan belum boleh dibuatkan surat. */
+    private function halamanAsal(Request $request, PengajuanSurat $pengajuan): string
+    {
+        return $this->dariMaster($request) ? self::URL_MASTER : self::URL_MANAJEMEN.'/'.$pengajuan->id_pengajuan;
     }
 
     /** Data yang dikirim ke template Blade. */

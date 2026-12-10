@@ -16,10 +16,11 @@ class MasterJenisSuratController extends Controller
     {
         return Inertia::render('pegawai/jenis-surat/index', [
             'jenis' => Surat::withCount('pengajuan')->orderBy('id_surat')->get()->map(fn ($s) => $this->bentuk($s)),
-            // Pesanan warga yang masih perlu dikerjakan, yang paling lama di depan.
+            // Pesanan warga yang siap dibuatkan suratnya (sudah diverifikasi atau menunggu TTD), paling lama di depan.
             'pesanan' => PengajuanSurat::with(['surat', 'pemohon'])
-                ->whereIn('status', [PengajuanSurat::DIAJUKAN, PengajuanSurat::DIVERIFIKASI, PengajuanSurat::TTD])
-                ->oldest()->get()->map->ringkas(),
+                ->whereIn('status', [PengajuanSurat::DIVERIFIKASI, PengajuanSurat::TTD])
+                ->oldest()->get()
+                ->map(fn ($p) => $p->ringkas() + ['template' => TemplateSurat::ada((int) $p->id_surat)]),
         ]);
     }
 

@@ -47,6 +47,12 @@ Route::middleware('auth')->group(function () {
         Route::put('/master-jenis-surat/{surat}', [MasterJenisSuratController::class, 'update']);
         Route::delete('/master-jenis-surat/{surat}', [MasterJenisSuratController::class, 'destroy']);
 
+        // Pembuatan surat dari menu Master Jenis Surat (tab Pesanan Warga).
+        Route::get('/master-jenis-surat/pesanan/{pengajuan}/buat-surat', [SuratTerbitController::class, 'buat']);
+        Route::post('/master-jenis-surat/pesanan/{pengajuan}/buat-surat', [SuratTerbitController::class, 'simpan']);
+        Route::get('/master-jenis-surat/pesanan/{pengajuan}/surat.pdf', [SuratTerbitController::class, 'pdf']);
+        Route::post('/master-jenis-surat/pesanan/{pengajuan}/terbitkan', [SuratTerbitController::class, 'terbitkan']);
+
         Route::get('/wilayah-dusun', [WilayahDusunController::class, 'index']);
         Route::get('/wilayah-dusun/tambah', [WilayahDusunController::class, 'create']);
         Route::post('/wilayah-dusun', [WilayahDusunController::class, 'simpan']);

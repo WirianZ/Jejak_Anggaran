@@ -1,19 +1,19 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Head, router } from '@inertiajs/react';
-import { ArrowDown, ArrowUp, ArrowUpDown, BriefcaseBusiness, ChevronDown, Eye, Search, SearchX, User, Users, X } from 'lucide-react';
+import { BriefcaseBusiness, ChevronDown, Search, SearchX, User, Users, X } from 'lucide-react';
 import EmployeeLayout from '../../../components/layout/employeelayout';
-import Avatar from '../../../components/ui/avatar';
 import Dialog from '../../../components/ui/dialog';
 import EmptyState from '../../../components/ui/emptystate';
 import UserStats from '../../../features/dashboard-pegawai/master-user/userstats';
 import UserPagination from '../../../features/dashboard-pegawai/master-user/userpagination';
 import DetailPengguna from '../../../features/dashboard-pegawai/master-user/userdetail';
-import { PERAN, RoleBadge, StatusPill } from '../../../features/dashboard-pegawai/master-user/userbadges';
-import { maskNik, tanggalSingkat } from '../../../features/dashboard-pegawai/master-user/helpers';
+import KartuIdentitas from '../../../features/dashboard-pegawai/master-user/kartuidentitas';
+import LatarRegistri from '../../../features/dashboard-pegawai/master-user/latarregistri';
+import { PERAN } from '../../../features/dashboard-pegawai/master-user/userbadges';
 
 const URL_DAFTAR = '/dashboard/pegawai/master-user';
 
-const tombolDetail =
+const tombolReset =
     'inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-[13px] font-semibold text-navy transition-colors hover:border-primary hover:bg-soft focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary';
 
 const TAB_PERAN = [
@@ -28,38 +28,16 @@ const OPSI_STATUS = [
     { value: 'nonaktif', label: 'Hanya nonaktif' },
 ];
 
-function KepalaUrut({ label, kunci, filter, onUrut, className = '' }) {
-    const sedang = filter.urut === kunci;
-    const Ikon = !sedang ? ArrowUpDown : filter.arah === 'asc' ? ArrowUp : ArrowDown;
-    return (
-        <th scope="col" aria-sort={sedang ? (filter.arah === 'asc' ? 'ascending' : 'descending') : 'none'} className={`py-3 font-semibold ${className}`}>
-            <button
-                type="button"
-                onClick={() => onUrut(kunci)}
-                className={`inline-flex items-center gap-1.5 rounded-md uppercase tracking-[0.06em] transition-colors hover:text-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${sedang ? 'text-navy' : ''}`}
-            >
-                {label}
-                <Ikon className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-        </th>
-    );
-}
+// Pengganti kepala tabel yang bisa diklik: empat pilihan urutan, memakai parameter urut/arah yang sama dengan sebelumnya.
+const OPSI_URUT = [
+    { id: 'terbaru', label: 'Terbaru', urut: 'tanggal', arah: 'desc' },
+    { id: 'terlama', label: 'Terlama', urut: 'tanggal', arah: 'asc' },
+    { id: 'az', label: 'Nama A–Z', urut: 'nama', arah: 'asc' },
+    { id: 'za', label: 'Nama Z–A', urut: 'nama', arah: 'desc' },
+];
 
-function Pengguna({ u, ukuran = 'h-11 w-11 text-sm' }) {
-    const p = PERAN[u.peran] ?? PERAN.warga;
-    return (
-        <div className="flex min-w-0 items-center gap-3">
-            <Avatar nama={u.nama} foto={u.foto} className={`${ukuran} ring-2 ring-offset-2 ring-offset-white ${p.cincin} ${p.avatar} ${u.aktif ? '' : 'opacity-60 grayscale'}`} />
-            <div className="min-w-0">
-                <p className="truncate font-semibold text-navy">{u.nama}</p>
-                <p className="truncate text-xs text-body">{u.email ?? 'Belum ada email'}</p>
-            </div>
-        </div>
-    );
-}
-
-// Master User: daftar semua akun (warga dan pegawai desa). Cari, saring, urut, dan halaman diproses di server
-// (lihat MasterUserController@index). Halaman ini hanya menampilkan data; belum ada ubah/hapus akun.
+// Master User: daftar semua akun (warga dan pegawai desa) sebagai kartu identitas. Cari, saring, urut, dan halaman
+// diproses di server (lihat MasterUserController@index). Halaman ini hanya menampilkan data; belum ada ubah/hapus akun.
 export default function MasterUser({ pengguna, paginasi, filter, statistik }) {
     const [kata, setKata] = useState(filter.q ?? '');
     const [dipilih, setDipilih] = useState(null);
@@ -90,13 +68,9 @@ export default function MasterUser({ pengguna, paginasi, filter, statistik }) {
         return () => clearTimeout(t);
     }, [kata]);
 
-    const urutPer = (kunci) => {
-        if (filter.urut === kunci) muat({ arah: filter.arah === 'asc' ? 'desc' : 'asc' });
-        else muat({ urut: kunci, arah: kunci === 'nama' ? 'asc' : 'desc' });
-    };
-
     const peran = filter.peran ?? 'semua';
     const status = filter.status ?? 'semua';
+    const urutAktif = OPSI_URUT.find((o) => o.urut === filter.urut && o.arah === filter.arah)?.id ?? 'terbaru';
     const adaFilter = kata !== '' || peran !== 'semua' || status !== 'semua';
     const reset = () => {
         setKata('');
@@ -106,7 +80,7 @@ export default function MasterUser({ pengguna, paginasi, filter, statistik }) {
     return (
         <>
             <Head title="Master User - Praja Hub" />
-            <EmployeeLayout aktif="master-user" judul="Master User">
+            <EmployeeLayout aktif="master-user" judul="Master User" latar={<LatarRegistri />}>
                 <header>
                     <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-cta">Manajemen</p>
                     <h1 className="mt-1 text-2xl font-extrabold tracking-[-0.02em] text-navy sm:text-[28px]">Master User</h1>
@@ -115,8 +89,8 @@ export default function MasterUser({ pengguna, paginasi, filter, statistik }) {
 
                 <UserStats statistik={statistik} />
 
-                <section aria-label="Daftar pengguna" className="rounded-2xl border border-line bg-white shadow-sm">
-                    <div className="space-y-4 p-5 sm:p-6">
+                <section aria-label="Daftar pengguna" className="space-y-4">
+                    <div className="space-y-4 rounded-3xl border border-white bg-white/85 p-5 shadow-sm backdrop-blur sm:p-6">
                         <div className="flex flex-wrap items-start justify-between gap-3">
                             <div>
                                 <h2 className="text-lg font-bold tracking-[-0.01em] text-navy">Daftar Pengguna</h2>
@@ -183,97 +157,56 @@ export default function MasterUser({ pengguna, paginasi, filter, statistik }) {
                                 <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-body" aria-hidden="true" />
                             </div>
                         </div>
+
+                        <div className="-mx-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                            <div className="flex w-max items-center gap-2" role="group" aria-label="Urutkan pengguna">
+                                <span className="text-xs font-semibold text-body">Urutkan</span>
+                                {OPSI_URUT.map((o) => {
+                                    const on = urutAktif === o.id;
+                                    return (
+                                        <button
+                                            key={o.id}
+                                            type="button"
+                                            aria-pressed={on}
+                                            onClick={() => muat({ urut: o.urut, arah: o.arah })}
+                                            className={`whitespace-nowrap rounded-lg border px-3 py-1 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary ${
+                                                on ? 'border-navy bg-navy text-white' : 'border-line bg-white text-navy hover:border-primary'
+                                            }`}
+                                        >
+                                            {o.label}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
                     </div>
 
                     {pengguna.length === 0 ? (
-                        <EmptyState
-                            ikon={adaFilter ? SearchX : Users}
-                            judul={adaFilter ? 'Pengguna tidak ditemukan' : 'Belum ada pengguna'}
-                            deskripsi={adaFilter ? 'Coba kata kunci lain atau ubah filter.' : 'Akun warga dan pegawai akan muncul di sini.'}
-                            aksi={adaFilter && <button type="button" onClick={reset} className={tombolDetail}>Atur ulang</button>}
-                        />
+                        <div className="rounded-3xl border border-white bg-white/85 shadow-sm backdrop-blur">
+                            <EmptyState
+                                ikon={adaFilter ? SearchX : Users}
+                                judul={adaFilter ? 'Pengguna tidak ditemukan' : 'Belum ada pengguna'}
+                                deskripsi={adaFilter ? 'Coba kata kunci lain atau ubah filter.' : 'Akun warga dan pegawai akan muncul di sini.'}
+                                aksi={adaFilter && <button type="button" onClick={reset} className={tombolReset}>Atur ulang</button>}
+                            />
+                        </div>
                     ) : (
                         <>
-                            <div className="hidden overflow-x-auto md:block">
-                                <table className="w-full text-left text-sm">
-                                    <caption className="sr-only">Daftar pengguna Praja Hub</caption>
-                                    <thead className="border-y border-line bg-surface text-xs uppercase tracking-[0.06em] text-body">
-                                        <tr>
-                                            <KepalaUrut label="Pengguna" kunci="nama" filter={filter} onUrut={urutPer} className="pl-6 pr-3" />
-                                            <th scope="col" className="px-3 py-3 font-semibold">NIK</th>
-                                            <th scope="col" className="px-3 py-3 font-semibold">Peran</th>
-                                            <th scope="col" className="px-3 py-3 font-semibold">Status</th>
-                                            <KepalaUrut label="Terdaftar" kunci="tanggal" filter={filter} onUrut={urutPer} className="px-3" />
-                                            <th scope="col" className="py-3 pl-3 pr-6 text-right font-semibold">Aksi</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-line">
-                                        {pengguna.map((u) => {
-                                            const p = PERAN[u.peran] ?? PERAN.warga;
-                                            return (
-                                                <tr key={u.id} className="group transition-colors hover:bg-soft/50">
-                                                    <td className="relative max-w-[18rem] py-3.5 pl-6 pr-3">
-                                                        <span className={`absolute bottom-2.5 left-0 top-2.5 w-1 rounded-r-full opacity-0 transition-opacity group-hover:opacity-100 ${p.aksen}`} aria-hidden="true" />
-                                                        <Pengguna u={u} />
-                                                    </td>
-                                                    <td className="px-3 py-3.5">
-                                                        <span className="rounded-md bg-surface px-2 py-1 font-mono text-xs tracking-wide text-body ring-1 ring-line">{maskNik(u.nik)}</span>
-                                                    </td>
-                                                    <td className="px-3 py-3.5">
-                                                        <RoleBadge peran={u.peran} />
-                                                        {u.peran === 'pegawai' && u.jabatan && <p className="mt-1 text-[11px] text-body">{u.jabatan}</p>}
-                                                    </td>
-                                                    <td className="px-3 py-3.5"><StatusPill aktif={u.aktif} /></td>
-                                                    <td className="whitespace-nowrap px-3 py-3.5">
-                                                        <p className="font-medium text-navy">{tanggalSingkat(u.terdaftar)}</p>
-                                                        {u.terdaftarRelatif && <p className="text-xs text-body">{u.terdaftarRelatif}</p>}
-                                                    </td>
-                                                    <td className="py-3.5 pl-3 pr-6 text-right">
-                                                        <button type="button" onClick={() => setDipilih(u)} className={tombolDetail}>
-                                                            <Eye className="h-4 w-4" aria-hidden="true" />
-                                                            Detail<span className="sr-only"> {u.nama}</span>
-                                                        </button>
-                                                    </td>
-                                                </tr>
-                                            );
-                                        })}
-                                    </tbody>
-                                </table>
-                            </div>
-
-                            <ul className="grid gap-3 border-t border-line p-4 md:hidden">
-                                {pengguna.map((u) => {
-                                    const p = PERAN[u.peran] ?? PERAN.warga;
-                                    return (
-                                        <li key={u.id} className="relative overflow-hidden rounded-2xl border border-line bg-white p-4 pl-5">
-                                            <span className={`absolute inset-y-0 left-0 w-1 ${p.aksen}`} aria-hidden="true" />
-                                            <Pengguna u={u} />
-                                            <div className="mt-3 flex flex-wrap items-center gap-2">
-                                                <RoleBadge peran={u.peran} />
-                                                <StatusPill aktif={u.aktif} />
-                                            </div>
-                                            <div className="mt-3 flex items-center justify-between gap-3">
-                                                <div className="min-w-0 text-xs text-body">
-                                                    <p className="font-mono tracking-wide">{maskNik(u.nik)}</p>
-                                                    <p className="mt-0.5">Terdaftar {tanggalSingkat(u.terdaftar)}</p>
-                                                </div>
-                                                <button type="button" onClick={() => setDipilih(u)} className={tombolDetail}>
-                                                    <Eye className="h-4 w-4" aria-hidden="true" />
-                                                    Detail<span className="sr-only"> {u.nama}</span>
-                                                </button>
-                                            </div>
-                                        </li>
-                                    );
-                                })}
+                            <ul className="grid gap-4 md:grid-cols-2">
+                                {pengguna.map((u, i) => (
+                                    <KartuIdentitas key={u.id} u={u} onDetail={setDipilih} jeda={i * 45} />
+                                ))}
                             </ul>
 
-                            <UserPagination
-                                halaman={paginasi.halaman}
-                                jumlahHalaman={paginasi.jumlahHalaman}
-                                total={paginasi.total}
-                                ukuran={paginasi.ukuran}
-                                onHalaman={(n) => muat({ page: n })}
-                            />
+                            <div className="overflow-hidden rounded-2xl border border-white bg-white/85 shadow-sm backdrop-blur">
+                                <UserPagination
+                                    halaman={paginasi.halaman}
+                                    jumlahHalaman={paginasi.jumlahHalaman}
+                                    total={paginasi.total}
+                                    ukuran={paginasi.ukuran}
+                                    onHalaman={(n) => muat({ page: n })}
+                                />
+                            </div>
                         </>
                     )}
                 </section>

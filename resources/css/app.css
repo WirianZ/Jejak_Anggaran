@@ -120,3 +120,85 @@
     animation: hero-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
     animation-delay: var(--d, 0ms);
 }
+
+/* ---- Halaman Master Jenis Surat ---- */
+
+/* Latar: kertas kerja berbintik, sedikit lebih biru dari halaman pegawai lain */
+.latar-arsip {
+    background-color: #E8EFF8;
+    background-image:
+        radial-gradient(circle at 1px 1px, rgb(59 130 246 / 0.17) 1px, transparent 1.6px),
+        linear-gradient(180deg, rgb(255 255 255 / 0.75), transparent 16rem);
+    background-size: 22px 22px, 100% 100%;
+}
+
+/* Karcis antrean: dua takik di garis sobek antara kepala dan badan karcis.
+   Lebar kepala (--stub) harus sama dengan lebar kolom kepala di karcis.jsx */
+.karcis {
+    --stub: 5.75rem;
+    --takik: 0.6rem;
+    overflow: hidden;
+    border-radius: 1rem;
+    -webkit-mask:
+        radial-gradient(circle at var(--stub) 0, #0000 var(--takik), #000 calc(var(--takik) + 0.5px)),
+        radial-gradient(circle at var(--stub) 100%, #0000 var(--takik), #000 calc(var(--takik) + 0.5px));
+    -webkit-mask-composite: source-in;
+    mask:
+        radial-gradient(circle at var(--stub) 0, #0000 var(--takik), #000 calc(var(--takik) + 0.5px)),
+        radial-gradient(circle at var(--stub) 100%, #0000 var(--takik), #000 calc(var(--takik) + 0.5px));
+    mask-composite: intersect;
+}
+@media (min-width: 640px) {
+    .karcis { --stub: 7rem; }
+}
+
+/* Pita komposisi tumbuh dari kiri sekali saat halaman terbuka */
+@keyframes bar-tumbuh {
+    from { transform: scaleX(0); }
+    to   { transform: none; }
+}
+.bar-tumbuh {
+    transform-origin: left;
+    animation: bar-tumbuh 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: var(--d, 0ms);
+}
+@media (prefers-reduced-motion: reduce) {
+    .bar-tumbuh { animation: none; }
+}
+
+/* ---- Halaman Master User ---- */
+
+/* Latar: kertas registri keunguan dengan garis diagonal halus, beda dari latar berbintik Jenis Surat */
+.latar-registri {
+    background-color: #EEF0FB;
+    background-image:
+        repeating-linear-gradient(135deg, rgb(99 102 241 / 0.07) 0 1px, transparent 1px 14px),
+        linear-gradient(180deg, rgb(255 255 255 / 0.8), transparent 18rem);
+}
+
+/* Pola guilloche di sudut kartu identitas: lingkaran sepusat yang memudar ke arah dalam */
+.kartu-id-pola {
+    background-image: repeating-radial-gradient(circle at 100% 100%, transparent 0 7px, currentColor 7px 7.7px);
+    -webkit-mask-image: radial-gradient(circle at 100% 100%, #000 0, transparent 72%);
+    mask-image: radial-gradient(circle at 100% 100%, #000 0, transparent 72%);
+}
+
+/* ---- Halaman Wilayah Dusun ---- */
+
+/* Latar: kertas peta kehijauan dengan garis kisi (graticule) halus; garis kontur digambar oleh latarpeta.jsx */
+.latar-peta {
+    background-color: #EAF3F0;
+    background-image:
+        linear-gradient(180deg, rgb(255 255 255 / 0.75), transparent 16rem),
+        linear-gradient(rgb(15 118 110 / 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(15 118 110 / 0.07) 1px, transparent 1px);
+    background-size: 100% 100%, 48px 48px, 48px 48px;
+}
+
+/* ---- Halaman Profil Desa ---- */
+
+/* Latar: kertas krem hangat; motif kawung digambar oleh latarbatik.jsx */
+.latar-batik {
+    background-color: #FBF6EC;
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.7), transparent 14rem);
+}

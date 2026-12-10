@@ -10,6 +10,7 @@ import Identitas from '../../../features/dashboard-pegawai/profil-desa/identitas
 import Pemerintahan from '../../../features/dashboard-pegawai/profil-desa/pemerintahan';
 import InfoTambahan from '../../../features/dashboard-pegawai/profil-desa/infotambahan';
 import BilahEdit from '../../../features/dashboard-pegawai/profil-desa/bilahedit';
+import LatarBatik from '../../../features/dashboard-pegawai/profil-desa/latarbatik';
 
 export default function ProfilDesa({ desa }) {
     const [edit, setEdit] = useState(false);
@@ -20,12 +21,13 @@ export default function ProfilDesa({ desa }) {
     const simpan = () => put(URL_PROFIL, { preserveScroll: true, onSuccess: () => setEdit(false) });
 
     return (
-        <EmployeeLayout aktif="profil-desa" judul="Profil Desa">
+        <EmployeeLayout aktif="profil-desa" judul="Profil Desa" latar={<LatarBatik />}>
             <Head title="Profil Desa" />
             <Pesan />
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-navy">Profil Desa</h1>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#B45309]">Manajemen</p>
+                    <h1 className="mt-1 text-2xl font-extrabold tracking-[-0.02em] text-navy sm:text-[28px]">Profil Desa</h1>
                     <p className="mt-1 text-sm text-muted">Kelola identitas resmi desa dan informasi pemerintahan desa.</p>
                 </div>
                 {!edit && <button type="button" onClick={() => setEdit(true)} className={biru}><Pencil className="h-4 w-4" />Edit Informasi</button>}

@@ -3,6 +3,7 @@ import { ArrowLeft, Save } from 'lucide-react';
 import EmployeeLayout from '../../../components/layout/employeelayout';
 import { kartu, biru, putih, Bagian } from '../../../features/dashboard-pegawai/jenis-surat/bagian';
 import { URL_DUSUN } from '../../../features/dashboard-pegawai/wilayah-dusun/konstanta';
+import LatarPeta from '../../../features/dashboard-pegawai/wilayah-dusun/latarpeta';
 import Field, { kolom } from '../../../features/dashboard-pegawai/wilayah-dusun/field';
 
 export default function FormDusun({ dusun }) {
@@ -16,7 +17,7 @@ export default function FormDusun({ dusun }) {
     const kirim = (e) => { e.preventDefault(); dusun ? put(`${URL_DUSUN}/${dusun.id}`) : post(URL_DUSUN); };
 
     return (
-        <EmployeeLayout aktif="wilayah-dusun" judul="Wilayah Dusun">
+        <EmployeeLayout aktif="wilayah-dusun" judul="Wilayah Dusun" latar={<LatarPeta />}>
             <Head title={judul} />
             <Link href={URL_DUSUN} className="inline-flex items-center gap-1.5 text-sm font-semibold text-cta"><ArrowLeft className="h-4 w-4" />Kembali ke Wilayah Dusun</Link>
             <div>
