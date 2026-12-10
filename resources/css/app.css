@@ -22,6 +22,10 @@
     /* biru aksi untuk tombol dan teks kecil (kontras 4.5:1 dengan putih) */
     --color-cta: #2563EB;
     --color-cta-hover: #1D4FD0;
+    --color-canvas: #F5F7FA;
+    --color-edge: #DCE7F1;
+    --color-alert: #B4505C;
+    --color-muted: #526277;
 }
 
 /* Transisi halaman masuk/daftar: foto terbuka dari kanan, form menyusul */

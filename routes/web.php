@@ -6,6 +6,7 @@ use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\SuratTerbitController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+use App\Http\Controllers\Pegawai\PengaduanController;
 
 Route::get('/', function () {
     return Inertia::render('landing/home');
@@ -30,6 +31,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [PegawaiController::class, 'dashboard']);
         Route::post('/foto', [PegawaiController::class, 'updateFoto']);
 
+        Route::get('/pengaduan', fn () => Inertia::render('dashboard/pengaduan'));
+        Route::get('/pengaduan', [PengaduanController::class, 'index']);
+        Route::post('/pengaduan/{kode}/tanggapan', [PengaduanController::class, 'tanggapan']);
+        Route::post('/pengaduan/{kode}/tolak', [PengaduanController::class, 'tolak']);
+        Route::post('/pengaduan/{kode}/arsip', [PengaduanController::class, 'arsip']);
+        Route::post('/pengaduan/{kode}/pulihkan', [PengaduanController::class, 'pulihkan']);
+
         Route::get('/manajemen-surat', [ManajemenSuratController::class, 'index']);
         Route::get('/manajemen-surat/{pengajuan}', [ManajemenSuratController::class, 'show']);
         Route::post('/manajemen-surat/{pengajuan}/verifikasi', [ManajemenSuratController::class, 'verifikasi']);
@@ -41,6 +49,15 @@ Route::middleware('auth')->group(function () {
         Route::post('/manajemen-surat/{pengajuan}/buat-surat', [SuratTerbitController::class, 'simpan']);
         Route::get('/manajemen-surat/{pengajuan}/surat.pdf', [SuratTerbitController::class, 'pdf']);
         Route::post('/manajemen-surat/{pengajuan}/terbitkan', [SuratTerbitController::class, 'terbitkan']);
+
+       Route::prefix('proyek-audit')->group(function () {
+    Route::get('/', fn () => Inertia::render('pegawai/proyek/index'));
+    Route::get('/tambah', fn () => Inertia::render('pegawai/proyek/buat'));
+    Route::get('/{id}', fn ($id) => Inertia::render('pegawai/proyek/detail', ['id' => $id]));
+    Route::get('/{id}/ubah', fn ($id) => Inertia::render('pegawai/proyek/buat', ['id' => $id]));
+});
+        Route::get('/buku-kas', fn () => Inertia::render('dashboard/bukukas'));
+
     });
 
     Route::get('/dashboard/warga', function () {
