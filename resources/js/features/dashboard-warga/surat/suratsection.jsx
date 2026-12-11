@@ -1,13 +1,17 @@
 import { useState } from 'react';
-import { Link } from '@inertiajs/react';
 import Svg from '../../../components/ui/icon';
 import SummaryCard from './summarycard';
 import SuratItem from './suratitem';
+import AjukanSuratModal from './ajukansuratmodal';
 
 // Section 1 dashboard warga: ringkasan permohonan + daftar dokumen surat.
 // surat: array dari server (lihat bentuknya di suratdata.js).
-export default function SuratSection({ surat }) {
+export default function SuratSection({ surat: suratAwal }) {
     const [saring, setSaring] = useState('semua');
+    const [daftar, setDaftar] = useState(suratAwal);
+    const [modal, setModal] = useState(false);
+    const surat = daftar;
+    const tambah = (baru) => { setDaftar((d) => [baru, ...d]); setSaring('semua'); };
 
     const diproses = surat.filter((s) => s.status !== 'terbit').length;
     const selesai = surat.length - diproses;
@@ -16,7 +20,7 @@ export default function SuratSection({ surat }) {
 
     return (
         <div className="space-y-5">
-            <section aria-label="Ringkasan permohonan" className="grid gap-4 sm:grid-cols-3">
+            <section aria-label="Ringkasan permohonan" className="grid gap-3 sm:grid-cols-3">
                 <SummaryCard
                     nilai={surat.length}
                     label="Permohonan Aktif"
@@ -53,18 +57,18 @@ export default function SuratSection({ surat }) {
                         <p className="text-[13px] text-muted">{tampil.length} dokumen</p>
                     </div>
 
-                    {/* TODO(backend): arahkan ke halaman form pengajuan surat bila sudah tersedia. */}
-                    <Link
-                        href="/#layanan-surat"
-                        className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-cta bg-cta px-5 text-sm font-semibold text-white transition-colors hover:border-cta-hover hover:bg-cta-hover focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
+                    <button
+                        type="button"
+                        onClick={() => setModal(true)}
+                        className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-cta bg-cta px-6 text-[15px] font-bold text-white shadow-[0_10px_22px_-10px_rgba(30,91,184,0.7)] transition-colors hover:border-cta-hover hover:bg-cta-hover focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 sm:w-auto"
                     >
-                        <Svg className="h-4 w-4"><path d="M12 5v14M5 12h14" /></Svg>
+                        <Svg className="h-5 w-5"><path d="M12 5v14M5 12h14" /></Svg>
                         Ajukan Surat Mandiri
-                    </Link>
+                    </button>
                 </div>
 
                 {tampil.length ? (
-                    <ul className="space-y-3">
+                    <ul className="space-y-2.5">
                         {tampil.map((s) => (
                             <SuratItem key={s.kode} surat={s} />
                         ))}
@@ -75,6 +79,8 @@ export default function SuratSection({ surat }) {
                     </div>
                 )}
             </section>
+
+            <AjukanSuratModal open={modal} onClose={() => setModal(false)} onSubmitted={tambah} nomorBerikut={daftar.length + 1} />
         </div>
     );
 }

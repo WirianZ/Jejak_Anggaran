@@ -9,7 +9,6 @@ export const MENU_PEGAWAI = [
 
     { id: 'surat', grup: 'Pelayanan', label: 'Meja Kerja Surat', href: '/dashboard/pegawai/manajemen-surat', ikon: Mails, siap: true },
     { id: 'pengaduan', grup: 'Pelayanan', label: 'Pengaduan', href: '/dashboard/pegawai/pengaduan', ikon: MessageSquareWarning, siap: true },
-    { id: 'aduan-anti-pungli', grup: 'Pelayanan', label: 'Aduan & Anti Pungli', href: '/dashboard/pegawai/aduan-anti-pungli', ikon: ShieldAlert, siap: true },
 
     { id: 'proyek-audit', grup: 'Pengawasan', label: 'Proyek Fisik & Audit', href: '/dashboard/pegawai/proyek-audit', ikon: HardHat, siap: true },
 

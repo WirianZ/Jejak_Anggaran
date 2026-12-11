@@ -2,6 +2,7 @@ import { useState } from 'react';
 import PartisipasiHeader from './partisipasiheader';
 import ProjectGrid from './projectgrid';
 import ReportModal from './reportmodal';
+import PengaduanModal from '../pengaduan/pengaduanmodal';
 import { sampleProjects } from '../../landing/radar/radardata';
 
 // Section 2 dashboard warga: Partisipasi Warga.
@@ -9,6 +10,7 @@ import { sampleProjects } from '../../landing/radar/radardata';
 // submitUrl: endpoint POST untuk laporan (kosong = mode demo).
 export default function PartisipasiSection({ projects = sampleProjects, submitUrl = null }) {
     const [modal, setModal] = useState({ open: false, projectId: '' });
+    const [aduan, setAduan] = useState(false);
 
     // Dari kartu: proyek terisi otomatis. Dari tombol Unggah Laporan: proyek dipilih sendiri.
     const openModal = (projectId = '') => setModal({ open: true, projectId });
@@ -16,7 +18,7 @@ export default function PartisipasiSection({ projects = sampleProjects, submitUr
 
     return (
         <section id="partisipasi-warga" aria-labelledby="partisipasi-title">
-            <PartisipasiHeader onUploadClick={() => openModal()} />
+            <PartisipasiHeader onUploadClick={() => openModal()} onComplaintClick={() => setAduan(true)} />
 
             <div className="mt-6">
                 <ProjectGrid projects={projects} onSelect={openModal} />
@@ -29,6 +31,8 @@ export default function PartisipasiSection({ projects = sampleProjects, submitUr
                 initialProjectId={modal.projectId}
                 submitUrl={submitUrl}
             />
+
+            <PengaduanModal open={aduan} onClose={() => setAduan(false)} />
         </section>
     );
 }

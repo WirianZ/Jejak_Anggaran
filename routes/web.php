@@ -7,14 +7,12 @@ use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\SuratTerbitController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
-<<<<<<< HEAD
+
 use App\Http\Controllers\Pegawai\PengaduanController;
-=======
 use App\Http\Controllers\MasterJenisSuratController;
 use App\Http\Controllers\WilayahDusunController;
 use App\Http\Controllers\ProfilDesaController;
 use App\Http\Controllers\FaqController;
->>>>>>> 87b84bed11da478d0f1c6ffcce3435d1dc1d5e9c
 
 Route::get('/', function () {
     return Inertia::render('landing/home');
@@ -80,7 +78,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/manajemen-surat/{pengajuan}/buat-surat', [SuratTerbitController::class, 'simpan']);
         Route::get('/manajemen-surat/{pengajuan}/surat.pdf', [SuratTerbitController::class, 'pdf']);
         Route::post('/manajemen-surat/{pengajuan}/terbitkan', [SuratTerbitController::class, 'terbitkan']);
-<<<<<<< HEAD
 
        Route::prefix('proyek-audit')->group(function () {
     Route::get('/', fn () => Inertia::render('pegawai/proyek/index'));
@@ -90,7 +87,6 @@ Route::middleware('auth')->group(function () {
 });
         Route::get('/buku-kas', fn () => Inertia::render('dashboard/bukukas'));
 
-=======
     
         Route::get('/profil-desa', [ProfilDesaController::class, 'index']);
         Route::put('/profil-desa', [ProfilDesaController::class, 'simpan']);
@@ -102,7 +98,6 @@ Route::middleware('auth')->group(function () {
         Route::put('/faq/{id}', [FaqController::class, 'simpan'])->whereNumber('id');
         Route::delete('/faq/{id}', [FaqController::class, 'destroy'])->whereNumber('id');
         
->>>>>>> 87b84bed11da478d0f1c6ffcce3435d1dc1d5e9c
     });
 
     Route::get('/dashboard/warga', function () {
