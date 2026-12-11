@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
+import { Link } from '@inertiajs/react';
 import { Bell, BellOff } from 'lucide-react';
 import useDismiss from '../ui/usedismiss';
 
-// Lonceng notifikasi. `notifikasi`: [{ id, judul, waktu, dibaca }].
-// Status "dibaca" di sini hanya di layar; simpan ke server setelah endpoint tersedia (TODO backend).
+// Lonceng notifikasi. `notifikasi`: [{ id, judul, waktu, dibaca, href? }].
+// Bila `href` ada, item menjadi tautan ke halaman terkait. Status "dibaca" hanya di layar.
 export default function NotificationDropdown({ notifikasi, contoh = false }) {
     const [buka, setBuka] = useState(false);
     const [dibaca, setDibaca] = useState(() => new Set(notifikasi.filter((n) => n.dibaca).map((n) => n.id)));
@@ -22,11 +23,11 @@ export default function NotificationDropdown({ notifikasi, contoh = false }) {
                 aria-expanded={buka}
                 aria-controls="panel-notifikasi"
                 aria-label={belum ? `Notifikasi, ${belum} belum dibaca` : 'Notifikasi'}
-                className="relative grid h-10 w-10 place-items-center rounded-xl border border-line bg-white text-navy transition-colors hover:border-primary hover:bg-surface focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary"
+                className="relative grid h-10 w-10 place-items-center rounded-xl text-body transition-colors hover:bg-surface hover:text-navy focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary"
             >
                 <Bell className="h-5 w-5" aria-hidden="true" />
                 {belum > 0 && (
-                    <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-alert px-1 text-[10px] font-bold text-white" aria-hidden="true">
+                    <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white" aria-hidden="true">
                         {belum}
                     </span>
                 )}
@@ -49,20 +50,33 @@ export default function NotificationDropdown({ notifikasi, contoh = false }) {
                     </div>
                     {notifikasi.length ? (
                         <ul className="max-h-72 divide-y divide-line overflow-y-auto">
-                            {notifikasi.map((n) => (
-                                <li key={n.id} className="flex gap-3 px-4 py-3">
-                                    <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${dibaca.has(n.id) ? 'bg-transparent' : 'bg-cta'}`} aria-hidden="true" />
-                                    <div className="min-w-0">
-                                        <p className={`text-[13px] leading-snug ${dibaca.has(n.id) ? 'text-body' : 'font-semibold text-navy'}`}>{n.judul}</p>
-                                        <p className="mt-0.5 text-xs text-muted">{n.waktu}</p>
-                                    </div>
-                                </li>
-                            ))}
+                            {notifikasi.map((n) => {
+                                const isi = (
+                                    <>
+                                        <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${dibaca.has(n.id) ? 'bg-transparent' : 'bg-cta'}`} aria-hidden="true" />
+                                        <span className="min-w-0">
+                                            <span className={`block text-[13px] leading-snug ${dibaca.has(n.id) ? 'text-body' : 'font-semibold text-navy'}`}>{n.judul}</span>
+                                            <span className="mt-0.5 block text-xs text-muted">{n.waktu}</span>
+                                        </span>
+                                    </>
+                                );
+                                return (
+                                    <li key={n.id}>
+                                        {n.href ? (
+                                            <Link href={n.href} onClick={() => setBuka(false)} className="flex gap-3 px-4 py-3 hover:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
+                                                {isi}
+                                            </Link>
+                                        ) : (
+                                            <div className="flex gap-3 px-4 py-3">{isi}</div>
+                                        )}
+                                    </li>
+                                );
+                            })}
                         </ul>
                     ) : (
                         <div className="flex flex-col items-center px-4 py-8 text-center text-sm text-muted">
                             <BellOff className="mb-2 h-6 w-6" aria-hidden="true" />
-                            Belum ada notifikasi.
+                            Tidak ada pengajuan yang menunggu.
                         </div>
                     )}
                 </div>

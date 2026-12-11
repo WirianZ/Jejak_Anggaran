@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from '@inertiajs/react';
 import { Eye, SearchX } from 'lucide-react';
 import SearchInput from '../../../components/ui/searchinput';
 import FilterSelect from '../../../components/ui/filterselect';
@@ -6,7 +7,6 @@ import Pagination from '../../../components/ui/pagination';
 import EmptyState from '../../../components/ui/emptystate';
 import SuratStatusBadge, { STATUS_SURAT } from '../shared/suratstatus';
 import { tanggalIndo } from '../shared/format';
-import RequestDetail from './requestdetail';
 
 const UKURAN = 5;
 const OPSI_STATUS = [{ value: 'semua', label: 'Semua status' }, ...Object.entries(STATUS_SURAT).map(([value, s]) => ({ value, label: s.label }))];
@@ -19,7 +19,6 @@ const tombolDetail =
 export default function RecentRequests({ pengajuan, contoh, statusFilter, onStatusFilter, judulRef }) {
     const [cari, setCari] = useState('');
     const [halaman, setHalaman] = useState(1);
-    const [terpilih, setTerpilih] = useState(null);
 
     const hasil = useMemo(() => {
         const q = cari.trim().toLowerCase();
@@ -38,13 +37,13 @@ export default function RecentRequests({ pengajuan, contoh, statusFilter, onStat
     const reset = () => { setCari(''); onStatusFilter('semua'); setHalaman(1); };
 
     return (
-        <section aria-labelledby="judul-pengajuan" className="rounded-2xl border border-line bg-white shadow-sm">
+        <section aria-labelledby="judul-pengajuan" className="overflow-hidden rounded-3xl border border-white bg-white/90 shadow-sm backdrop-blur">
             <div className="space-y-4 p-5 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 id="judul-pengajuan" ref={judulRef} tabIndex={-1} className="text-lg font-bold text-navy focus:outline-none">
+                    <h2 id="judul-pengajuan" ref={judulRef} tabIndex={-1} className="text-lg font-bold tracking-[-0.01em] text-navy focus:outline-none">
                         Pengajuan Surat Terbaru
                     </h2>
-                    {contoh && <span className="rounded-full bg-surface px-2.5 py-1 text-[11px] font-semibold text-muted ring-1 ring-line">Data contoh</span>}
+                    <Link href="/dashboard/pegawai/manajemen-surat" className="text-[13px] font-semibold text-cta hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">Lihat semua pengajuan</Link>
                 </div>
                 <div className="flex flex-col gap-3 sm:flex-row">
                     <SearchInput value={cari} onChange={ubahCari} label="Cari pengajuan" placeholder="Cari nama, jenis surat, atau nomor" className="flex-1" />
@@ -65,7 +64,7 @@ export default function RecentRequests({ pengajuan, contoh, statusFilter, onStat
                     <div className="hidden overflow-x-auto md:block">
                         <table className="w-full text-left text-sm">
                             <caption className="sr-only">Pengajuan surat terbaru</caption>
-                            <thead className="border-y border-line bg-surface text-xs uppercase tracking-[0.06em] text-muted">
+                            <thead className="border-y border-line bg-[#F1F6FD] text-xs uppercase tracking-[0.06em] text-muted">
                                 <tr>
                                     <th scope="col" className="px-6 py-3 font-semibold">Pemohon</th>
                                     <th scope="col" className="px-3 py-3 font-semibold">Jenis surat</th>
@@ -76,7 +75,7 @@ export default function RecentRequests({ pengajuan, contoh, statusFilter, onStat
                             </thead>
                             <tbody className="divide-y divide-line">
                                 {tampil.map((p) => (
-                                    <tr key={p.nomor} className="hover:bg-surface/60">
+                                    <tr key={p.id} className="hover:bg-surface/60">
                                         <td className="px-6 py-3.5">
                                             <p className="font-semibold text-navy">{p.pemohon}</p>
                                             <p className="font-mono text-xs text-muted">{p.nomor}</p>
@@ -85,10 +84,10 @@ export default function RecentRequests({ pengajuan, contoh, statusFilter, onStat
                                         <td className="whitespace-nowrap px-3 py-3.5 text-body">{tanggalIndo(p.tanggal)}</td>
                                         <td className="px-3 py-3.5"><SuratStatusBadge status={p.status} /></td>
                                         <td className="px-6 py-3.5 text-right">
-                                            <button type="button" onClick={() => setTerpilih(p)} className={tombolDetail}>
+                                            <Link href={`/dashboard/pegawai/manajemen-surat/${p.id}`} className={tombolDetail}>
                                                 <Eye className="h-4 w-4" aria-hidden="true" />
                                                 Detail<span className="sr-only"> pengajuan {p.nomor}</span>
-                                            </button>
+                                            </Link>
                                         </td>
                                     </tr>
                                 ))}
@@ -99,7 +98,7 @@ export default function RecentRequests({ pengajuan, contoh, statusFilter, onStat
                     {/* Layar kecil: kartu */}
                     <ul className="divide-y divide-line border-t border-line md:hidden">
                         {tampil.map((p) => (
-                            <li key={p.nomor} className="space-y-2.5 px-5 py-4">
+                            <li key={p.id} className="space-y-2.5 px-5 py-4">
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="min-w-0">
                                         <p className="font-semibold text-navy">{p.pemohon}</p>
@@ -110,20 +109,19 @@ export default function RecentRequests({ pengajuan, contoh, statusFilter, onStat
                                 <p className="text-[13px] text-body">{p.jenis}</p>
                                 <div className="flex items-center justify-between gap-3">
                                     <p className="text-xs text-muted">{tanggalIndo(p.tanggal)}</p>
-                                    <button type="button" onClick={() => setTerpilih(p)} className={tombolDetail}>
+                                    <Link href={`/dashboard/pegawai/manajemen-surat/${p.id}`} className={tombolDetail}>
                                         <Eye className="h-4 w-4" aria-hidden="true" />
                                         Detail<span className="sr-only"> pengajuan {p.nomor}</span>
-                                    </button>
+                                    </Link>
                                 </div>
                             </li>
                         ))}
                     </ul>
 
-                    <Pagination halaman={aktif} jumlahHalaman={jumlahHalaman} total={hasil.length} ukuran={UKURAN} onHalaman={setHalaman} />
+                    <Pagination halaman={aktif} jumlahHalaman={jumlahHalaman} total={hasil.length} ukuran={UKURAN} onHalaman={setHalaman} tengah />
                 </>
             )}
 
-            <RequestDetail pengajuan={terpilih} onTutup={() => setTerpilih(null)} />
         </section>
     );
 }

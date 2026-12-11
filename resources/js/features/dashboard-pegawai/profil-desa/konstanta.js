@@ -1,0 +1,2 @@
+export const URL_PROFIL = '/dashboard/pegawai/profil-desa';
+export const inisial = (nama = '') => nama.split(' ').filter((k) => /^\p{L}/u.test(k)).slice(0, 2).map((k) => k[0]).join('').toUpperCase() || '?';

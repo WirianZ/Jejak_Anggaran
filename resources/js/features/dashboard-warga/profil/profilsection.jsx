@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from '@inertiajs/react';
 import Svg from '../../../components/ui/icon';
 
-// Kartu profil warga: foto (pratinjau), nama, status verifikasi, NIK/KK, tombol ajukan surat.
+// Kartu profil warga: foto (pratinjau), nama, status verifikasi, dan NIK/KK.
+// Tombol "Ajukan Surat Mandiri" sekarang ada di suratsection.jsx, di samping judul Dokumen Surat Anda.
 export default function ProfilSection({ user }) {
     const inputRef = useRef(null);
     const [foto, setFoto] = useState(null); // hanya pratinjau di browser; unggah ke server menyusul
@@ -65,15 +65,6 @@ export default function ProfilSection({ user }) {
                         {galat && <p role="alert" className="mt-1.5 text-[13px] font-medium text-alert">{galat}</p>}
                     </div>
                 </div>
-
-                {/* TODO(backend): arahkan ke halaman form pengajuan surat bila sudah tersedia. */}
-                <Link
-                    href="/#layanan-surat"
-                    className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-cta bg-cta px-5 text-sm font-semibold text-white transition-colors hover:border-cta-hover hover:bg-cta-hover focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
-                >
-                    <Svg className="h-4 w-4"><path d="M12 5v14M5 12h14" /></Svg>
-                    Ajukan Surat Mandiri
-                </Link>
             </div>
         </section>
     );

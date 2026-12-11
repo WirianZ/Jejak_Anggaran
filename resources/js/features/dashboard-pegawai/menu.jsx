@@ -1,12 +1,35 @@
-import { Archive, History, LayoutDashboard, Settings, Users, FileText } from 'lucide-react';
+import { BookOpen, Building2, CircleHelp, FileText, HardHat, LayoutDashboard, Mails, MapPinned, MessageSquareWarning, Users } from 'lucide-react';
 
-// Menu sidebar pegawai. `siap: false` = halamannya belum dibuat, tampil nonaktif dengan label "Segera".
+// Menu sidebar pegawai. `grup` = judul kelompok di sidebar (urutan kelompok mengikuti kemunculan pertama).
+// `siap: false` = halamannya belum dibuat, tampil nonaktif dengan label "Segera".
 // Setelah halaman dan route-nya ada, ubah menjadi `siap: true`.
+// Catatan: id 'dashboard' dan 'surat' dipakai oleh prop `aktif` di halaman (EmployeeLayout), jangan diganti.
 export const MENU_PEGAWAI = [
-    { id: 'dashboard', label: 'Dashboard', href: '/dashboard/pegawai', ikon: LayoutDashboard, siap: true },
-    { id: 'pegawai', label: 'Manajemen Pegawai', href: '/dashboard/pegawai/manajemen-pegawai', ikon: Users, siap: false },
-    { id: 'surat', label: 'Manajemen Surat', href: '/dashboard/pegawai/manajemen-surat', ikon: FileText, siap: false },
-    { id: 'arsip', label: 'Arsip Surat', href: '/dashboard/pegawai/arsip-surat', ikon: Archive, siap: false },
-    { id: 'aktivitas', label: 'Aktivitas', href: '/dashboard/pegawai/aktivitas', ikon: History, siap: false },
-    { id: 'pengaturan', label: 'Pengaturan', href: '/dashboard/pegawai/pengaturan', ikon: Settings, siap: false },
+    { id: 'dashboard', grup: 'Utama', label: 'Dashboard', href: '/dashboard/pegawai', ikon: LayoutDashboard, siap: true },
+
+    { id: 'surat', grup: 'Pelayanan', label: 'Meja Kerja Surat', href: '/dashboard/pegawai/manajemen-surat', ikon: Mails, siap: true },
+    { id: 'pengaduan', grup: 'Pelayanan', label: 'Pengaduan', href: '/dashboard/pegawai/pengaduan', ikon: MessageSquareWarning, siap: true },
+
+    { id: 'proyek-audit', grup: 'Pengawasan', label: 'Proyek Fisik & Audit', href: '/dashboard/pegawai/proyek-audit', ikon: HardHat, siap: true },
+
+    { id: 'buku-kas', grup: 'Keuangan', label: 'Buku Kas', href: '/dashboard/pegawai/buku-kas', ikon: BookOpen, siap: true },
+
+    { id: 'master-user', grup: 'Manajemen', label: 'Master User', href: '/dashboard/pegawai/master-user', ikon: Users, siap: true },
+
+    { id: 'master-jenis-surat', grup: 'Konfigurasi', label: 'Master Jenis Surat', href: '/dashboard/pegawai/master-jenis-surat', ikon: FileText, siap: true },
+    { id: 'wilayah-dusun', grup: 'Konfigurasi', label: 'Wilayah Dusun', href: '/dashboard/pegawai/wilayah-dusun', ikon: MapPinned, siap: true },
+    { id: 'profil-desa', grup: 'Konfigurasi', label: 'Profil Desa', href: '/dashboard/pegawai/profil-desa', ikon: Building2, siap: true },
+
+    { id: 'faq', grup: 'Bantuan', label: 'FAQ', href: '/dashboard/pegawai/faq', ikon: CircleHelp, siap: true },
 ];
+
+// [{ grup: 'Utama', menu: [...] }, ...] untuk dirender sidebar.
+export function kelompokkanMenu(menu = MENU_PEGAWAI) {
+    const hasil = [];
+    for (const m of menu) {
+        const ada = hasil.find((g) => g.grup === m.grup);
+        if (ada) ada.menu.push(m);
+        else hasil.push({ grup: m.grup, menu: [m] });
+    }
+    return hasil;
+}

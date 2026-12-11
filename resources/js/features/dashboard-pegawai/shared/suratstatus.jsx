@@ -1,9 +1,11 @@
-// Status pengajuan surat. Warna konsisten di seluruh dashboard pegawai.
+// Status pengajuan surat. Kunci sama dengan kolom pengajuan_surat.status di database,
+// dan warna konsisten di seluruh dashboard pegawai.
 export const STATUS_SURAT = {
-    menunggu: { label: 'Menunggu Verifikasi', kelas: 'bg-[#FEF9C3] text-[#854D0E] ring-[#FDE68A]' },
+    diajukan: { label: 'Menunggu Verifikasi', kelas: 'bg-[#FEF9C3] text-[#854D0E] ring-[#FDE68A]' },
+    diverifikasi: { label: 'Terverifikasi', kelas: 'bg-[#DBEAFE] text-[#1D4ED8] ring-[#BFDBFE]' },
     perbaikan: { label: 'Perlu Perbaikan', kelas: 'bg-[#FFEDD5] text-[#9A3412] ring-[#FED7AA]' },
-    diproses: { label: 'Diproses', kelas: 'bg-[#DBEAFE] text-[#1D4ED8] ring-[#BFDBFE]' },
-    selesai: { label: 'Selesai', kelas: 'bg-[#DCFCE7] text-[#166534] ring-[#BBF7D0]' },
+    ttd: { label: 'Menunggu TTD', kelas: 'bg-[#F1ECFE] text-[#5B33C4] ring-[#D9CCFA]' },
+    terbit: { label: 'Terbit', kelas: 'bg-[#DCFCE7] text-[#166534] ring-[#BBF7D0]' },
     ditolak: { label: 'Ditolak', kelas: 'bg-[#FEE2E2] text-[#991B1B] ring-[#FECACA]' },
 };
 
