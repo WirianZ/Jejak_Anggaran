@@ -9,7 +9,7 @@ import IntegritySection from '../../features/landing/integrity/Integrity';
 import FaqSection from '../../features/landing/faq/Faq';
 import FooterSection from '../../components/layout/fotter';
 
-export default function Home({ title }) {
+export default function Home({ title, faq }) {
     return (
         <>
             <Head title={title} />
@@ -22,7 +22,7 @@ export default function Home({ title }) {
                 <TransparencySection />
                 <Radarsection />
                 <IntegritySection />
-                <FaqSection />
+                <FaqSection faq={faq} />
             </main>
             <FooterSection />
         </>

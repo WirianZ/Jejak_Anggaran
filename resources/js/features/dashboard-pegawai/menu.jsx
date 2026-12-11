@@ -1,4 +1,4 @@
-import { BookOpen, Building2, CircleHelp, FileText, HardHat, LayoutDashboard, Mails, MapPinned, MessageSquareWarning, ShieldAlert, Users } from 'lucide-react';
+import { BookOpen, Building2, CircleHelp, FileText, HardHat, LayoutDashboard, Mails, MapPinned, MessageSquareWarning, Users } from 'lucide-react';
 
 // Menu sidebar pegawai. `grup` = judul kelompok di sidebar (urutan kelompok mengikuti kemunculan pertama).
 // `siap: false` = halamannya belum dibuat, tampil nonaktif dengan label "Segera".
@@ -9,7 +9,6 @@ export const MENU_PEGAWAI = [
 
     { id: 'surat', grup: 'Pelayanan', label: 'Meja Kerja Surat', href: '/dashboard/pegawai/manajemen-surat', ikon: Mails, siap: true },
     { id: 'pengaduan', grup: 'Pelayanan', label: 'Pengaduan', href: '/dashboard/pegawai/pengaduan', ikon: MessageSquareWarning, siap: true },
-    { id: 'aduan-anti-pungli', grup: 'Pelayanan', label: 'Aduan & Anti Pungli', href: '/dashboard/pegawai/aduan-anti-pungli', ikon: ShieldAlert, siap: true },
 
     { id: 'proyek-audit', grup: 'Pengawasan', label: 'Proyek Fisik & Audit', href: '/dashboard/pegawai/proyek-audit', ikon: HardHat, siap: true },
 

@@ -1,23 +1,22 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\FaqController;
 use App\Http\Controllers\ManajemenSuratController;
+use App\Http\Controllers\MasterJenisSuratController;
 use App\Http\Controllers\MasterUserController;
+use App\Http\Controllers\Pegawai\PengaduanController;
 use App\Http\Controllers\PegawaiController;
+use App\Http\Controllers\ProfilDesaController;
 use App\Http\Controllers\SuratTerbitController;
+use App\Http\Controllers\WilayahDusunController;
+use App\Models\ProfilDesa;
+use App\Models\Faq;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
-<<<<<<< HEAD
-use App\Http\Controllers\Pegawai\PengaduanController;
-=======
-use App\Http\Controllers\MasterJenisSuratController;
-use App\Http\Controllers\WilayahDusunController;
-use App\Http\Controllers\ProfilDesaController;
-use App\Http\Controllers\FaqController;
->>>>>>> 87b84bed11da478d0f1c6ffcce3435d1dc1d5e9c
 
 Route::get('/', function () {
-    return Inertia::render('landing/home');
+    return Inertia::render('landing/home', ['faq' => Faq::untukLanding()]);
 });
 
 Route::middleware('guest')->group(function () {
@@ -38,7 +37,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:pegawai')->prefix('dashboard/pegawai')->group(function () {
         Route::get('/', [PegawaiController::class, 'dashboard']);
         Route::post('/foto', [PegawaiController::class, 'updateFoto']);
-        
+
         Route::get('/master-jenis-surat', [MasterJenisSuratController::class, 'index']);
         Route::get('/master-jenis-surat/tambah', [MasterJenisSuratController::class, 'create']);
         Route::post('/master-jenis-surat', [MasterJenisSuratController::class, 'store']);
@@ -62,7 +61,8 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/master-user', [MasterUserController::class, 'index']);
 
-        Route::get('/pengaduan', fn () => Inertia::render('dashboard/pengaduan'));
+        // Pengaduan. (Route closure lama untuk '/pengaduan' dihapus: karena terdaftar lebih dulu,
+        // ia selalu menang dan controller tidak pernah dijalankan.)
         Route::get('/pengaduan', [PengaduanController::class, 'index']);
         Route::post('/pengaduan/{kode}/tanggapan', [PengaduanController::class, 'tanggapan']);
         Route::post('/pengaduan/{kode}/tolak', [PengaduanController::class, 'tolak']);
@@ -80,29 +80,26 @@ Route::middleware('auth')->group(function () {
         Route::post('/manajemen-surat/{pengajuan}/buat-surat', [SuratTerbitController::class, 'simpan']);
         Route::get('/manajemen-surat/{pengajuan}/surat.pdf', [SuratTerbitController::class, 'pdf']);
         Route::post('/manajemen-surat/{pengajuan}/terbitkan', [SuratTerbitController::class, 'terbitkan']);
-<<<<<<< HEAD
 
-       Route::prefix('proyek-audit')->group(function () {
-    Route::get('/', fn () => Inertia::render('pegawai/proyek/index'));
-    Route::get('/tambah', fn () => Inertia::render('pegawai/proyek/buat'));
-    Route::get('/{id}', fn ($id) => Inertia::render('pegawai/proyek/detail', ['id' => $id]));
-    Route::get('/{id}/ubah', fn ($id) => Inertia::render('pegawai/proyek/buat', ['id' => $id]));
-});
+        Route::prefix('proyek-audit')->group(function () {
+            Route::get('/', fn () => Inertia::render('pegawai/proyek/index'));
+            Route::get('/tambah', fn () => Inertia::render('pegawai/proyek/buat'));
+            Route::get('/{id}', fn ($id) => Inertia::render('pegawai/proyek/detail', ['id' => $id]));
+            Route::get('/{id}/ubah', fn ($id) => Inertia::render('pegawai/proyek/buat', ['id' => $id]));
+        });
+
         Route::get('/buku-kas', fn () => Inertia::render('dashboard/bukukas'));
 
-=======
-    
         Route::get('/profil-desa', [ProfilDesaController::class, 'index']);
         Route::put('/profil-desa', [ProfilDesaController::class, 'simpan']);
 
         Route::get('/faq', [FaqController::class, 'index']);
         Route::get('/faq/tambah', [FaqController::class, 'create']);
         Route::post('/faq', [FaqController::class, 'simpan']);
+        Route::post('/faq/urutan', [FaqController::class, 'urutan']);
         Route::get('/faq/{id}/edit', [FaqController::class, 'edit'])->whereNumber('id');
         Route::put('/faq/{id}', [FaqController::class, 'simpan'])->whereNumber('id');
         Route::delete('/faq/{id}', [FaqController::class, 'destroy'])->whereNumber('id');
-        
->>>>>>> 87b84bed11da478d0f1c6ffcce3435d1dc1d5e9c
     });
 
     Route::get('/dashboard/warga', function () {

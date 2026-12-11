@@ -37,10 +37,10 @@ export default function RecentRequests({ pengajuan, contoh, statusFilter, onStat
     const reset = () => { setCari(''); onStatusFilter('semua'); setHalaman(1); };
 
     return (
-        <section aria-labelledby="judul-pengajuan" className="rounded-2xl border border-line bg-white shadow-sm">
+        <section aria-labelledby="judul-pengajuan" className="overflow-hidden rounded-3xl border border-white bg-white/90 shadow-sm backdrop-blur">
             <div className="space-y-4 p-5 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 id="judul-pengajuan" ref={judulRef} tabIndex={-1} className="text-lg font-bold text-navy focus:outline-none">
+                    <h2 id="judul-pengajuan" ref={judulRef} tabIndex={-1} className="text-lg font-bold tracking-[-0.01em] text-navy focus:outline-none">
                         Pengajuan Surat Terbaru
                     </h2>
                     <Link href="/dashboard/pegawai/manajemen-surat" className="text-[13px] font-semibold text-cta hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">Lihat semua pengajuan</Link>
@@ -64,7 +64,7 @@ export default function RecentRequests({ pengajuan, contoh, statusFilter, onStat
                     <div className="hidden overflow-x-auto md:block">
                         <table className="w-full text-left text-sm">
                             <caption className="sr-only">Pengajuan surat terbaru</caption>
-                            <thead className="border-y border-line bg-surface text-xs uppercase tracking-[0.06em] text-muted">
+                            <thead className="border-y border-line bg-[#F1F6FD] text-xs uppercase tracking-[0.06em] text-muted">
                                 <tr>
                                     <th scope="col" className="px-6 py-3 font-semibold">Pemohon</th>
                                     <th scope="col" className="px-3 py-3 font-semibold">Jenis surat</th>

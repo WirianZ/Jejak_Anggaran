@@ -12,7 +12,12 @@ import InfoTambahan from '../../../features/dashboard-pegawai/profil-desa/infota
 import BilahEdit from '../../../features/dashboard-pegawai/profil-desa/bilahedit';
 import LatarBatik from '../../../features/dashboard-pegawai/profil-desa/latarbatik';
 
+// Komponen dibuat ulang (key) setiap data dari server berubah, sehingga "Batal" selalu kembali ke data tersimpan.
 export default function ProfilDesa({ desa }) {
+    return <IsiProfil key={JSON.stringify(desa)} desa={desa} />;
+}
+
+function IsiProfil({ desa }) {
     const [edit, setEdit] = useState(false);
     const { data, setData, put, reset, isDirty, processing } = useForm(desa);
     const bagian = { data, setData, edit };
