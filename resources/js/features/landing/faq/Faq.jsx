@@ -1,32 +1,15 @@
 import { useState } from 'react';
 import { FaqBackdrop } from '../../../components/ui/backdrops';
 
-const FAQS = [
-    {
-        q: 'Apakah pengurusan surat melalui ProjaHub dipungut biaya?',
-        a: 'Pengurusan layanan administrasi melalui platform ini mengikuti ketentuan biaya resmi yang berlaku di desa. Tidak diperkenankan adanya pungutan di luar ketentuan resmi.',
-    },
-    {
-        q: 'Bagaimana cara mengambil dokumen yang sudah selesai?',
-        a: 'Dokumen yang telah selesai diproses dapat diunduh melalui akun pengguna apabila tersedia dalam bentuk digital, atau mengikuti arahan pengambilan dari kantor desa.',
-    },
-    {
-        q: 'Apakah keabsahan dokumen ber-QR Code diakui instansi lain?',
-        a: 'Keabsahan dokumen bergantung pada jenis dokumen, penerbit, dan ketentuan instansi terkait. QR Code dapat digunakan sebagai sarana verifikasi apabila diterapkan secara resmi.',
-    },
-    {
-        q: 'Bagaimana warga bisa ikut memverifikasi transparansi proyek desa?',
-        a: 'Warga dapat melihat informasi proyek yang dipublikasikan, memeriksa informasi anggaran yang tersedia, dan menggunakan kanal pelaporan resmi apabila menemukan ketidaksesuaian.',
-    },
-    {
-        q: 'Bagaimana cara mengajukan surat melalui platform?',
-        a: 'Pilih jenis surat yang tersedia, lengkapi formulir pengajuan, unggah persyaratan, lalu kirim pengajuan untuk diproses oleh petugas desa.',
-    },
-];
 
-export default function Faq() {
+// `faq` datang dari server (halaman '/'): hanya FAQ berstatus tampil, sudah terurut.
+export default function Faq({ faq = [] }) {
+    const items = faq.map((f) => ({ id: f.id, q: f.pertanyaan, a: f.jawaban }));
     // satu pertanyaan terbuka dalam satu waktu; null = semua tertutup
     const [open, setOpen] = useState(0);
+
+    // Belum ada FAQ yang tampil: seluruh bagian disembunyikan.
+    if (items.length === 0) return null;
 
     return (
         <section id="faq" aria-labelledby="faq-judul" className="relative -mt-px overflow-hidden bg-gradient-to-b from-surface to-soft px-5 pb-20 pt-16 sm:px-10 sm:pb-24 sm:pt-20">
@@ -45,11 +28,11 @@ export default function Faq() {
                 </header>
 
                 <ul className="mt-10 flex flex-col gap-3.5">
-                    {FAQS.map((item, i) => {
+                    {items.map((item, i) => {
                         const isOpen = open === i;
                         return (
                             <li
-                                key={item.q}
+                                key={item.id}
                                 className={`rounded-2xl border bg-white transition-[border-color,box-shadow] duration-200 ${
                                     isOpen
                                         ? 'border-primary shadow-[0_10px_28px_-18px_rgba(24,50,75,0.35)]'

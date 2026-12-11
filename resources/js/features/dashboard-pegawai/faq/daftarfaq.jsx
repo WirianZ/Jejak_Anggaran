@@ -6,7 +6,7 @@ import { kartu, biru, putih } from '../jenis-surat/bagian';
 import { URL_FAQ } from './konstanta';
 import StatusFaq from './statusfaq';
 
-// Urutan hasil seret hanya tersimpan di tampilan; simpan ke database saat backend siap.
+// Urutan hasil seret dikirim ke server (FaqController@urutan) dan disimpan di kolom `urutan`.
 export default function DaftarFaq({ faq }) {
     const [daftar, setDaftar] = useState(faq);
     const [asal, setAsal] = useState(null);
@@ -18,6 +18,7 @@ export default function DaftarFaq({ faq }) {
         baru.splice(tujuan, 0, baru.splice(asal, 1)[0]);
         setDaftar(baru);
         setAsal(null);
+        router.post(`${URL_FAQ}/urutan`, { ids: baru.map((f) => f.id) }, { preserveScroll: true, preserveState: true });
     };
     const hapus = (f) => window.confirm(`Hapus FAQ “${f.pertanyaan}”?`) && router.delete(`${URL_FAQ}/${f.id}`, { preserveScroll: true });
 

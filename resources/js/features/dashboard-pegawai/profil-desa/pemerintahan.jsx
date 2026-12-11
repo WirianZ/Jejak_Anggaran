@@ -1,9 +1,14 @@
+import { Plus, Trash2 } from 'lucide-react';
+import { putih } from '../jenis-surat/bagian';
 import Lembar from './lembar';
 import Baris, { kolomProfil } from './baris';
 import KartuOrang from './kartuorang';
 
 export default function Pemerintahan({ data, setData, edit }) {
     const ubahPerangkat = (i, kunci, nilai) => setData('perangkat', data.perangkat.map((p, n) => (n === i ? { ...p, [kunci]: nilai } : p)));
+
+    const tambahPerangkat = () => setData('perangkat', [...data.perangkat, { nama: '', jabatan: '' }]);
+    const hapusPerangkat = (i) => setData('perangkat', data.perangkat.filter((_, n) => n !== i));
 
     return (
         <Lembar no="02" judul="Pemerintahan Desa" ket="Kepala desa, sekretaris, dan perangkat desa.">
@@ -29,11 +34,13 @@ export default function Pemerintahan({ data, setData, edit }) {
                     </dl>
                     <p className="pt-2 text-xs font-semibold text-muted">Perangkat desa lainnya</p>
                     {data.perangkat.map((p, i) => (
-                        <div key={i} className="grid gap-3 sm:grid-cols-2">
+                        <div key={i} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
                             <input aria-label={`Nama perangkat ${i + 1}`} className={kolomProfil} value={p.nama} onChange={(e) => ubahPerangkat(i, 'nama', e.target.value)} />
                             <input aria-label={`Jabatan perangkat ${i + 1}`} className={kolomProfil} value={p.jabatan} onChange={(e) => ubahPerangkat(i, 'jabatan', e.target.value)} />
+                            <button type="button" aria-label={`Hapus perangkat ${i + 1}`} onClick={() => hapusPerangkat(i)} className={`${putih} !px-3 text-alert`}><Trash2 className="h-4 w-4" /></button>
                         </div>
                     ))}
+                    <button type="button" onClick={tambahPerangkat} className={putih}><Plus className="h-4 w-4" />Tambah perangkat</button>
                 </>
             )}
         </Lembar>

@@ -1,4 +1,4 @@
-import { BookOpen, Building2, CircleHelp, FileText, HardHat, LayoutDashboard, Mails, MapPinned, MessageSquareWarning, ShieldAlert, Users } from 'lucide-react';
+import { BookOpen, Building2, CircleHelp, FileText, HardHat, LayoutDashboard, Mails, MapPinned, MessageSquareWarning, Users } from 'lucide-react';
 
 // Menu sidebar pegawai. `grup` = judul kelompok di sidebar (urutan kelompok mengikuti kemunculan pertama).
 // `siap: false` = halamannya belum dibuat, tampil nonaktif dengan label "Segera".
