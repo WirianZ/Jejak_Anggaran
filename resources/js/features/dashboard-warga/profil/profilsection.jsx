@@ -1,23 +1,24 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { router } from '@inertiajs/react';
+import Avatar from '../../../components/ui/avatar';
 import Svg from '../../../components/ui/icon';
 
-// Kartu profil warga: foto (pratinjau), nama, status verifikasi, dan NIK/KK.
-// Tombol "Ajukan Surat Mandiri" sekarang ada di suratsection.jsx, di samping judul Dokumen Surat Anda.
+// Kartu profil warga: foto, nama, status verifikasi, dan NIK/KK.
 export default function ProfilSection({ user }) {
     const inputRef = useRef(null);
-    const [foto, setFoto] = useState(null); // hanya pratinjau di browser; unggah ke server menyusul
     const [galat, setGalat] = useState('');
-
-    useEffect(() => () => foto && URL.revokeObjectURL(foto), [foto]);
 
     const pilihFoto = (e) => {
         const file = e.target.files?.[0];
         e.target.value = '';
         if (!file) return;
-        if (!file.type.startsWith('image/')) return setGalat('Pilih berkas gambar (JPG, PNG, atau WebP).');
         if (file.size > 2 * 1024 * 1024) return setGalat('Ukuran foto maksimal 2 MB.');
         setGalat('');
-        setFoto(URL.createObjectURL(file));
+        router.post('/profile/foto', { foto: file }, {
+            forceFormData: true,
+            preserveScroll: true,
+            onError: (errors) => setGalat(errors.foto ?? 'Foto gagal diunggah. Coba lagi.'),
+        });
     };
 
     return (
@@ -25,13 +26,7 @@ export default function ProfilSection({ user }) {
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-center gap-4">
                     <div className="relative shrink-0">
-                        {foto ? (
-                            <img src={foto} alt={`Foto profil ${user.nama}`} className="h-[72px] w-[72px] rounded-full object-cover ring-2 ring-white" />
-                        ) : (
-                            <span className="grid h-[72px] w-[72px] place-items-center rounded-full bg-cta text-3xl font-bold text-white" aria-hidden="true">
-                                {user.nama.trim().charAt(0).toUpperCase()}
-                            </span>
-                        )}
+                        <Avatar nama={user.nama} foto={user.foto} className="h-[72px] w-[72px] text-2xl ring-2 ring-white" />
                         <button
                             type="button"
                             onClick={() => inputRef.current?.click()}
@@ -43,7 +38,7 @@ export default function ProfilSection({ user }) {
                                 <circle cx="12" cy="13" r="3.2" />
                             </Svg>
                         </button>
-                        <input ref={inputRef} type="file" accept="image/*" onChange={pilihFoto} className="sr-only" tabIndex={-1} aria-hidden="true" />
+                        <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={pilihFoto} className="sr-only" tabIndex={-1} aria-hidden="true" />
                     </div>
 
                     <div className="min-w-0">

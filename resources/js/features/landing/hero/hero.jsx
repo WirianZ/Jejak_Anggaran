@@ -30,22 +30,36 @@ const inputClass =
 
 function TrackCard() {
     const [sessionCode, setSessionCode] = useState('');
-    const [ticketCode, setTicketCode] = useState('');
+    const [nik4, setNik4] = useState('');
     const [error, setError] = useState('');
     const [checkedCode, setCheckedCode] = useState('');
-    // Contoh: tahap ke-2 (index 1) sedang berjalan. Ganti dengan data dari backend.
-    const [activeStep] = useState(1);
+    const [hasil, setHasil] = useState(null);
+    const [memuat, setMemuat] = useState(false);
+    const activeStep = hasil ? hasil.tahap : 1; // 1 = contoh tampilan sebelum dicari
 
-    const handleCheck = (e) => {
+    const handleCheck = async (e) => {
         e.preventDefault();
-        if (!sessionCode.trim()) {
-            setError('Masukkan nomor sesi / kode tiket terlebih dahulu.');
+        if (!sessionCode.trim() || !/^\d{4}$/.test(nik4)) {
+            setError('Isi nomor permohonan dan 4 digit terakhir NIK.');
             return;
         }
         setError('');
-        setCheckedCode(sessionCode.trim());
-        // TODO: hubungkan ke backend, mis. router.get('/lacak', { kode: sessionCode.trim(), tiket: ticketCode.trim() })
-        console.log('Lacak pengajuan:', { sessionCode: sessionCode.trim(), ticketCode: ticketCode.trim() });
+        setMemuat(true);
+        try {
+            const res = await fetch(`/lacak?kode=${encodeURIComponent(sessionCode.trim())}&nik=${nik4}`, {
+                headers: { Accept: 'application/json' },
+            });
+            if (res.status === 429) throw new Error('Terlalu banyak percobaan. Coba lagi sebentar lagi.');
+            if (!res.ok) throw new Error('Data tidak ditemukan. Periksa nomor dan 4 digit NIK Anda.');
+            setHasil(await res.json());
+            setCheckedCode(sessionCode.trim().toUpperCase());
+        } catch (err) {
+            setHasil(null);
+            setCheckedCode('');
+            setError(err.message);
+        } finally {
+            setMemuat(false);
+        }
     };
 
     return (
@@ -75,7 +89,7 @@ function TrackCard() {
 
             <form onSubmit={handleCheck} className="mt-4" noValidate>
                 <label htmlFor="kode-sesi" className="block text-[10px] font-bold uppercase tracking-[0.08em] text-body">
-                    Nomor Sesi / Kode Tiket Pemohonan
+                    Nomor Permohonan
                 </label>
                 <div className="mt-1.5 flex items-center gap-2">
                     <input
@@ -86,7 +100,7 @@ function TrackCard() {
                             setSessionCode(e.target.value);
                             if (error) setError('');
                         }}
-                        placeholder="Contoh: PRJ-2026-00123"
+                        placeholder="Contoh: PS-261213101530-12"
                         autoComplete="off"
                         aria-invalid={error ? 'true' : 'false'}
                         aria-describedby={error ? 'kode-error' : undefined}
@@ -94,30 +108,37 @@ function TrackCard() {
                     />
                     <button
                         type="submit"
-                        className="inline-flex h-10 w-12 shrink-0 items-center justify-center rounded-xl border border-cta bg-cta text-white transition-colors hover:border-cta-hover hover:bg-cta-hover focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
+                        disabled={memuat}
+                        aria-label="Cari pengajuan"
+                        className="inline-flex h-10 w-12 shrink-0 items-center justify-center rounded-xl border border-cta bg-cta text-white transition-colors hover:border-cta-hover hover:bg-cta-hover focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
                     >
                         <Search className="h-5 w-5" aria-hidden="true" />
-                    
                     </button>
                 </div>
+
+                <label htmlFor="nik-4" className="mt-3 block text-[10px] font-bold uppercase tracking-[0.08em] text-body">
+                    4 Digit Terakhir NIK Pemohon
+                </label>
+                <input
+                    id="nik-4"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={4}
+                    value={nik4}
+                    onChange={(e) => {
+                        setNik4(e.target.value.replace(/\D/g, ''));
+                        if (error) setError('');
+                    }}
+                    placeholder="Contoh: 0001"
+                    autoComplete="off"
+                    className={`${inputClass} mt-1.5`}
+                />
+
                 {error && (
                     <p id="kode-error" role="alert" className="mt-1.5 text-xs font-medium text-red-600">
                         {error}
                     </p>
                 )}
-
-                <label htmlFor="kode-tiket" className="mt-3 block text-[10px] font-bold uppercase tracking-[0.08em] text-body">
-                    Kode Tiket Permohonan
-                </label>
-                <input
-                    id="kode-tiket"
-                    type="text"
-                    value={ticketCode}
-                    onChange={(e) => setTicketCode(e.target.value)}
-                    placeholder="Masukkan kode tiket permohonan"
-                    autoComplete="off"
-                    className={`${inputClass} mt-1.5`}
-                />
             </form>
 
             {/* Pemisah */}
@@ -166,14 +187,27 @@ function TrackCard() {
 
             {/* Keterangan tahap aktif */}
             <p className="mt-3 rounded-xl border border-line bg-surface px-3 py-2 text-xs leading-snug text-body" aria-live="polite">
-                <span className="font-bold text-navy">{STEPS[activeStep].title}:</span> {STEPS[activeStep].desc}
+                {hasil ? (
+                    <>
+                        <span className="font-bold text-navy">{hasil.jenis}</span> · diajukan {hasil.tanggal}.{' '}
+                        {hasil.status === 'ditolak'
+                            ? 'Permohonan ditolak. Hubungi kantor desa untuk penjelasan.'
+                            : hasil.status === 'perbaikan'
+                            ? 'Berkas perlu diperbaiki. Buka dashboard untuk melihat catatannya.'
+                            : `${STEPS[activeStep].desc}.`}
+                    </>
+                ) : (
+                    <>
+                        <span className="font-bold text-navy">{STEPS[activeStep].title}:</span> {STEPS[activeStep].desc}
+                    </>
+                )}
             </p>
 
             {/* Footer */}
             <div className="mt-3 flex items-center justify-between gap-3">
                 <p className="flex items-center gap-1.5 text-[11px] text-body">
                     <Lock className="h-3 w-3 text-primary-dark" aria-hidden="true" />
-                    Hanya bisa dilacak dengan kode tiket
+                    Hanya status yang ditampilkan, tanpa data pribadi
                 </p>
                 <a
                     href="#faq"

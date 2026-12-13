@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { PROYEK_CONTOH } from './proyekdata';
 import { STATUS_AUDIT, STATUS_PROYEK, TRANSISI_AUDIT } from './proyekstatus';
 import { gambarContoh, hariIni, idBaru, rupiah, sekarangLokal, tanggalIndo } from './proyekformat';
+import { usePage } from '@inertiajs/react';
 
 /* ------------------------------------------------------------------ *
  * Penyimpan data Proyek Fisik & Audit di sisi layar.
@@ -36,7 +37,8 @@ const langganan = (f) => {
 };
 
 // Semua proyek, dan memicu render ulang bila data berubah.
-export const useProyek = () => useSyncExternalStore(langganan, () => data, () => data);
+export const useProyek = () =>
+    (usePage().props.daftarProyek ?? []).map((p) => ({ ...p, foto: p.foto || gambarContoh(p.nama) }));
 export const useProyekById = (id) => useProyek().find((p) => p.id === id) ?? null;
 
 const gagal = (pesan) => ({ ok: false, pesan });

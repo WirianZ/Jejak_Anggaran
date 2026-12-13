@@ -1,66 +1,117 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# PrajaHub
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**PrajaHub** adalah aplikasi web layanan administrasi desa, transparansi anggaran dan proyek desa, serta partisipasi warga yang dibangun menggunakan **Laravel** dan **React** (dengan Vite dan Inertia.js).
 
-## About Laravel
+*(Catatan: Di dalam struktur direktori/arsip saat ini, beberapa nama folder atau arsip masih menggunakan penamaan awal `Jejak_Anggaran` sebelum diseragamkan sepenuhnya ke **PrajaHub**.)*
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Ringkasan Fitur & Peran Pengguna
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Aplikasi ini membagi pengalaman pengguna ke dalam beberapa area utama sesuai peran dan kebutuhan layanan desa:
 
-## Learning Laravel
+### 1. Portal Publik / Landing (`resources/js/features/landing/` & `pages/landing/home.jsx`)
+* **Hero & Info Strip:** Pengenalan layanan desa dan informasi ringkas.
+* **Transparansi Anggaran:** Visualisasi dan rincian alokasi, arus kas (`cashdata`, `cashpanel`, `cashtable`), sektor (`sectorcard`, `sectordata`, `sectorpanel`), serta sumber dana (`sourcecard`, `sourcedata`, `sourcepanel`) beserta ringkasan dan tab navigasi.
+* **Radar Proyek Desa:** Pemantauan dan eksplorasi proyek desa dilengkapi daftar proyek, filter, detail proyek, peta (`radarmap`), kartu foto (`photocard`), serta formulir unggahan/partisipasi (`uploadcard`).
+* **Katalog, Integritas & FAQ:** Informasi katalog layanan/program, nilai integritas, serta tanya-jawab umum (FAQ).
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### 2. Dashboard Warga (`resources/js/features/dashboard-warga/` & `pages/dashboard/warga.jsx`)
+* **Pengajuan Surat:** Mengajukan permohonan surat administrasi desa melalui modal dan *stepper* alur pengajuan, memilih jenis surat, melampirkan berkas persyaratan, serta memantau status pengajuan dan riwayat surat.
+* **Pengaduan Warga:** Menyampaikan laporan/pengaduan masyarakat berdasarkan kategori dan formulir pengaduan.
+* **Partisipasi Proyek:** Melaporkan atau berpartisipasi pada proyek desa dengan form laporan dan unggahan foto (`photofield`, `reportform`, `reportmodal`).
+* **Profil Pengguna:** Pengelolaan profil warga (`profilsection`) serta halaman profil akun (`pages/profile/home.jsx`).
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### 3. Dashboard Pegawai / Admin Desa (`resources/js/features/dashboard-pegawai/` & `pages/pegawai/`)
+* **Manajemen Surat & Master Jenis Surat:** Memverifikasi dan memproses pengajuan surat warga (filter meja kerja, panel aksi, pratinjau surat, riwayat status), mengelola master jenis surat, serta mencetak dokumen surat berbasis template Blade di `resources/views/surat/` (`domisili`, `kelahiran`, `nikah`, `skck`, `sktm`, `usaha`, lengkap dengan `_identitas.blade.php`, `_ttd.blade.php`, dan `layout.blade.php`).
+* **Buku Kas Desa:** Mengelola pencatatan keuangan desa meliputi **Kas** (tabel, filter, statistik, form transaksi, detail transaksi, konfirmasi hapus, pratinjau lampiran, diagram arus kas), **Alokasi**, **Pendapatan**, serta grafik/statistik buku kas.
+* **Manajemen Proyek & Audit:** Membuat, mengelola, menyaring, dan memantau anggaran, dokumentasi, riwayat, status, serta catatan/balasan audit proyek desa.
+* **Layanan Pengaduan:** Meninjau detail pengaduan warga, membalas, menolak dengan alasan, mengarsipkan, serta memantau linimasa dan statistik pengaduan.
+* **Wilayah Dusun & Profil Desa:** Mengelola data wilayah dusun (statistik penduduk, kepala dusun, struktur RT/RW, peta mini, riwayat perubahan), serta data profil dan pemerintahan desa (`config/desa.php` dan `ProfilDesaController`).
+* **Master User & FAQ:** Mengelola akun pengguna/peran (`MasterUserController`, `RoleMiddleware`) serta daftar dan formulir FAQ (`FaqController`).
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## Arsitektur & Struktur Direktori
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```text
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/          # Auth, Surat, SuratTerbit, MasterJenisSurat, Pegawai, Pengaduan, ProfilDesa, WilayahDusun, MasterUser, Faq
+│   │   └── Middleware/           # HandleInertiaRequests.php, RoleMiddleware.php
+│   ├── Models/                   # User, Role, Surat, PengajuanSurat, SuratTerbit, LampiranSurat, Pengaduan, ProfilDesa, Wilayah, PerangkatDesa, Faq, RiwayatStatus
+│   ├── Providers/                # AppServiceProvider.php
+│   └── Support/                  # FieldSurat.php, TemplateSurat.php
+├── bootstrap/                    # app.php, providers.php, cache/
+├── config/                       # Konfigurasi Laravel termasuk config/desa.php
+├── database/
+│   ├── factories/                # UserFactory.php
+│   ├── migrations/               # Skema tabel users, pengaduans, isian surat, tampil faq, master desa, dll.
+│   └── seeders/                  # DatabaseSeeder.php
+├── public/                       # index.php, .htaccess, aset gambar & publik
+├── resources/
+│   ├── css/                      # app.css (Tailwind CSS)
+│   ├── js/
+│   │   ├── app.jsx               # Entry point React + Inertia
+│   │   ├── bootstrap.js
+│   │   ├── components/           # auth/, layout/ (navbar, sidebar, header, dropdown, search), ui/
+│   │   ├── features/             # landing/, dashboard-warga/, dashboard-pegawai/
+│   │   ├── hooks/                # useinview.js
+│   │   └── pages/                # Halaman Inertia (auth, dashboard, landing, pegawai, profile)
+│   └── views/
+│       ├── app.blade.php         # Root template Inertia
+│       └── surat/                # Template cetak surat (domisili, kelahiran, nikah, skck, sktm, usaha)
+├── routes/
+│   ├── web.php                   # Rute aplikasi web & Inertia
+│   └── console.php
+├── storage/                      # app/, framework/, logs/
+├── tests/                        # Feature/ dan Unit/
+├── composer.json
+├── package.json
+└── vite.config.js
+```
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## Teknologi Utama
 
-## Contributing
+* **Backend:** PHP / Laravel (`artisan`, `composer.json`, `app/`, `routes/web.php`, `database/migrations/`).
+* **Frontend:** React (`.jsx` / `.js`), Tailwind CSS (`resources/css/app.css`), dan Vite (`vite.config.js`, `package.json`) yang dihubungkan melalui Inertia.js (`HandleInertiaRequests.php`, `resources/views/app.blade.php`).
+* **Template Dokumen:** Laravel Blade (`resources/views/surat/*.blade.php`) untuk penyajian dan pencetakan surat keterangan desa.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## Persiapan & Menjalankan Proyek di Lokal
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+1. **Salin berkas lingkungan dan instal dependensi:**
+   ```bash
+   cp .env.example .env
+   composer install
+   npm install
+   ```
+2. **Generate application key dan jalankan migrasi database:**
+   ```bash
+   php artisan key:generate
+   php artisan migrate --seed
+   ```
+   *(Sesuaikan pengaturan koneksi database di `.env` terlebih dahulu; terdapat juga berkas `seed_faq_landing.sql` di direktori proyek.)*
+3. **Jalankan server pengembangan (Backend Laravel & Frontend Vite):**
+   ```bash
+   php artisan serve
+   ```
+   Di terminal terpisah:
+   ```bash
+   npm run dev
+   ```
+4. **Menjalankan pengujian:**
+   ```bash
+   php artisan test
+   ```
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Catatan Pengembangan
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+* **Penamaan Proyek:** Jika ingin mengganti label/nama tampilan maupun nama folder/repositori dari *Jejak Anggaran* menjadi **PrajaHub**, pastikan melakukan pembaruan bertahap pada judul halaman/komponen, konfigurasi aplikasi, serta *namespace* atau referensi aset bila diperlukan.
+* **Keamanan & Akses:** Pastikan pembatasan akses antar-peran (warga vs pegawai/admin) melalui autentikasi dan `RoleMiddleware` selalu diperiksa setiap kali menambah *route* atau *controller* baru.
+````[cite: 1]

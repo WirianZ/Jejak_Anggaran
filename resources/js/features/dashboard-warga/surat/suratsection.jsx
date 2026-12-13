@@ -6,11 +6,9 @@ import AjukanSuratModal from './ajukansuratmodal';
 
 // Section 1 dashboard warga: ringkasan permohonan + daftar dokumen surat.
 // surat: array dari server (lihat bentuknya di suratdata.js).
-export default function SuratSection({ surat: suratAwal }) {
+export default function SuratSection({ surat, jenisSurat }) {
     const [saring, setSaring] = useState('semua');
-    const [daftar, setDaftar] = useState(suratAwal);
     const [modal, setModal] = useState(false);
-    const surat = daftar;
     const tambah = (baru) => { setDaftar((d) => [baru, ...d]); setSaring('semua'); };
 
     const diproses = surat.filter((s) => s.status !== 'terbit').length;
@@ -80,7 +78,7 @@ export default function SuratSection({ surat: suratAwal }) {
                 )}
             </section>
 
-            <AjukanSuratModal open={modal} onClose={() => setModal(false)} onSubmitted={tambah} nomorBerikut={daftar.length + 1} />
+            <AjukanSuratModal open={modal} onClose={() => setModal(false)} jenisSurat={jenisSurat} />
         </div>
     );
 }

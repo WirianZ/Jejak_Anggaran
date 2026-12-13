@@ -1,7 +1,9 @@
 import CashbookTable from './cashtable';
 import { cashbookEntries } from './cashdata';
+import { usePage } from '@inertiajs/react';
 
-export default function CashbookPanel({ entries = cashbookEntries }) {
+export default function CashbookPanel() {
+    const entries = usePage().props.transparansi?.cashbook ?? cashbookEntries;
     return (
         <div>
             {/* Headline + penjelasan singkat */}

@@ -45,8 +45,12 @@ class HandleInertiaRequests extends Middleware
                 'user' => $user ? [
                     'nama' => $user->nama_lengkap,
                     'id_role' => $user->id_role,
+                    'foto' => $user->fotoUrl(),
+                    'nik' => $user->nik,
+                    'no_kk' => $user->no_kk,
                 ] : null,
             ],
+            
             // Hanya dihitung untuk pegawai; dipakai oleh EmployeeLayout (sidebar, header, notifikasi).
             'pegawai' => fn () => $user?->isPegawai() ? $this->dataPegawai($user) : null,
             'notifikasi' => fn () => $user?->isPegawai() ? $this->notifikasiPegawai() : [],

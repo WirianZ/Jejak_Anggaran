@@ -50,7 +50,7 @@ export default function AuditDetail({ laporan: a, onTanggapi }) {
                             return (
                                 <li key={l.nama} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5 text-sm">
                                     <Ikon className="h-4 w-4 shrink-0 text-cta" aria-hidden="true" />
-                                    <span className="min-w-0 flex-1 truncate font-medium text-navy">{l.nama}</span>
+                                    <a href={l.url} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate font-medium text-cta underline">{l.nama}</a>
                                     <span className="text-xs capitalize text-muted">{l.jenis}</span>
                                 </li>
                             );

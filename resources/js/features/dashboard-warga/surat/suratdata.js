@@ -29,6 +29,8 @@ export const STATUS = {
     diverifikasi: { label: 'Diverifikasi', kelas: 'bg-[#EAF2FF] text-[#1D4ED8] ring-[#C7DAFB]' },
     ttd: { label: 'Menunggu TTD Digital', kelas: 'bg-[#F1ECFE] text-[#5B33C4] ring-[#D9CCFA]' },
     terbit: { label: 'Terbit', kelas: 'bg-[#ECFDF3] text-[#15803D] ring-[#BFE8CF]' },
+    perbaikan: { label: 'Perlu Perbaikan', kelas: 'bg-[#FFF1E7] text-[#9A3412] ring-[#FDD3B5]' },
+    ditolak: { label: 'Ditolak', kelas: 'bg-[#FDECEE] text-[#A8203A] ring-[#F3CBD1]' },
 };
 
 export const tanggalIndo = (iso) =>
