@@ -8,29 +8,71 @@ use App\Http\Controllers\MasterUserController;
 use App\Http\Controllers\Pegawai\PengaduanController;
 use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\ProfilDesaController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SuratTerbitController;
+use App\Http\Controllers\WargaSuratController;
 use App\Http\Controllers\WilayahDusunController;
-use App\Models\ProfilDesa;
 use App\Models\Faq;
+use App\Models\PengajuanSurat;
+use App\Models\ProfilDesa;
+use App\Models\User;
+use App\Support\DataProyek;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
-<<<<<<< HEAD
+use App\Http\Controllers\BukuKasController;
 
-use App\Http\Controllers\Pegawai\PengaduanController;
-use App\Http\Controllers\MasterJenisSuratController;
-use App\Http\Controllers\WilayahDusunController;
-use App\Http\Controllers\ProfilDesaController;
-use App\Http\Controllers\FaqController;
-=======
->>>>>>> bcb98ddd36465e8c0670c14c9a4c4cdf982bfc7f
+Route::get('/', fn () => Inertia::render('landing/home', [
+    'faq' => Faq::untukLanding(),
+    'proyek' => DataProyek::publik(),
+    'transparansi' => \App\Support\DataKas::landing(),
+]));
 
-Route::get('/', function () {
-    return Inertia::render('landing/home', ['faq' => Faq::untukLanding()]);
-});
+// Lacak status surat (publik): nomor permohonan + 4 digit terakhir NIK.
+Route::get('/lacak', function (Request $request) {
+    $p = PengajuanSurat::with('surat')
+        ->where('nomor', strtoupper(trim((string) $request->query('kode'))))
+        ->first();
+    $nik = (string) User::where('id_user', $p?->id_pemohon)->value('nik');
+
+    // Pesan gagal sama untuk "nomor salah" dan "NIK salah", agar nomor tidak bisa ditebak.
+    if (! $p || strlen($nik) < 4 || ! hash_equals(substr($nik, -4), (string) $request->query('nik'))) {
+        return response()->json(['ditemukan' => false], 404);
+    }
+
+    return [
+        'ditemukan' => true,
+        'jenis' => $p->surat?->nama_surat ?? 'Surat',
+        'tanggal' => $p->created_at->format('Y-m-d'),
+        'status' => $p->status,
+        'tahap' => [
+            PengajuanSurat::DIAJUKAN => 1,
+            PengajuanSurat::PERBAIKAN => 1,
+            PengajuanSurat::DITOLAK => 1,
+            PengajuanSurat::DIVERIFIKASI => 2,
+            PengajuanSurat::TTD => 2,
+            PengajuanSurat::TERBIT => 3,
+        ][$p->status] ?? 1,
+    ];
+})->middleware('throttle:10,1');
 
 Route::middleware('guest')->group(function () {
-    Route::get('/login', fn () => Inertia::render('auth/login'))->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::get('/login', fn () => Inertia::render('auth/login', [
+        'loginCepat' => app()->isLocal(),
+    ]))->name('login');
+
+    if (app()->isLocal()) {
+        Route::post('/login-cepat/{idRole}', function (int $idRole) {
+            $user = User::where('id_role', $idRole)->firstOrFail();
+
+            auth()->login($user);
+            request()->session()->regenerate();
+
+            return redirect($user->dashboardUrl());
+        })->whereIn('idRole', ['1', '2']);
+    }
+
     Route::get('/register', fn () => Inertia::render('auth/register'));
     Route::post('/register', [AuthController::class, 'register']);
 });
@@ -41,6 +83,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function () {
         return redirect(auth()->user()->dashboardUrl());
     })->name('dashboard');
+
+    // Profil: dipakai pegawai DAN warga, jadi harus di luar grup role.
+    Route::get('/profile', [ProfileController::class, 'show']);
+    Route::put('/profile', [ProfileController::class, 'update']);
+    Route::put('/profile/password', [ProfileController::class, 'password']);
+    Route::post('/profile/foto', [ProfileController::class, 'foto']);
 
     // Semua halaman pegawai dikelompokkan di sini.
     Route::middleware('role:pegawai')->prefix('dashboard/pegawai')->group(function () {
@@ -70,8 +118,6 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/master-user', [MasterUserController::class, 'index']);
 
-        // Pengaduan. (Route closure lama untuk '/pengaduan' dihapus: karena terdaftar lebih dulu,
-        // ia selalu menang dan controller tidak pernah dijalankan.)
         Route::get('/pengaduan', [PengaduanController::class, 'index']);
         Route::post('/pengaduan/{kode}/tanggapan', [PengaduanController::class, 'tanggapan']);
         Route::post('/pengaduan/{kode}/tolak', [PengaduanController::class, 'tolak']);
@@ -91,18 +137,17 @@ Route::middleware('auth')->group(function () {
         Route::post('/manajemen-surat/{pengajuan}/terbitkan', [SuratTerbitController::class, 'terbitkan']);
 
         Route::prefix('proyek-audit')->group(function () {
-            Route::get('/', fn () => Inertia::render('pegawai/proyek/index'));
+            Route::get('/', fn () => Inertia::render('pegawai/proyek/index', ['daftarProyek' => DataProyek::pegawai()]));
             Route::get('/tambah', fn () => Inertia::render('pegawai/proyek/buat'));
-            Route::get('/{id}', fn ($id) => Inertia::render('pegawai/proyek/detail', ['id' => $id]));
-            Route::get('/{id}/ubah', fn ($id) => Inertia::render('pegawai/proyek/buat', ['id' => $id]));
+            Route::get('/{id}', fn ($id) => Inertia::render('pegawai/proyek/detail', ['id' => $id, 'daftarProyek' => DataProyek::pegawai()]));
+            Route::get('/{id}/ubah', fn ($id) => Inertia::render('pegawai/proyek/buat', ['id' => $id, 'daftarProyek' => DataProyek::pegawai()]));
         });
 
-        Route::get('/buku-kas', fn () => Inertia::render('dashboard/bukukas'));
+        Route::get('/buku-kas', [BukuKasController::class, 'index']);
+        Route::post('/buku-kas/transaksi', [BukuKasController::class, 'store']);
+        Route::put('/buku-kas/transaksi/{id}', [BukuKasController::class, 'update']);
+        Route::delete('/buku-kas/transaksi/{id}', [BukuKasController::class, 'destroy']);
 
-<<<<<<< HEAD
-    
-=======
->>>>>>> bcb98ddd36465e8c0670c14c9a4c4cdf982bfc7f
         Route::get('/profil-desa', [ProfilDesaController::class, 'index']);
         Route::put('/profil-desa', [ProfilDesaController::class, 'simpan']);
 
@@ -113,20 +158,63 @@ Route::middleware('auth')->group(function () {
         Route::get('/faq/{id}/edit', [FaqController::class, 'edit'])->whereNumber('id');
         Route::put('/faq/{id}', [FaqController::class, 'simpan'])->whereNumber('id');
         Route::delete('/faq/{id}', [FaqController::class, 'destroy'])->whereNumber('id');
-<<<<<<< HEAD
-        
-=======
->>>>>>> bcb98ddd36465e8c0670c14c9a4c4cdf982bfc7f
     });
 
-    Route::get('/dashboard/warga', function () {
-        return Inertia::render('dashboard/warga', [
-            'user' => [
-                'nama_lengkap' => auth()->user()->nama_lengkap,
-                'role' => auth()->user()->role->nama,
-            ],
-        ]);
-    })->middleware('role:warga');
+    Route::middleware('role:warga')->group(function () {
+        Route::get('/dashboard/warga', [WargaSuratController::class, 'index']);
+        Route::post('/dashboard/warga/surat', [WargaSuratController::class, 'store']);
 
-    Route::get('/profile', fn () => Inertia::render('profile/home'));
+        // Laporan warga atas proyek fisik (muncul di tab Audit Warga pegawai).
+        Route::post('/dashboard/warga/laporan', function (Request $request) {
+            $isi = $request->validate([
+                'project_id' => 'required|exists:proyek,id',
+                'catatan' => 'required|string|max:500',
+                'lokasi' => 'required|string|max:100',
+                'foto' => 'required|image|max:2048',
+            ]);
+
+            DB::table('laporan_warga')->insert([
+                'id_proyek' => $isi['project_id'],
+                'id_user' => $request->user()->getKey(),
+                'catatan' => $isi['catatan'],
+                'lokasi' => $isi['lokasi'],
+                'foto' => $request->file('foto')->store('laporan', 'public'),
+            ]);
+
+            return back();
+        });
+
+        Route::post('/dashboard/warga/pengaduan', function (Request $request) {
+            $d = $request->validate([
+                'kategori' => 'required|in:infrastruktur,pelayanan,pungli,lingkungan,bansos,lainnya',
+                'subjek' => 'required|string|min:5|max:255',
+                'uraian' => 'required|string|min:15',
+                'kronologi' => 'nullable|string',
+                'lokasi' => 'nullable|string|max:150',
+                'tanggal' => 'nullable|date|before_or_equal:today',
+                'anonim' => 'boolean',
+            ]);
+
+            $isi = $d['uraian'];
+            if (! empty($d['kronologi'])) {
+                $isi .= "\n\nKronologi: ".$d['kronologi']
+                    ."\nLokasi: ".($d['lokasi'] ?? '-')
+                    ."\nTanggal kejadian: ".($d['tanggal'] ?? '-');
+            }
+
+            $p = \App\Models\Pengaduan::create([
+                'user_id' => $request->user()->getKey(),
+                'judul' => $d['subjek'],
+                'kategori' => [
+                    'pungli' => 'Dugaan Pungutan Liar',
+                    'pelayanan' => 'Pelayanan Publik',
+                    'infrastruktur' => 'Infrastruktur',
+                ][$d['kategori']] ?? 'Lainnya',
+                'isi' => $isi,
+                'anonim' => $d['anonim'] ?? false,
+            ]);
+
+            return back()->with('sukses', 'ADU-'.now()->year.'-'.str_pad($p->id, 4, '0', STR_PAD_LEFT));
+        });
+    });
 });

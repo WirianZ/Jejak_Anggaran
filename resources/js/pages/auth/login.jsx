@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Link, useForm, usePage } from '@inertiajs/react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
 import AuthLayout from '../../components/auth/authlayout';
 import LupaAkunModal from '../../components/auth/lupaakunmodal';
 import { PasswordField, TextField, digitsOnly, submitClass } from '../../components/ui/field';
+
 
 const PESAN_DAFTAR_BERHASIL = 'Pendaftaran berhasil. Silakan masuk dengan NIK dan kata sandi Anda.';
 
@@ -22,6 +23,7 @@ export default function Login() {
     const [lupaOpen, setLupaOpen] = useState(false);
     const pesanSukses = usePesanSukses();
     const { data, setData, post, processing, errors, reset } = useForm({ nik: '', password: '' });
+    const { loginCepat } = usePage().props;
 
     const submit = (e) => {
         e.preventDefault();
@@ -42,6 +44,26 @@ export default function Login() {
                     <span>{pesanSukses}</span>
                 </div>
             )}
+
+            {loginCepat && (
+                <div className="mt-6 grid grid-cols-2 gap-3">
+                    {[
+                        { id: 2, judul: 'Pegawai', ket: 'Dashboard pegawai' },
+                        { id: 1, judul: 'Warga', ket: 'Dashboard warga' },
+                    ].map((akun) => (
+                        <button
+                            key={akun.id}
+                            type="button"
+                            onClick={() => router.post(`/login-cepat/${akun.id}`)}
+                            className="rounded-2xl border border-line bg-white p-4 text-left transition-colors hover:border-primary hover:bg-surface focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary"
+                        >
+                            <span className="block text-base font-bold text-navy">{akun.judul}</span>
+                            <span className="mt-1 block text-xs text-muted">{akun.ket}</span>
+                        </button>
+                    ))}
+                </div>
+            )}
+
 
             <form onSubmit={submit} noValidate className="mt-6 space-y-5">
                 <TextField

@@ -4,12 +4,14 @@ import RadarMap from './radarmap';
 import ProjectList from './projectlist';
 import ProjectDetail from './projectdetail';
 import UploadCard from './uploadcard';
-import { sampleDocs, sampleProjects } from './radardata';
+import { usePage } from '@inertiajs/react';
 import { RadarBackdrop } from '../../../components/ui/backdrops';
+import { sampleDocs } from './radardata';
 
 // Semua prop opsional. Kirim dari Laravel lewat Inertia bila data sudah dinamis.
 // submitUrl: endpoint POST untuk unggah foto (kosong = mode demo).
-export default function RadarSection({ projects = sampleProjects, photos: initialPhotos = sampleDocs, submitUrl = null }) {
+export default function RadarSection({ photos: initialPhotos = sampleDocs, submitUrl = null }) {
+    const projects = usePage().props.proyek ?? [];
     const [filter, setFilter] = useState('semua');
     const [selectedId, setSelectedId] = useState(projects[0]?.id ?? null);
     const [photos, setPhotos] = useState(initialPhotos);

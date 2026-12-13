@@ -8,7 +8,7 @@ import { PENGGUNA_CONTOH, SURAT_CONTOH } from '../../features/dashboard-warga/su
 export default function DashboardWarga() {
     const { props } = usePage();
     const user = props.auth?.user ? { nik: '', no_kk: '', ...props.auth.user } : PENGGUNA_CONTOH;
-    const surat = Array.isArray(props.surat) ? props.surat : SURAT_CONTOH;
+    const surat = props.surat ?? [];
 
     return (
         <>
@@ -19,10 +19,10 @@ export default function DashboardWarga() {
                 <div className="mx-auto max-w-5xl space-y-10 px-4 py-8 sm:px-6">
                     <div className="space-y-5">
                         <ProfilSection user={user} />
-                        <SuratSection surat={surat} />
+                        <SuratSection surat={surat} jenisSurat={props.jenisSurat ?? []} />
                     </div>
 
-                    <PartisipasiSection />
+                    <PartisipasiSection projects={props.proyek ?? []} submitUrl="/dashboard/warga/laporan" />
                 </div>
             </main>
         </>

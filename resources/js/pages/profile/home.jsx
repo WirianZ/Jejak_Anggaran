@@ -1,25 +1,12 @@
 import { useRef, useState } from 'react';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import DashboardNavbar from '../../components/layout/dashboardnavbar';
+import EmployeeLayout from '../../components/layout/employeelayout';
+import Avatar from '../../components/ui/avatar';
 import { PasswordField, SelectField, TextField, digitsOnly } from '../../components/ui/field';
 
 const JENIS_KELAMIN = ['Laki-laki', 'Perempuan'];
 const AGAMA = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu'];
-
-// Hanya untuk tampilan: dipakai bila server belum mengirim data pengguna (props.auth.user).
-const CONTOH_PENGGUNA = {
-    nama: 'Ahmad Fauzi',
-    nik: '3300000000000001',
-    nohp: '081234567890',
-    email: 'warga@prajahub.id',
-    alamat: 'Dusun Karanganyar RT 03 / RW 02, Desa Sukamaju',
-    no_kk: '3300000000000002',
-    jenis_kelamin: 'Laki-laki',
-    agama: 'Islam',
-    tempat_lahir: 'Banyumas',
-    tanggal_lahir: '1990-05-17',
-    desa: 'Desa Sukamaju',
-};
 
 const Svg = ({ className = 'h-5 w-5', children }) => (
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -65,9 +52,10 @@ function Tersimpan({ tampil }) {
 }
 
 function FormProfil({ user }) {
-    const { data, setData, put, processing, errors, recentlySuccessful } = useForm({
+    const [edit, setEdit] = useState(false);
+    const { data, setData, put, processing, errors, recentlySuccessful, reset, clearErrors, setDefaults } = useForm({
         nama: user.nama,
-        nohp: user.nohp,
+        nohp: user.nohp ?? '',
         email: user.email ?? '',
         alamat: user.alamat ?? '',
         no_kk: user.no_kk ?? '',
@@ -81,17 +69,17 @@ function FormProfil({ user }) {
         <Kartu
             ikon={<Svg><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></Svg>}
             judul="Informasi Profil & Kependudukan"
-            deskripsi={`Perbarui kontak aktif dan domisili Anda untuk sinkronisasi E-Surat resmi ${user.desa}.`}
+            deskripsi={`Perbarui kontak aktif dan domisili Anda untuk sinkronisasi E-Surat resmi desa.`}
         >
             <form
                 onSubmit={(e) => {
                     e.preventDefault();
-                    put('/profile', { preserveScroll: true });
+                    put('/profile', { preserveScroll: true, onSuccess: () => { setDefaults(); setEdit(false); } });
                 }}
                 noValidate
                 className="space-y-4"
             >
-                <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
+                <fieldset disabled={!edit} className="grid gap-x-5 gap-y-4 disabled:opacity-80 sm:grid-cols-2">
                     <TextField
                         id="nik"
                         label="Nomor Induk Kependudukan (NIK)"
@@ -203,13 +191,24 @@ function FormProfil({ user }) {
                         onChange={(e) => setData('alamat', e.target.value)}
                         error={errors.alamat}
                     />
-                </div>
+                </fieldset>
 
-                <div className="flex flex-wrap items-center gap-4 pt-2">
-                    <button type="submit" disabled={processing} className={tombolBiru}>
-                        <Simpan />
-                        {processing ? 'Menyimpan…' : 'Simpan Perubahan Profil'}
-                    </button>
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                    {edit ? (
+                        <>
+                            <button key="simpan" type="submit" disabled={processing} className={tombolBiru}>
+                                <Simpan />
+                                {processing ? 'Menyimpan…' : 'Simpan perubahan'}
+                            </button>
+                            <button type="button" onClick={() => { reset(); clearErrors(); setEdit(false); }} className="h-11 rounded-xl border border-line px-5 text-sm font-semibold text-navy hover:bg-surface">
+                                Batal
+                            </button>
+                        </>
+                    ) : (
+                        <button key="edit" type="button" onClick={(e) => { e.preventDefault(); setEdit(true); }} className={tombolBiru}>
+                            Edit profil
+                        </button>
+                    )}
                     <Tersimpan tampil={recentlySuccessful} />
                 </div>
             </form>
@@ -407,67 +406,55 @@ function TabBar({ aktif, setAktif }) {
 
 export default function ProfileHome() {
     const { props } = usePage();
-    // Pengguna sungguhan dari server dipakai apa adanya; data contoh hanya muncul saat belum ada yang login.
-    const user = props.auth?.user
-        ? { nik: '', nohp: '', email: '', alamat: '', desa: CONTOH_PENGGUNA.desa, ...props.auth.user }
-        : CONTOH_PENGGUNA;
-    const inisial = user.nama.trim().charAt(0).toUpperCase();
+    const user = props.profil;
+    const pegawai = props.auth.user.id_role === 2;
     const [aktif, setAktif] = useState('pribadi');
+    const input = useRef(null);
+
+    const gantiFoto = (e) => {
+        const foto = e.target.files?.[0];
+        e.target.value = '';
+        if (foto) router.post('/profile/foto', { foto }, { forceFormData: true, preserveScroll: true });
+    };
+
+    const isi = (
+        <div className="mx-auto max-w-5xl space-y-5 px-4 py-8 sm:px-6">
+            {/* Pegawai: kartu gradasi biru seperti dashboardnya. Warga: kartu putih seperti dashboardnya. */}
+            <section className={`flex flex-wrap items-center gap-5 rounded-3xl p-6 sm:p-7 ${pegawai ? 'bg-gradient-to-br from-[#14304F] via-[#1D4ED8] to-[#0EA5E9] text-white shadow-lg shadow-blue-900/15' : 'border border-line bg-white text-navy shadow-sm'}`}>
+                <button type="button" onClick={() => input.current.click()} className="group relative shrink-0 rounded-full focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary" aria-label="Ganti foto profil">
+                    <Avatar nama={user.nama} foto={user.foto} className="h-24 w-24 text-3xl ring-4 ring-white/40" />
+                    <span className="absolute -bottom-1 -right-1 rounded-full bg-white px-2 py-1 text-[11px] font-bold text-cta shadow">Ubah</span>
+                </button>
+                <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" onChange={gantiFoto} className="sr-only" tabIndex={-1} aria-hidden="true" />
+                <div className="min-w-0 flex-1">
+                    <h1 className="truncate text-2xl font-extrabold tracking-[-0.02em]">{user.nama}</h1>
+                    <p className="mt-1 text-sm opacity-80">{pegawai ? (user.jabatan ?? 'Pegawai Desa') : 'Warga'}</p>
+                    <p className="mt-1 font-mono text-sm opacity-80">NIK {user.nik || 'belum diisi'}</p>
+                    {props.errors.foto && <p role="alert" className="mt-2 inline-block rounded-lg bg-[#FEE2E2] px-2.5 py-1 text-xs font-semibold text-[#991B1B]">{props.errors.foto}</p>}
+                </div>
+            </section>
+
+            <TabBar aktif={aktif} setAktif={setAktif} />
+
+            <div role="tabpanel" id={`panel-${aktif}`} aria-labelledby={`tab-${aktif}`} tabIndex={0} className="focus:outline-none">
+                {aktif === 'pribadi' && <FormProfil user={user} />}
+                {aktif === 'keamanan' && <FormSandi />}
+                {aktif === 'akun' && <ZonaBahaya />}
+            </div>
+        </div>
+    );
 
     return (
         <>
             <Head title="Profil - Praja Hub" />
-            <DashboardNavbar halaman="profil" />
-
-            <main className="min-h-[calc(100dvh-56px)] bg-[#F8FAFC]">
-                <div className="mx-auto max-w-4xl space-y-5 px-4 py-8 sm:px-6">
-                    {/* Kepala profil */}
-                    <section className="flex flex-col gap-5 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-sm sm:p-6 lg:flex-row lg:items-center lg:justify-between">
-                        <div className="flex items-start gap-4">
-                            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-cta text-2xl font-bold text-white" aria-hidden="true">{inisial}</span>
-                            <div className="min-w-0">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <h1 className="text-xl font-bold tracking-[-0.01em] text-navy">{user.nama}</h1>
-                                    <Badge className="bg-[#ECFDF3] text-[#15803D]">
-                                        <Svg className="h-3 w-3"><path d="M5 12.5l4.5 4.5L19 7.5" /></Svg>
-                                        KTP sudah terverifikasi
-                                    </Badge>
-                                    <Badge className="bg-surface text-muted ring-1 ring-line">Warga {user.desa}</Badge>
-                                </div>
-                                <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
-                                    <span className="font-mono font-semibold text-cta">NIK: {user.nik}</span>
-                                    <span aria-hidden="true">•</span>
-                                    <span>{user.alamat}</span>
-                                    <span aria-hidden="true">•</span>
-                                    <span>{user.nohp}</span>
-                                </p>
-                            </div>
-                        </div>
-
-                        <dl className="grid shrink-0 grid-cols-2 gap-3">
-                            <div className="rounded-xl border border-line bg-surface px-4 py-2.5 text-center">
-                                <dt className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted">Status Berkas</dt>
-                                <dd className="mt-1 inline-flex items-center gap-1.5 text-xs font-bold text-[#15803D]">
-                                    <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" aria-hidden="true" />
-                                    Layanan Aktif
-                                </dd>
-                            </div>
-                            <div className="rounded-xl border border-line bg-surface px-4 py-2.5 text-center">
-                                <dt className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted">Verifikasi E-Surat</dt>
-                                <dd className="mt-1 text-xs font-bold text-cta">Ber-QR Code</dd>
-                            </div>
-                        </dl>
-                    </section>
-
-                    <TabBar aktif={aktif} setAktif={setAktif} />
-
-                    <div role="tabpanel" id={`panel-${aktif}`} aria-labelledby={`tab-${aktif}`} tabIndex={0} className="focus:outline-none">
-                        {aktif === 'pribadi' && <FormProfil user={user} />}
-                        {aktif === 'keamanan' && <FormSandi />}
-                        {aktif === 'akun' && <ZonaBahaya />}
-                    </div>
-                </div>
-            </main>
+            {pegawai ? (
+                <EmployeeLayout aktif="" judul="Profil Saya">{isi}</EmployeeLayout>
+            ) : (
+                <>
+                    <DashboardNavbar halaman="profil" />
+                    <main className="min-h-[calc(100dvh-56px)] bg-surface">{isi}</main>
+                </>
+            )}
         </>
     );
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { router } from '@inertiajs/react';
 import { EyeOff, FileImage, Send, ShieldAlert } from 'lucide-react';
 import BerkasField from '../shared/berkasfield';
 import Berhasil from '../shared/berhasil';
@@ -18,6 +19,7 @@ export default function PengaduanForm({ tutup, nomorBerikut = 1 }) {
     const [anonim, setAnonim] = useState(false);
     const [galat, setGalat] = useState({});
     const [kode, setKode] = useState(null);
+    const [kirimProses, setKirimProses] = useState(false);
 
     const kategori = KATEGORI.find((k) => k.id === kategoriId);
     const pungli = !!kategori?.pungli;
@@ -38,7 +40,22 @@ export default function PengaduanForm({ tutup, nomorBerikut = 1 }) {
         setGalat(g);
         const pertama = Object.keys(g)[0];
         if (pertama) return document.getElementById(pertama === 'kategori' ? 'kategori-pengaduan' : pertama)?.focus();
-        setKode(`ADU-${new Date().getFullYear()}-${String(nomorBerikut).padStart(4, '0')}`);
+        
+        setKirimProses(true);
+        router.post('/dashboard/warga/pengaduan', {
+            kategori: kategoriId,
+            subjek: isi.subjek,
+            uraian: isi.uraian,
+            kronologi: isi.kronologi,
+            lokasi: isi.lokasi,
+            tanggal: isi.tanggal,
+            anonim,
+        }, {
+            preserveScroll: true,
+            onSuccess: (page) => setKode(page.props.flash.sukses),
+            onError: (e) => setGalat({ subjek: Object.values(e)[0] }),
+            onFinish: () => setKirimProses(false),
+        });
     };
 
     if (kode) {
@@ -109,7 +126,7 @@ export default function PengaduanForm({ tutup, nomorBerikut = 1 }) {
 
             <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:justify-end">
                 <button type="button" onClick={tutup} className={tombolSekunder}>Batal</button>
-                <button type="submit" className={tombolUtama}><Send className="h-4 w-4" aria-hidden="true" />Kirim Pengaduan</button>
+                <button type="submit" disabled={kirimProses} className={tombolUtama}><Send className="h-4 w-4" aria-hidden="true" />{kirimProses ? 'Mengirim…' : 'Kirim Pengaduan'}</button>
             </div>
         </form>
     );

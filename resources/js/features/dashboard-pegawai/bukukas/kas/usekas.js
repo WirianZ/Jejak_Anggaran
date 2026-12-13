@@ -1,11 +1,13 @@
 import { useState } from 'react';
+import { router } from '@inertiajs/react';
 import { waktuSekarang } from '../../shared/bukukasformat';
 
-// State daftar transaksi di layar (data contoh). Semua fungsi mengembalikan { ok, pesan, id? }.
-// TODO(backend): ganti setiap fungsi dengan permintaan ke server, mis.
-//   POST   /dashboard/pegawai/buku-kas/transaksi            (tambah)
-//   PUT    /dashboard/pegawai/buku-kas/transaksi/{id}       (ubah, catat riwayat perubahan di server)
-//   DELETE /dashboard/pegawai/buku-kas/transaksi/{id}       (sebaiknya soft delete + catatan audit)
+const URL = '/dashboard/pegawai/buku-kas/transaksi';
+const opsi = { preserveState: true, preserveScroll: true };
+// Alamat pratinjau (blob) hanya berlaku di browser, jadi tidak ikut disimpan.
+const bersih = (t) => ({ ...t, lampiran: (t.lampiran ?? []).map(({ url, ...l }) => l) });
+
+// Daftar transaksi: tampil langsung di layar, lalu disimpan ke database.
 export default function useKas(awal, namaPegawai) {
     const [daftar, setDaftar] = useState(awal);
 
@@ -17,7 +19,9 @@ export default function useKas(awal, namaPegawai) {
 
     const tambah = (d) => {
         const id = idBaru(d.tanggal);
-        setDaftar((l) => [...l, { ...d, id, riwayat: [{ id: `${id}-r1`, waktu: waktuSekarang(), oleh: namaPegawai, aksi: 'Transaksi dicatat.' }] }]);
+        const baru = { ...d, id, riwayat: [{ id: `${id}-r1`, waktu: waktuSekarang(), oleh: namaPegawai, aksi: 'Transaksi dicatat.' }] };
+        setDaftar((l) => [...l, baru]);
+        router.post(URL, bersih(baru), opsi);
         return { ok: true, pesan: `Transaksi ${id} berhasil ditambahkan.`, id };
     };
 
@@ -31,13 +35,16 @@ export default function useKas(awal, namaPegawai) {
         if (lama.kategori !== d.kategori || lama.sektor !== d.sektor || lama.sumber !== d.sumber || lama.jenis !== d.jenis) bidang.push('klasifikasi');
         if (lama.lampiran.length !== d.lampiran.length || lama.lampiran[0]?.nama !== d.lampiran[0]?.nama) bidang.push('lampiran');
         const aksi = bidang.length ? `Diubah: ${bidang.join(', ')}.` : 'Disimpan tanpa perubahan data.';
-        setDaftar((l) => l.map((t) => (t.id === id ? { ...t, ...d, riwayat: [...t.riwayat, { id: `${id}-r${t.riwayat.length + 1}`, waktu: waktuSekarang(), oleh: namaPegawai, aksi }] } : t)));
+        const baru = { ...lama, ...d, riwayat: [...lama.riwayat, { id: `${id}-r${lama.riwayat.length + 1}`, waktu: waktuSekarang(), oleh: namaPegawai, aksi }] };
+        setDaftar((l) => l.map((t) => (t.id === id ? baru : t)));
+        router.put(`${URL}/${id}`, bersih(baru), opsi);
         return { ok: true, pesan: `Transaksi ${id} berhasil diperbarui.` };
     };
 
     const hapus = (id) => {
         if (!daftar.some((t) => t.id === id)) return { ok: false, pesan: 'Transaksi tidak ditemukan.' };
         setDaftar((l) => l.filter((t) => t.id !== id));
+        router.delete(`${URL}/${id}`, opsi);
         return { ok: true, pesan: `Transaksi ${id} dihapus.` };
     };
 

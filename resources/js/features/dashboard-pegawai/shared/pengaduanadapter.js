@@ -30,7 +30,7 @@ function satu(p) {
         status,
         diarsipkan: Boolean(p.diarsipkan),
         ditangani_oleh: null,
-        pelapor: { nama, nik: '', hp: '', anonim: false },
+        pelapor: { nama: p.anonim ? 'Pelapor anonim' : nama, nik: '', hp: '', anonim: Boolean(p.anonim) },
         lampiran: [],
         komunikasi: p.tanggapan
             ? [{ id: `t${id}`, dari: 'pegawai', nama: 'Pegawai', waktu: jam(p.updated_at), isi: p.tanggapan }]

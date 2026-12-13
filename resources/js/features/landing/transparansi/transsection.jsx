@@ -4,6 +4,7 @@ import SummaryCard from './summarycard';
 import AllocationBar from './allocationbar';
 import TransTabs from './transtabs';
 import { TransparencyBackdrop } from '../../../components/ui/backdrops';
+import { usePage } from '@inertiajs/react';
 import CountUp from '../../../components/ui/countup';
 import Reveal from '../../../components/ui/reveal';
 import {
@@ -16,11 +17,11 @@ import {
 } from './transdata';
 
 // Semua prop opsional. Kirim dari Laravel lewat Inertia bila data sudah dinamis.
-export default function TransparencySection({
-    meta = budgetMeta,
-    pagu = paguTotal,
-    allocations = spendingAllocations,
-}) {
+export default function TransparencySection() {
+    const t = usePage().props.transparansi;
+    const meta = t?.meta ?? budgetMeta;
+    const pagu = t?.pagu ?? paguTotal;
+    const allocations = t?.allocations ?? spendingAllocations;
     const s = buildSummary(pagu, allocations);
 
     const cards = [
