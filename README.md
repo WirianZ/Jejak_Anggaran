@@ -109,9 +109,3 @@ Aplikasi ini membagi pengalaman pengguna ke dalam beberapa area utama sesuai per
    ```
 
 ---
-
-## Catatan Pengembangan
-
-* **Penamaan Proyek:** Jika ingin mengganti label/nama tampilan maupun nama folder/repositori dari *Jejak Anggaran* menjadi **PrajaHub**, pastikan melakukan pembaruan bertahap pada judul halaman/komponen, konfigurasi aplikasi, serta *namespace* atau referensi aset bila diperlukan.
-* **Keamanan & Akses:** Pastikan pembatasan akses antar-peran (warga vs pegawai/admin) melalui autentikasi dan `RoleMiddleware` selalu diperiksa setiap kali menambah *route* atau *controller* baru.
-````[cite: 1]
