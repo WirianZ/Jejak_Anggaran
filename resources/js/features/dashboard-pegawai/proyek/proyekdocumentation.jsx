@@ -25,13 +25,19 @@ export default function ProyekDocumentation({ proyek: p, onTambah, onHapus }) {
         setTanggal(hariIni());
         setTambah(false);
     };
+    const [memproses, setMemproses] = useState(false);
+
     const simpan = () => {
-        const r = onTambah(baru, tanggal);
-        if (r.ok) {
-            setBaru([]);
-            setTanggal(hariIni());
-            setTambah(false);
-        }
+        setMemproses(true);
+        onTambah(baru, tanggal, (r) => {
+            setMemproses(false);
+            if (r?.ok) {
+                baru.forEach((f) => f.url?.startsWith('blob:') && URL.revokeObjectURL(f.url));
+                setBaru([]);
+                setTanggal(hariIni());
+                setTambah(false);
+            }
+        });
     };
     const geser = (arah) => setIndeks((i) => (i + arah + foto.length) % foto.length);
 
@@ -80,7 +86,11 @@ export default function ProyekDocumentation({ proyek: p, onTambah, onHapus }) {
                         {p.dokumen.map((d) => (
                             <li key={d.id} className="flex items-center gap-3 py-3">
                                 <FileText className="h-5 w-5 shrink-0 text-cta" aria-hidden="true" />
-                                <span className="min-w-0 flex-1 truncate text-sm font-medium text-navy">{d.nama}</span>
+                                {d.url ? (
+                                    <a href={d.url} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate text-sm font-medium text-blue-600 hover:underline">{d.nama}</a>
+                                ) : (
+                                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-navy">{d.nama}</span>
+                                )}
                                 <span className="text-xs text-muted">{ukuranFile(d.ukuran)}</span>
                             </li>
                         ))}
@@ -137,8 +147,8 @@ export default function ProyekDocumentation({ proyek: p, onTambah, onHapus }) {
                     </div>
                 </div>
                 <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                    <button type="button" onClick={tutupTambah} className={tombolSekunder}>Batal</button>
-                    <button type="button" onClick={simpan} disabled={baru.length === 0 || !tanggal} className={tombolUtama}>Simpan {baru.length > 0 ? `${baru.length} foto` : ''}</button>
+                    <button type="button" onClick={tutupTambah} disabled={memproses} className={tombolSekunder}>Batal</button>
+                    <button type="button" onClick={simpan} disabled={memproses || baru.length === 0 || !tanggal} className={tombolUtama}>{memproses ? 'Mengunggah…' : `Simpan ${baru.length > 0 ? `${baru.length} foto` : ''}`}</button>
                 </div>
             </Dialog>
 

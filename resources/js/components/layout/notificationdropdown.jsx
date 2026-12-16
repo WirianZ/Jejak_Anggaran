@@ -23,18 +23,18 @@ export default function NotificationDropdown({ notifikasi, contoh = false }) {
                 aria-expanded={buka}
                 aria-controls="panel-notifikasi"
                 aria-label={belum ? `Notifikasi, ${belum} belum dibaca` : 'Notifikasi'}
-                className="relative grid h-10 w-10 place-items-center rounded-xl text-body transition-colors hover:bg-surface hover:text-navy focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary"
+                className="relative grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40"
             >
-                <Bell className="h-5 w-5" aria-hidden="true" />
+                <Bell className="h-[18px] w-[18px]" aria-hidden="true" />
                 {belum > 0 && (
-                    <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white" aria-hidden="true">
+                    <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white ring-2 ring-white" aria-hidden="true">
                         {belum}
                     </span>
                 )}
             </button>
 
             {buka && (
-                <div id="panel-notifikasi" className="absolute right-0 top-[calc(100%+8px)] z-40 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-line bg-white shadow-[0_20px_44px_-18px_rgba(24,50,75,0.35)]">
+                <div id="panel-notifikasi" className="absolute right-0 top-[calc(100%+8px)] z-40 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-900/10">
                     <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
                         <p className="text-sm font-bold text-navy">
                             Notifikasi {contoh && <span className="ml-1 rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold text-muted ring-1 ring-line">Data contoh</span>}

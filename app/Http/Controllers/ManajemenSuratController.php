@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LampiranSurat;
 use App\Models\PengajuanSurat;
 use App\Models\Surat;
 use App\Support\FieldSurat;
@@ -9,6 +10,7 @@ use App\Support\TemplateSurat;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -21,6 +23,10 @@ class ManajemenSuratController extends Controller
         $kata = trim((string) $request->query('q', ''));
         $status = $request->query('status');
         $jenis = $request->query('jenis');
+        $dari = $this->tanggalValid($request->query('dari'));
+        $sampai = $this->tanggalValid($request->query('sampai'));
+        $prosesDari = $this->tanggalValid($request->query('proses_dari'));
+        $prosesSampai = $this->tanggalValid($request->query('proses_sampai'));
 
         $halaman = PengajuanSurat::query()
             ->with(['surat', 'pemohon'])
@@ -34,13 +40,20 @@ class ManajemenSuratController extends Controller
             })
             ->when(in_array($status, PengajuanSurat::SEMUA_STATUS, true), fn ($q) => $q->where('status', $status))
             ->when(is_string($jenis) && ctype_digit($jenis), fn ($q) => $q->where('id_surat', (int) $jenis))
+            ->when($dari, fn ($q) => $q->whereDate('created_at', '>=', $dari))
+            ->when($sampai, fn ($q) => $q->whereDate('created_at', '<=', $sampai))
+            ->when($prosesDari, fn ($q) => $q->whereNotNull('id_pegawai')->whereDate('updated_at', '>=', $prosesDari))
+            ->when($prosesSampai, fn ($q) => $q->whereNotNull('id_pegawai')->whereDate('updated_at', '<=', $prosesSampai))
             ->orderByDesc('created_at')
             ->orderByDesc('id_pengajuan')
             ->paginate(self::PER_HALAMAN)
             ->withQueryString();
 
         return Inertia::render('pegawai/surat/index', [
-            'pengajuan' => $halaman->getCollection()->map(fn (PengajuanSurat $p) => $p->ringkas())->values(),
+            'pengajuan' => $halaman->getCollection()->map(fn (PengajuanSurat $p) => [
+                ...$p->ringkas(),
+                'diproses' => $p->id_pegawai ? $p->updated_at?->format('Y-m-d') : null,
+            ])->values(),
             'paginasi' => [
                 'halaman' => $halaman->currentPage(),
                 'jumlahHalaman' => $halaman->lastPage(),
@@ -51,6 +64,10 @@ class ManajemenSuratController extends Controller
                 'q' => $kata,
                 'status' => in_array($status, PengajuanSurat::SEMUA_STATUS, true) ? $status : null,
                 'jenis' => is_string($jenis) && ctype_digit($jenis) ? $jenis : null,
+                'dari' => $dari,
+                'sampai' => $sampai,
+                'proses_dari' => $prosesDari,
+                'proses_sampai' => $prosesSampai,
             ],
             'opsiJenis' => Surat::orderBy('id_surat')->get(['id_surat', 'nama_surat'])
                 ->map(fn ($s) => ['value' => (string) $s->id_surat, 'label' => $s->nama_surat])->values(),
@@ -77,11 +94,15 @@ class ManajemenSuratController extends Controller
                     'no_hp' => $pemohon?->no_hp,
                     'alamat' => $pemohon?->alamat,
                 ],
-                'rincian' => FieldSurat::rincian((int) $pengajuan->id_surat, $pengajuan->data),
+                'rincian' => $pengajuan->surat
+                    ? FieldSurat::rincianUntukSurat($pengajuan->surat, $pengajuan->data)
+                    : FieldSurat::rincian((int) $pengajuan->id_surat, $pengajuan->data),
                 'lampiran' => $pengajuan->lampiran->map(fn ($l) => [
                     'id' => $l->id_lampiran,
                     'jenis' => $l->jenis,
                     'nama' => $l->nama_asli,
+                    'terverifikasi' => (bool) ($l->terverifikasi ?? false),
+                    'url' => '/dashboard/pegawai/manajemen-surat/'.$pengajuan->id_pengajuan.'/lampiran/'.$l->id_lampiran,
                 ])->values(),
                 'riwayat' => $pengajuan->riwayat->map(fn ($r) => [
                     'id' => $r->id_riwayat,
@@ -100,6 +121,30 @@ class ManajemenSuratController extends Controller
                 ] : null,
             ],
         ]);
+    }
+
+    public function lampiran(PengajuanSurat $pengajuan, LampiranSurat $lampiran)
+    {
+        abort_unless((int) $lampiran->id_pengajuan === (int) $pengajuan->id_pengajuan, 404);
+        abort_unless($lampiran->path && Storage::disk('local')->exists($lampiran->path), 404);
+
+        return Storage::disk('local')->response($lampiran->path, $lampiran->nama_asli, [
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    public function periksaLampiran(Request $request, PengajuanSurat $pengajuan, LampiranSurat $lampiran): RedirectResponse
+    {
+        abort_unless((int) $lampiran->id_pengajuan === (int) $pengajuan->id_pengajuan, 404);
+        $data = $request->validate(['terverifikasi' => ['required', 'boolean']]);
+        $lampiran->update(['terverifikasi' => $data['terverifikasi']]);
+
+        return back();
+    }
+
+    private function tanggalValid(mixed $nilai): ?string
+    {
+        return is_string($nilai) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $nilai) ? $nilai : null;
     }
 
     public function verifikasi(Request $request, PengajuanSurat $pengajuan): RedirectResponse

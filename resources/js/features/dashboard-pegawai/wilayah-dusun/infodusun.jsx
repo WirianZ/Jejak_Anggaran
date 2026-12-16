@@ -1,27 +1,28 @@
 import PetaMini from './petamini';
-import { panel } from './konstanta';
 
 const Baris = ({ label, nilai, tebal }) => (
     <div>
-        <p className="text-xs text-body">{label}</p>
-        <p className={`text-sm ${tebal ? 'font-bold text-navy' : 'text-body'}`}>{nilai || '-'}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{label}</p>
+        <p className={`mt-0.5 text-xs sm:text-[13px] ${tebal ? 'font-bold text-slate-900' : 'leading-relaxed text-slate-600'}`}>{nilai || '-'}</p>
     </div>
 );
 
 // Kepala kartu berupa siluet peta dusun, lalu data wilayahnya.
 export default function InfoDusun({ dusun }) {
     return (
-        <section className={`${panel} overflow-hidden`}>
-            <div className="relative h-40 bg-[#ECF6F3] sm:h-48">
+        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="relative h-36 border-b border-blue-100 bg-blue-50/60 sm:h-44">
                 <PetaMini dusun={dusun} className="absolute inset-0 h-full w-full" />
-                <span className="absolute left-4 top-4 rounded-lg bg-white/90 px-2.5 py-1 font-mono text-xs font-bold tracking-wider text-[#0F766E] ring-1 ring-[#CFE8E1]">{dusun.kode}</span>
+                <span className="absolute left-3.5 top-3.5 rounded-lg border border-blue-200/80 bg-white/95 px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-wider text-blue-700">
+                    {dusun.kode}
+                </span>
             </div>
-            <div className="space-y-4 p-5 sm:p-6">
+            <div className="space-y-4 p-4 sm:p-5">
                 <div>
-                    <h2 className="text-xl font-bold tracking-[-0.01em] text-navy">Dusun {dusun.nama}</h2>
-                    <p className="text-xs text-body">Desa Sukamaju · Kab. Bandung</p>
+                    <h2 className="text-lg font-extrabold tracking-tight text-slate-900">Dusun {dusun.nama}</h2>
+                    <p className="text-xs text-slate-500">Desa Sukamaju · Kab. Bandung</p>
                 </div>
-                <div className="space-y-3 border-t border-line pt-4">
+                <div className="space-y-3 border-t border-slate-100 pt-3.5">
                     <Baris label="Alamat kantor dusun" nilai={dusun.alamat} tebal />
                     <Baris label="Keterangan" nilai={dusun.keterangan} tebal />
                     <Baris label="Deskripsi wilayah" nilai={dusun.deskripsi} />

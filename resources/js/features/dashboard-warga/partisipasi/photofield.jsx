@@ -45,13 +45,13 @@ export default function PhotoField({ id = 'laporan-foto', error, onChange }) {
             <input ref={inputRef} id={id} type="file" accept="image/*" onChange={pick} className="peer sr-only" />
 
             {preview ? (
-                <div className="relative overflow-hidden rounded-xl border border-line">
+                <div className="relative overflow-hidden rounded-xl border border-slate-200">
                     <img src={preview} alt="Pratinjau foto yang dipilih" className="aspect-[16/9] w-full object-cover" />
                     <button
                         type="button"
                         onClick={clear}
                         aria-label="Hapus foto"
-                        className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-white/95 text-navy shadow transition-colors hover:bg-white focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary"
+                        className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white/95 text-slate-700 shadow-sm transition-colors hover:bg-white hover:text-slate-900 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40 sm:h-8 sm:w-8"
                     >
                         <X className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
                     </button>
@@ -59,11 +59,11 @@ export default function PhotoField({ id = 'laporan-foto', error, onChange }) {
             ) : (
                 <label
                     htmlFor={id}
-                    className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border border-dashed border-primary/50 bg-surface px-4 py-5 text-center transition-colors hover:bg-soft peer-focus-visible:ring-[3px] peer-focus-visible:ring-primary/30"
+                    className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-5 text-center transition-colors hover:border-blue-300 hover:bg-blue-50/40 peer-focus-visible:ring-[3px] peer-focus-visible:ring-primary/30"
                 >
-                    <ImagePlus className="h-5 w-5 text-primary-dark" strokeWidth={1.8} aria-hidden="true" />
-                    <span className="text-[13px] font-semibold text-navy">Pilih atau ambil foto</span>
-                    <span className="text-[11px] text-body">JPG, PNG, atau WEBP, maksimal {MAX_MB} MB</span>
+                    <ImagePlus className="h-5 w-5 text-blue-600" strokeWidth={1.8} aria-hidden="true" />
+                    <span className="text-[13px] font-semibold text-slate-800">Pilih atau ambil foto</span>
+                    <span className="text-[11px] text-slate-500">JPG, PNG, atau WEBP, maksimal {MAX_MB} MB</span>
                 </label>
             )}
         </FormField>

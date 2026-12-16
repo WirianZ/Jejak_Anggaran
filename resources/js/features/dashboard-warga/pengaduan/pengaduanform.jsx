@@ -42,18 +42,29 @@ export default function PengaduanForm({ tutup, nomorBerikut = 1 }) {
         if (pertama) return document.getElementById(pertama === 'kategori' ? 'kategori-pengaduan' : pertama)?.focus();
         
         setKirimProses(true);
-        router.post('/dashboard/warga/pengaduan', {
-            kategori: kategoriId,
-            subjek: isi.subjek,
-            uraian: isi.uraian,
-            kronologi: isi.kronologi,
-            lokasi: isi.lokasi,
-            tanggal: isi.tanggal,
-            anonim,
-        }, {
+        const data = new FormData();
+        data.append('kategori', kategoriId);
+        data.append('subjek', isi.subjek);
+        data.append('uraian', isi.uraian);
+        if (isi.kronologi) data.append('kronologi', isi.kronologi);
+        if (isi.lokasi) data.append('lokasi', isi.lokasi);
+        if (isi.tanggal) data.append('tanggal', isi.tanggal);
+        data.append('anonim', anonim ? '1' : '0');
+        bukti.forEach((f) => data.append('bukti[]', f));
+
+        router.post('/dashboard/warga/pengaduan', data, {
+            forceFormData: true,
             preserveScroll: true,
             onSuccess: (page) => setKode(page.props.flash.sukses),
-            onError: (e) => setGalat({ subjek: Object.values(e)[0] }),
+            onError: (e) => {
+                const pesanBukti = Object.entries(e).find(([k]) => k === 'bukti' || k.startsWith('bukti.'))?.[1];
+                if (pesanBukti) {
+                    setGalat({ bukti: pesanBukti });
+                } else {
+                    const [kunci, pesan] = Object.entries(e)[0] ?? ['subjek', 'Gagal mengirim pengaduan.'];
+                    setGalat({ [kunci]: pesan });
+                }
+            },
             onFinish: () => setKirimProses(false),
         });
     };
@@ -73,12 +84,12 @@ export default function PengaduanForm({ tutup, nomorBerikut = 1 }) {
     return (
         <form onSubmit={kirim} noValidate className="space-y-4">
             <FormField id="kategori-pengaduan" label="Kategori pengaduan" error={galat.kategori}>
-                <div role="radiogroup" aria-label="Kategori pengaduan" id="kategori-pengaduan" tabIndex={-1} className="grid grid-cols-2 gap-2 focus:outline-none sm:grid-cols-3">
+                <div role="radiogroup" aria-label="Kategori pengaduan" id="kategori-pengaduan" tabIndex={-1} className="grid grid-cols-1 gap-2 focus:outline-none min-[380px]:grid-cols-2 sm:grid-cols-3">
                     {KATEGORI.map((k) => {
                         const Ikon = k.ikon;
                         const aktif = kategoriId === k.id;
                         return (
-                            <label key={k.id} className={`flex cursor-pointer flex-col items-start gap-1.5 rounded-xl border p-3 transition-colors has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-primary/40 ${aktif ? (k.pungli ? 'border-alert bg-[#FDF2F3] ring-1 ring-alert' : 'border-cta bg-[#EAF2FF] ring-1 ring-cta') : 'border-line bg-white hover:border-primary'}`}>
+                            <label key={k.id} className={`flex cursor-pointer flex-col items-start gap-1.5 rounded-xl border p-2.5 transition-colors has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-primary/40 sm:p-3 ${aktif ? (k.pungli ? 'border-alert bg-[#FDF2F3] ring-1 ring-alert' : 'border-cta bg-[#EAF2FF] ring-1 ring-cta') : 'border-line bg-white hover:border-primary'}`}>
                                 <input type="radio" name="kategori" value={k.id} checked={aktif} onChange={() => { setKategoriId(k.id); setGalat((g) => ({ ...g, kategori: undefined })); }} className="sr-only" />
                                 <Ikon className={`h-4 w-4 ${aktif ? (k.pungli ? 'text-alert' : 'text-cta') : 'text-primary-dark'}`} aria-hidden="true" />
                                 <span className="text-[13px] font-semibold leading-tight text-navy">{k.nama}</span>
@@ -113,7 +124,7 @@ export default function PengaduanForm({ tutup, nomorBerikut = 1 }) {
                             <input id="tanggal" type="date" max={hariIni()} value={isi.tanggal} onChange={(e) => set('tanggal', e.target.value)} className={`${inputClass(galat.tanggal)} h-11`} />
                         </FormField>
                     </div>
-                    <BerkasField id="bukti" label="Bukti pendukung (opsional)" petunjuk="Foto, tangkapan layar, atau PDF — maks. 3 berkas, 2 MB per berkas" onChange={setBukti} maks={3} ikon={FileImage} />
+                    <BerkasField id="bukti" label="Bukti pendukung (opsional)" petunjuk="Foto, tangkapan layar, atau PDF — maks. 3 berkas, 2 MB per berkas" error={galat.bukti} onChange={setBukti} maks={3} ikon={FileImage} />
                     <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-white p-3 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-primary/40">
                         <input type="checkbox" checked={anonim} onChange={(e) => setAnonim(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#1E5BB8]" />
                         <span>
@@ -124,9 +135,9 @@ export default function PengaduanForm({ tutup, nomorBerikut = 1 }) {
                 </fieldset>
             )}
 
-            <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:justify-end">
-                <button type="button" onClick={tutup} className={tombolSekunder}>Batal</button>
-                <button type="submit" disabled={kirimProses} className={tombolUtama}><Send className="h-4 w-4" aria-hidden="true" />{kirimProses ? 'Mengirim…' : 'Kirim Pengaduan'}</button>
+            <div className="flex flex-col-reverse gap-2.5 pt-1 sm:flex-row sm:justify-end">
+                <button type="button" onClick={tutup} className={`${tombolSekunder} w-full sm:w-auto`}>Batal</button>
+                <button type="submit" disabled={kirimProses} className={`${tombolUtama} w-full sm:w-auto`}><Send className="h-4 w-4" aria-hidden="true" />{kirimProses ? 'Mengirim…' : 'Kirim Pengaduan'}</button>
             </div>
         </form>
     );

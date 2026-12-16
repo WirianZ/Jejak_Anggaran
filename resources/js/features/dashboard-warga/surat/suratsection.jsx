@@ -9,7 +9,6 @@ import AjukanSuratModal from './ajukansuratmodal';
 export default function SuratSection({ surat, jenisSurat }) {
     const [saring, setSaring] = useState('semua');
     const [modal, setModal] = useState(false);
-    const tambah = (baru) => { setDaftar((d) => [baru, ...d]); setSaring('semua'); };
 
     const diproses = surat.filter((s) => s.status !== 'terbit').length;
     const selesai = surat.length - diproses;
@@ -17,63 +16,64 @@ export default function SuratSection({ surat, jenisSurat }) {
     const alih = (nilai) => setSaring((now) => (now === nilai ? 'semua' : nilai));
 
     return (
-        <div className="space-y-5">
-            <section aria-label="Ringkasan permohonan" className="grid gap-3 sm:grid-cols-3">
+        <div className="space-y-5 sm:space-y-6">
+            <section aria-label="Ringkasan permohonan" className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
                 <SummaryCard
                     nilai={surat.length}
                     label="Permohonan Aktif"
                     keterangan="Seluruh permohonan Anda"
-                    warna="bg-[#EAF2FF] text-cta"
+                    warna="border border-blue-200/70 bg-blue-50 text-blue-600"
                     aktif={saring === 'semua'}
                     onClick={() => setSaring('semua')}
-                    ikon={<Svg><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4M10 12h5M10 16h5" /></Svg>}
+                    ikon={<Svg className="h-[18px] w-[18px]"><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4M10 12h5M10 16h5" /></Svg>}
                 />
                 <SummaryCard
                     nilai={diproses}
                     label="Sedang Diproses"
                     keterangan="Menunggu verifikasi atau TTD"
-                    warna="bg-[#FFF7E6] text-[#9A5B00]"
+                    warna="border border-amber-200/70 bg-amber-50 text-amber-600"
                     aktif={saring === 'proses'}
                     onClick={() => alih('proses')}
-                    ikon={<Svg><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></Svg>}
+                    ikon={<Svg className="h-[18px] w-[18px]"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></Svg>}
                 />
                 <SummaryCard
                     nilai={selesai}
                     label="Telah Selesai"
                     keterangan="Surat sudah terbit"
-                    warna="bg-[#ECFDF3] text-[#15803D]"
+                    warna="border border-emerald-200/70 bg-emerald-50 text-emerald-600"
                     aktif={saring === 'selesai'}
                     onClick={() => alih('selesai')}
-                    ikon={<Svg><circle cx="12" cy="12" r="8.5" /><path d="M8.5 12.3l2.4 2.4 4.6-5" /></Svg>}
+                    ikon={<Svg className="h-[18px] w-[18px]"><circle cx="12" cy="12" r="8.5" /><path d="M8.5 12.3l2.4 2.4 4.6-5" /></Svg>}
                 />
             </section>
 
-            <section id="dokumen-surat" aria-labelledby="judul-dokumen" className="scroll-mt-20">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 id="judul-dokumen" className="text-lg font-bold text-navy">Dokumen Surat Anda</h2>
-                        <p className="text-[13px] text-muted">{tampil.length} dokumen</p>
+            <section id="dokumen-surat" aria-labelledby="judul-dokumen" className="scroll-mt-20 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+                <div className="mb-4 flex flex-col gap-3 border-b border-slate-100 pb-4 sm:mb-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                        <h2 id="judul-dokumen" className="text-base font-bold tracking-tight text-slate-900">Dokumen Surat Anda</h2>
+                        <p className="mt-0.5 text-xs text-slate-500">Menampilkan {tampil.length} dokumen pada kategori ini.</p>
                     </div>
 
                     <button
                         type="button"
                         onClick={() => setModal(true)}
-                        className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-cta bg-cta px-6 text-[15px] font-bold text-white shadow-[0_10px_22px_-10px_rgba(30,91,184,0.7)] transition-colors hover:border-cta-hover hover:bg-cta-hover focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 sm:w-auto"
+                        className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-700 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40 focus-visible:ring-offset-2 sm:h-10 sm:w-auto"
                     >
-                        <Svg className="h-5 w-5"><path d="M12 5v14M5 12h14" /></Svg>
+                        <Svg className="h-4 w-4"><path d="M12 5v14M5 12h14" /></Svg>
                         Ajukan Surat Mandiri
                     </button>
                 </div>
 
                 {tampil.length ? (
-                    <ul className="space-y-2.5">
+                    <ul className="space-y-3">
                         {tampil.map((s) => (
                             <SuratItem key={s.kode} surat={s} />
                         ))}
                     </ul>
                 ) : (
-                    <div className="rounded-2xl border border-dashed border-[#CBD5E1] bg-white p-8 text-center text-sm text-muted">
-                        Belum ada dokumen pada kategori ini.
+                    <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-6 text-center sm:p-10">
+                        <p className="text-sm font-semibold text-slate-700">Belum ada dokumen pada kategori ini</p>
+                        <p className="mt-1 text-xs text-slate-500">Klik tombol Ajukan Surat Mandiri untuk membuat permohonan baru.</p>
                     </div>
                 )}
             </section>

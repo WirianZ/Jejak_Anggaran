@@ -1,20 +1,21 @@
 import { useMemo, useState } from 'react';
-import { Eye, SearchX } from 'lucide-react';
+import { Eye, RotateCcw, SearchX } from 'lucide-react';
 import SearchInput from '../../../components/ui/searchinput';
 import FilterSelect from '../../../components/ui/filterselect';
+import DatePicker from '../../../components/ui/datepicker';
 import Pagination from '../../../components/ui/pagination';
 import EmptyState from '../../../components/ui/emptystate';
+import { aksiLihat } from '../../../components/ui/aksi';
 import StatusBadge, { KATEGORI_PENGADUAN, STATUS_PENGADUAN, URUTAN_STATUS } from '../shared/pengaduanstatus';
 import { tanggalIndo } from '../shared/pengaduanformat';
-import { kelasInput } from './formkolom';
 
 const UKURAN = 6;
 const OPSI_KATEGORI = [{ value: 'semua', label: 'Semua kategori' }, ...KATEGORI_PENGADUAN.map((k) => ({ value: k, label: k }))];
-const tombolBuka =
-    'inline-flex h-9 items-center gap-1.5 rounded-lg border border-navy/80 bg-white px-3.5 text-[13px] font-semibold text-navy transition-colors hover:bg-surface focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary';
+const tombolReset =
+    'inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-blue-500/30';
 
 function Pelapor({ p }) {
-    return p.pelapor.anonim ? <span className="italic text-muted">Anonim</span> : <span className="font-semibold text-navy">{p.pelapor.nama}</span>;
+    return p.pelapor.anonim ? <span className="italic text-slate-400">Anonim</span> : <span className="font-semibold text-slate-900">{p.pelapor.nama}</span>;
 }
 
 // Tabel daftar pengaduan: tab status berhitung, cari, filter kategori dan tanggal, halaman.
@@ -55,38 +56,57 @@ export default function ComplaintTable({ daftar, mode, onBuka }) {
     const tabs = [{ id: 'semua', label: 'Semua' }, ...URUTAN_STATUS.map((s) => ({ id: s, label: STATUS_PENGADUAN[s].label }))];
 
     return (
-        <section aria-label={mode === 'arsip' ? 'Daftar arsip pengaduan' : 'Daftar pengaduan aktif'} className="rounded-2xl border border-line bg-white shadow-sm">
-            <div className="space-y-4 p-5 sm:p-6">
-                <div role="tablist" aria-label="Saring menurut status" className="flex flex-wrap gap-2">
-                    {tabs.map((t) => {
-                        const on = tab === t.id;
-                        return (
-                            <button
-                                key={t.id}
-                                type="button"
-                                role="tab"
-                                aria-selected={on}
-                                onClick={() => ubah(setTab)(t.id)}
-                                className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition-colors focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary ${on ? 'border-cta bg-cta text-white' : 'border-navy/70 bg-white text-navy hover:bg-surface'}`}
-                            >
-                                {t.label}
-                                <span className={`grid min-w-[20px] place-items-center rounded-full px-1.5 text-[11px] ${on ? 'bg-white/25' : 'bg-surface text-body'}`}>{hitung[t.id]}</span>
-                            </button>
-                        );
-                    })}
+        <section aria-label={mode === 'arsip' ? 'Daftar arsip pengaduan' : 'Daftar pengaduan aktif'} className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="space-y-4 p-4 sm:p-5">
+                <div className="-mx-4 overflow-x-auto border-b border-slate-100 px-4 pb-3.5 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    <div role="tablist" aria-label="Saring menurut status" className="flex w-max gap-1.5 sm:w-auto sm:flex-wrap">
+                        {tabs.map((t) => {
+                            const on = tab === t.id;
+                            return (
+                                <button
+                                    key={t.id}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={on}
+                                    onClick={() => ubah(setTab)(t.id)}
+                                    className={`inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 text-xs font-semibold transition-all duration-150 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-blue-500/30 ${
+                                        on
+                                            ? 'border-blue-600 bg-blue-600 text-white shadow-xs shadow-blue-600/20'
+                                            : 'border-slate-200 bg-slate-50/70 text-slate-600 hover:border-blue-200 hover:bg-blue-50/60 hover:text-blue-700'
+                                    }`}
+                                >
+                                    <span>{t.label}</span>
+                                    <span
+                                        className={`grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[10px] font-bold leading-none tabular-nums ${
+                                            on ? 'bg-white/20 text-white' : 'border border-slate-200/80 bg-white text-slate-500'
+                                        }`}
+                                    >
+                                        {hitung[t.id]}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
                 </div>
 
-                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[1fr_210px_150px_150px]">
-                    <SearchInput value={cari} onChange={ubah(setCari)} label="Cari pengaduan" placeholder="Cari kode, nama pelapor, atau subjek" className="md:col-span-2 xl:col-span-1" />
-                    <FilterSelect label="Saring kategori" value={kategori} onChange={ubah(setKategori)} options={OPSI_KATEGORI} />
-                    <label className="block">
-                        <span className="sr-only">Dari tanggal laporan</span>
-                        <input type="date" value={dari} max={sampai || undefined} onChange={(e) => ubah(setDari)(e.target.value)} aria-label="Dari tanggal laporan" className={`${kelasInput(false)} h-10 !py-0`} />
-                    </label>
-                    <label className="block">
-                        <span className="sr-only">Sampai tanggal laporan</span>
-                        <input type="date" value={sampai} min={dari || undefined} onChange={(e) => ubah(setSampai)(e.target.value)} aria-label="Sampai tanggal laporan" className={`${kelasInput(false)} h-10 !py-0`} />
-                    </label>
+                <div className="space-y-2.5 sm:space-y-3">
+                    <div className="grid grid-cols-1 gap-2.5 sm:gap-3 md:grid-cols-12">
+                        <SearchInput value={cari} onChange={ubah(setCari)} label="Cari pengaduan" placeholder="Cari kode, nama pelapor, atau subjek" className="md:col-span-7 xl:col-span-8" />
+                        <FilterSelect label="Saring kategori" value={kategori} onChange={ubah(setKategori)} options={OPSI_KATEGORI} className="md:col-span-5 xl:col-span-4" />
+                    </div>
+                    <div className="grid grid-cols-1 gap-2.5 sm:gap-3 sm:grid-cols-[1fr_1fr_auto]">
+                        <DatePicker value={dari} max={sampai || undefined} onChange={ubah(setDari)} label="Dari tanggal laporan" placeholder="Dari tanggal" />
+                        <DatePicker value={sampai} min={dari || undefined} onChange={ubah(setSampai)} label="Sampai tanggal laporan" placeholder="Sampai tanggal" align="right" />
+                        <button
+                            type="button"
+                            onClick={reset}
+                            disabled={!adaFilter}
+                            className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-blue-500/30 disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:w-auto"
+                        >
+                            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                            Reset
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -95,35 +115,37 @@ export default function ComplaintTable({ daftar, mode, onBuka }) {
                     ikon={SearchX}
                     judul={daftar.length === 0 ? (mode === 'arsip' ? 'Arsip masih kosong' : 'Belum ada pengaduan aktif') : 'Pengaduan tidak ditemukan'}
                     deskripsi={daftar.length === 0 ? (mode === 'arsip' ? 'Laporan Selesai atau Ditolak yang diarsipkan akan muncul di sini.' : 'Laporan baru dari warga akan tampil di sini.') : 'Coba kata kunci lain atau ubah filter.'}
-                    aksi={adaFilter && <button type="button" onClick={reset} className={tombolBuka}>Atur ulang filter</button>}
+                    aksi={adaFilter && <button type="button" onClick={reset} className={tombolReset}>Atur ulang filter</button>}
                 />
             ) : (
                 <>
                     <div className="hidden overflow-x-auto xl:block">
-                        <table className="w-full text-left text-[13px]">
+                        <table className="w-full text-left text-xs">
                             <caption className="sr-only">Daftar pengaduan</caption>
-                            <thead className="border-y border-line bg-surface text-xs uppercase tracking-[0.06em] text-muted">
+                            <thead className="border-y border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
                                 <tr>
-                                    <th scope="col" className="px-6 py-3 font-semibold">Kode</th>
-                                    <th scope="col" className="px-3 py-3 font-semibold">Pelapor</th>
-                                    <th scope="col" className="px-3 py-3 font-semibold">Kategori</th>
-                                    <th scope="col" className="px-3 py-3 font-semibold">Tanggal</th>
-                                    <th scope="col" className="px-3 py-3 font-semibold">Subjek aduan</th>
-                                    <th scope="col" className="px-3 py-3 font-semibold">Status</th>
-                                    <th scope="col" className="px-6 py-3 text-right font-semibold">Aksi</th>
+                                    <th scope="col" className="px-4 py-2.5 font-semibold">Kode</th>
+                                    <th scope="col" className="px-2.5 py-2.5 font-semibold">Pelapor</th>
+                                    <th scope="col" className="px-2.5 py-2.5 font-semibold">Kategori</th>
+                                    <th scope="col" className="px-2.5 py-2.5 font-semibold">Tanggal</th>
+                                    <th scope="col" className="px-2.5 py-2.5 font-semibold">Subjek aduan</th>
+                                    <th scope="col" className="px-2.5 py-2.5 font-semibold">Status</th>
+                                    <th scope="col" className="px-4 py-2.5 text-right font-semibold">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-line">
+                            <tbody className="divide-y divide-slate-100">
                                 {tampil.map((p) => (
-                                    <tr key={p.kode} className="hover:bg-surface/60">
-                                        <td className="whitespace-nowrap px-6 py-3.5 font-mono text-xs font-semibold text-cta">{p.kode}</td>
-                                        <td className="px-3 py-3.5"><Pelapor p={p} /></td>
-                                        <td className="px-3 py-3.5 text-body">{p.kategori}</td>
-                                        <td className="whitespace-nowrap px-3 py-3.5 text-body">{tanggalIndo(p.tanggal)}</td>
-                                        <td className="max-w-[240px] px-3 py-3.5 text-body"><span className="line-clamp-2">{p.subjek}</span></td>
-                                        <td className="px-3 py-3.5"><StatusBadge status={p.status} /></td>
-                                        <td className="px-6 py-3.5 text-right">
-                                            <button type="button" onClick={() => onBuka(p.kode)} className={tombolBuka}>Buka<span className="sr-only"> pengaduan {p.kode}</span></button>
+                                    <tr key={p.kode} className="transition-colors hover:bg-slate-50/80">
+                                        <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[11px] font-semibold text-blue-600">{p.kode}</td>
+                                        <td className="px-2.5 py-2.5"><Pelapor p={p} /></td>
+                                        <td className="px-2.5 py-2.5 text-slate-600">{p.kategori}</td>
+                                        <td className="whitespace-nowrap px-2.5 py-2.5 text-slate-500 tabular-nums">{tanggalIndo(p.tanggal)}</td>
+                                        <td className="max-w-[220px] px-2.5 py-2.5 text-slate-600"><span className="line-clamp-2">{p.subjek}</span></td>
+                                        <td className="px-2.5 py-2.5"><StatusBadge status={p.status} /></td>
+                                        <td className="px-4 py-2.5 text-right">
+                                            <button type="button" onClick={() => onBuka(p.kode)} aria-label={`Buka pengaduan ${p.kode}`} title="Lihat detail" className={aksiLihat}>
+                                                <Eye className="h-4 w-4" aria-hidden="true" />
+                                            </button>
                                         </td>
                                     </tr>
                                 ))}
@@ -131,26 +153,28 @@ export default function ComplaintTable({ daftar, mode, onBuka }) {
                         </table>
                     </div>
 
-                    <ul className="divide-y divide-line border-t border-line xl:hidden">
+                    <ul className="divide-y divide-slate-100 border-t border-slate-200 xl:hidden">
                         {tampil.map((p) => (
-                            <li key={p.kode} className="space-y-2.5 px-5 py-4">
-                                <div className="flex items-start justify-between gap-3">
-                                    <div className="min-w-0">
-                                        <p className="font-mono text-xs font-semibold text-cta">{p.kode}</p>
-                                        <p className="mt-0.5 text-sm"><Pelapor p={p} /></p>
+                            <li key={p.kode} className="space-y-2 p-3.5">
+                                <div className="flex flex-wrap items-start justify-between gap-2">
+                                    <div className="min-w-0 flex-1">
+                                        <p className="font-mono text-[11px] font-semibold text-blue-600">{p.kode}</p>
+                                        <p className="mt-0.5 text-[13px]"><Pelapor p={p} /></p>
                                     </div>
                                     <StatusBadge status={p.status} />
                                 </div>
-                                <p className="text-[13px] font-medium leading-snug text-navy">{p.subjek}</p>
-                                <p className="text-xs text-muted">{p.kategori} · {tanggalIndo(p.tanggal)}</p>
-                                <button type="button" onClick={() => onBuka(p.kode)} className={tombolBuka}>
-                                    <Eye className="h-4 w-4" aria-hidden="true" />Buka<span className="sr-only"> pengaduan {p.kode}</span>
-                                </button>
+                                <p className="text-xs font-medium leading-snug text-slate-800">{p.subjek}</p>
+                                <div className="flex items-center justify-between gap-3">
+                                    <p className="text-[11px] text-slate-500">{p.kategori} · {tanggalIndo(p.tanggal)}</p>
+                                    <button type="button" onClick={() => onBuka(p.kode)} aria-label={`Buka pengaduan ${p.kode}`} title="Lihat detail" className={aksiLihat}>
+                                        <Eye className="h-4 w-4" aria-hidden="true" />
+                                    </button>
+                                </div>
                             </li>
                         ))}
                     </ul>
 
-                    <Pagination halaman={aktif} jumlahHalaman={jumlahHalaman} total={hasil.length} ukuran={UKURAN} onHalaman={setHalaman} />
+                    <Pagination halaman={aktif} jumlahHalaman={jumlahHalaman} total={hasil.length} ukuran={UKURAN} onHalaman={setHalaman} satuan="laporan" />
                 </>
             )}
         </section>

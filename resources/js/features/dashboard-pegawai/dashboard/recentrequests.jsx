@@ -5,14 +5,15 @@ import SearchInput from '../../../components/ui/searchinput';
 import FilterSelect from '../../../components/ui/filterselect';
 import Pagination from '../../../components/ui/pagination';
 import EmptyState from '../../../components/ui/emptystate';
+import { aksiLihat } from '../../../components/ui/aksi';
 import SuratStatusBadge, { STATUS_SURAT } from '../shared/suratstatus';
 import { tanggalIndo } from '../shared/format';
 
 const UKURAN = 5;
 const OPSI_STATUS = [{ value: 'semua', label: 'Semua status' }, ...Object.entries(STATUS_SURAT).map(([value, s]) => ({ value, label: s.label }))];
 
-const tombolDetail =
-    'inline-flex h-9 items-center gap-1.5 rounded-lg border border-edge bg-white px-3 text-[13px] font-semibold text-navy transition-colors hover:border-primary hover:bg-surface focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary';
+const tombolReset =
+    'inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 shadow-xs transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-blue-500/30';
 
 // Pengajuan surat terbaru: cari, saring status, halaman, dan detail.
 // Filter status dikendalikan induk (statusFilter) agar pintasan bisa menyetelnya.
@@ -37,15 +38,18 @@ export default function RecentRequests({ pengajuan, contoh, statusFilter, onStat
     const reset = () => { setCari(''); onStatusFilter('semua'); setHalaman(1); };
 
     return (
-        <section aria-labelledby="judul-pengajuan" className="overflow-hidden rounded-3xl border border-white bg-white/90 shadow-sm backdrop-blur">
-            <div className="space-y-4 p-5 sm:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 id="judul-pengajuan" ref={judulRef} tabIndex={-1} className="text-lg font-bold tracking-[-0.01em] text-navy focus:outline-none">
-                        Pengajuan Surat Terbaru
-                    </h2>
-                    <Link href="/dashboard/pegawai/manajemen-surat" className="text-[13px] font-semibold text-cta hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">Lihat semua pengajuan</Link>
+        <section aria-labelledby="judul-pengajuan" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="space-y-3.5 p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                        <h2 id="judul-pengajuan" ref={judulRef} tabIndex={-1} className="text-[15px] font-bold tracking-tight text-slate-900 focus:outline-none">
+                            Pengajuan Surat Terbaru
+                        </h2>
+                        <p className="mt-0.5 text-xs text-slate-500">Daftar permohonan surat masuk terbaru dari warga.</p>
+                    </div>
+                    <Link href="/dashboard/pegawai/manajemen-surat" className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40">Lihat semua pengajuan</Link>
                 </div>
-                <div className="flex flex-col gap-3 sm:flex-row">
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:gap-3">
                     <SearchInput value={cari} onChange={ubahCari} label="Cari pengajuan" placeholder="Cari nama, jenis surat, atau nomor" className="flex-1" />
                     <FilterSelect label="Saring status" value={statusFilter} onChange={ubahStatus} options={OPSI_STATUS} className="sm:w-56" />
                 </div>
@@ -56,37 +60,41 @@ export default function RecentRequests({ pengajuan, contoh, statusFilter, onStat
                     ikon={SearchX}
                     judul="Pengajuan tidak ditemukan"
                     deskripsi="Coba kata kunci lain atau ubah filter status."
-                    aksi={<button type="button" onClick={reset} className={tombolDetail}>Atur ulang</button>}
+                    aksi={<button type="button" onClick={reset} className={tombolReset}>Atur ulang</button>}
                 />
             ) : (
                 <>
                     {/* Layar lebar: tabel */}
                     <div className="hidden overflow-x-auto md:block">
-                        <table className="w-full text-left text-sm">
+                        <table className="w-full text-left text-xs">
                             <caption className="sr-only">Pengajuan surat terbaru</caption>
-                            <thead className="border-y border-line bg-[#F1F6FD] text-xs uppercase tracking-[0.06em] text-muted">
+                            <thead className="border-y border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
                                 <tr>
-                                    <th scope="col" className="px-6 py-3 font-semibold">Pemohon</th>
-                                    <th scope="col" className="px-3 py-3 font-semibold">Jenis surat</th>
-                                    <th scope="col" className="px-3 py-3 font-semibold">Tanggal</th>
-                                    <th scope="col" className="px-3 py-3 font-semibold">Status</th>
-                                    <th scope="col" className="px-6 py-3 text-right font-semibold">Aksi</th>
+                                    <th scope="col" className="px-4 py-2.5 font-semibold sm:px-5">Pemohon</th>
+                                    <th scope="col" className="px-3 py-2.5 font-semibold">Jenis surat</th>
+                                    <th scope="col" className="px-3 py-2.5 font-semibold">Tanggal</th>
+                                    <th scope="col" className="px-3 py-2.5 font-semibold">Status</th>
+                                    <th scope="col" className="px-4 py-2.5 text-right font-semibold sm:px-5">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-line">
+                            <tbody className="divide-y divide-slate-100">
                                 {tampil.map((p) => (
-                                    <tr key={p.id} className="hover:bg-surface/60">
-                                        <td className="px-6 py-3.5">
-                                            <p className="font-semibold text-navy">{p.pemohon}</p>
-                                            <p className="font-mono text-xs text-muted">{p.nomor}</p>
+                                    <tr key={p.id} className="transition-colors hover:bg-slate-50/80">
+                                        <td className="px-4 py-2.5 sm:px-5">
+                                            <p className="font-semibold text-slate-900">{p.pemohon}</p>
+                                            <p className="font-mono text-[11px] text-slate-500">{p.nomor}</p>
                                         </td>
-                                        <td className="px-3 py-3.5 text-body">{p.jenis}</td>
-                                        <td className="whitespace-nowrap px-3 py-3.5 text-body">{tanggalIndo(p.tanggal)}</td>
-                                        <td className="px-3 py-3.5"><SuratStatusBadge status={p.status} /></td>
-                                        <td className="px-6 py-3.5 text-right">
-                                            <Link href={`/dashboard/pegawai/manajemen-surat/${p.id}`} className={tombolDetail}>
+                                        <td className="px-3 py-2.5 text-slate-600">{p.jenis}</td>
+                                        <td className="whitespace-nowrap px-3 py-2.5 text-slate-500 tabular-nums">{tanggalIndo(p.tanggal)}</td>
+                                        <td className="px-3 py-2.5"><SuratStatusBadge status={p.status} /></td>
+                                        <td className="px-4 py-2.5 text-right sm:px-5">
+                                            <Link
+                                                href={`/dashboard/pegawai/manajemen-surat/${p.id}`}
+                                                aria-label={`Detail pengajuan ${p.nomor}`}
+                                                title="Lihat detail"
+                                                className={aksiLihat}
+                                            >
                                                 <Eye className="h-4 w-4" aria-hidden="true" />
-                                                Detail<span className="sr-only"> pengajuan {p.nomor}</span>
                                             </Link>
                                         </td>
                                     </tr>
@@ -96,29 +104,35 @@ export default function RecentRequests({ pengajuan, contoh, statusFilter, onStat
                     </div>
 
                     {/* Layar kecil: kartu */}
-                    <ul className="divide-y divide-line border-t border-line md:hidden">
+                    <ul className="divide-y divide-slate-100 border-t border-slate-200 md:hidden">
                         {tampil.map((p) => (
-                            <li key={p.id} className="space-y-2.5 px-5 py-4">
-                                <div className="flex items-start justify-between gap-3">
-                                    <div className="min-w-0">
-                                        <p className="font-semibold text-navy">{p.pemohon}</p>
-                                        <p className="font-mono text-xs text-muted">{p.nomor}</p>
+                            <li key={p.id} className="space-y-2 p-3.5">
+                                <div className="flex flex-wrap items-start justify-between gap-2">
+                                    <div className="min-w-0 flex-1">
+                                        <p className="truncate text-[13px] font-semibold text-slate-900">{p.pemohon}</p>
+                                        <p className="font-mono text-[11px] text-slate-500">{p.nomor}</p>
                                     </div>
                                     <SuratStatusBadge status={p.status} />
                                 </div>
-                                <p className="text-[13px] text-body">{p.jenis}</p>
                                 <div className="flex items-center justify-between gap-3">
-                                    <p className="text-xs text-muted">{tanggalIndo(p.tanggal)}</p>
-                                    <Link href={`/dashboard/pegawai/manajemen-surat/${p.id}`} className={tombolDetail}>
+                                    <div className="min-w-0">
+                                        <p className="truncate text-xs text-slate-600">{p.jenis}</p>
+                                        <p className="mt-0.5 text-[11px] text-slate-400 tabular-nums">{tanggalIndo(p.tanggal)}</p>
+                                    </div>
+                                    <Link
+                                        href={`/dashboard/pegawai/manajemen-surat/${p.id}`}
+                                        aria-label={`Detail pengajuan ${p.nomor}`}
+                                        title="Lihat detail"
+                                        className={aksiLihat}
+                                    >
                                         <Eye className="h-4 w-4" aria-hidden="true" />
-                                        Detail<span className="sr-only"> pengajuan {p.nomor}</span>
                                     </Link>
                                 </div>
                             </li>
                         ))}
                     </ul>
 
-                    <Pagination halaman={aktif} jumlahHalaman={jumlahHalaman} total={hasil.length} ukuran={UKURAN} onHalaman={setHalaman} tengah />
+                    <Pagination halaman={aktif} jumlahHalaman={jumlahHalaman} total={hasil.length} ukuran={UKURAN} onHalaman={setHalaman} tengah satuan="pengajuan" />
                 </>
             )}
 

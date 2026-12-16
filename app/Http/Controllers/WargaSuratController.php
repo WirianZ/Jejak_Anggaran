@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Pengaduan;
 use App\Models\PengajuanSurat;
 use App\Models\Surat;
 use App\Support\FieldSurat;
@@ -29,23 +30,73 @@ class WargaSuratController extends Controller
                 ->map(fn ($s) => [
                     'id' => $s->id_surat,
                     'nama' => $s->nama_surat,
-                    'fields' => FieldSurat::LABEL[$s->id_surat] ?? [],
+                    'fields' => FieldSurat::untukForm($s),
                 ]),
+            'pengaduan' => Pengaduan::where('user_id', $request->user()->getKey())
+                ->latest()
+                ->get()
+                ->map(function (Pengaduan $p) {
+                    $tahun = $p->created_at?->format('Y') ?? now()->format('Y');
+                    $kode = 'ADU-'.$tahun.'-'.str_pad((string) $p->id, 4, '0', STR_PAD_LEFT);
+                    $komunikasi = is_array($p->komunikasi) && $p->komunikasi !== []
+                        ? $p->komunikasi
+                        : ($p->tanggapan
+                            ? [[
+                                'id' => 't'.$p->id,
+                                'dari' => 'pegawai',
+                                'nama' => $p->ditangani_oleh ?: 'Pegawai',
+                                'waktu' => $p->updated_at?->format('Y-m-d\TH:i') ?? '',
+                                'isi' => $p->tanggapan,
+                            ]]
+                            : []);
+
+                    return [
+                        'kode' => $kode,
+                        'subjek' => $p->judul,
+                        'deskripsi' => $p->isi,
+                        'kategori' => $p->kategori,
+                        'status' => $p->statusAman(),
+                        'diarsipkan' => (bool) $p->diarsipkan,
+                        'ditangani_oleh' => $p->ditangani_oleh,
+                        'anonim' => (bool) $p->anonim,
+                        'tanggal' => $p->created_at?->format('Y-m-d') ?? '',
+                        'lampiran' => array_map(fn ($l) => [
+                            'id' => $l['id'] ?? '',
+                            'nama' => $l['nama'] ?? 'lampiran',
+                            'tipe' => $l['tipe'] ?? 'dokumen',
+                            'ukuran' => $l['ukuran'] ?? '',
+                        ], is_array($p->lampiran) ? $p->lampiran : []),
+                        'komunikasi' => $komunikasi,
+                        'penolakan' => $p->penolakan,
+                    ];
+                })
+                ->values(),
         ]);
     }
 
     public function store(Request $request)
     {
         $request->validate(['id_surat' => ['required', 'exists:surat,id_surat']]);
-        $id = (int) $request->id_surat;
+        $surat = Surat::findOrFail((int) $request->id_surat);
+        $id = (int) $surat->id_surat;
 
         $aturan = [
             'keperluan' => ['required', 'string', 'min:5', 'max:255'],
             'berkas' => ['required', 'array', 'min:1', 'max:4'],
             'berkas.*' => ['file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:2048'],
         ];
-        foreach (array_keys(FieldSurat::LABEL[$id] ?? []) as $kunci) {
-            $aturan["data.$kunci"] = ['required', 'string', 'max:255'];
+        foreach (FieldSurat::untukForm($surat) as $field) {
+            $kunci = $field['key'];
+            $rule = [$field['wajib'] ? 'required' : 'nullable'];
+            if ($field['tipe'] === 'Tanggal') {
+                $rule[] = 'date';
+            } elseif ($field['tipe'] === 'Angka') {
+                $rule[] = 'numeric';
+            } else {
+                $rule[] = 'string';
+                $rule[] = 'max:255';
+            }
+            $aturan["data.$kunci"] = $rule;
         }
         $isi = $request->validate($aturan);
 

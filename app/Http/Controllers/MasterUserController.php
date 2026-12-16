@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -73,6 +75,76 @@ class MasterUserController extends Controller
                 'nonaktif' => $total - $aktif,
             ],
         ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'nama' => ['required', 'string', 'max:150'],
+            'nik' => ['required', 'digits:16', 'unique:users,nik'],
+            'peran' => ['required', Rule::in(['warga', 'pegawai'])],
+            'jabatan' => ['nullable', 'string', 'max:100'],
+            'email' => ['nullable', 'email', 'max:150', 'unique:users,email'],
+            'no_hp' => ['nullable', 'string', 'max:20'],
+            'password' => ['required', 'string', 'min:8'],
+        ], [
+            'nik.digits' => 'NIK harus 16 digit.',
+            'nik.unique' => 'NIK sudah terdaftar.',
+            'email.unique' => 'Email sudah terdaftar.',
+            'password.min' => 'Password minimal 8 karakter.',
+        ]);
+
+        User::create([
+            'id_role' => $data['peran'] === 'pegawai' ? User::ROLE_PEGAWAI : User::ROLE_WARGA,
+            'nama_lengkap' => trim($data['nama']),
+            'nik' => $data['nik'],
+            'jabatan' => $data['peran'] === 'pegawai' ? ($data['jabatan'] ?: null) : null,
+            'email' => $data['email'] ?: null,
+            'no_hp' => $data['no_hp'] ?: null,
+            'password' => $data['password'],
+            'status' => 'aktif',
+        ]);
+
+        return back()->with('sukses', 'Akun pengguna berhasil ditambahkan.');
+    }
+
+    public function update(Request $request, User $user): RedirectResponse
+    {
+        $data = $request->validate([
+            'nama' => ['required', 'string', 'max:150'],
+            'email' => ['nullable', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user->getKey(), 'id_user')],
+            'no_hp' => ['nullable', 'string', 'max:20'],
+            'jabatan' => ['nullable', 'string', 'max:100'],
+            'status' => ['required', Rule::in(['aktif', 'nonaktif'])],
+        ], [
+            'email.unique' => 'Email sudah digunakan akun lain.',
+        ]);
+
+        if ((int) $user->getKey() === (int) $request->user()->getKey() && $data['status'] !== 'aktif') {
+            return back()->with('galat', 'Anda tidak dapat menonaktifkan akun Anda sendiri.');
+        }
+
+        $user->update([
+            'nama_lengkap' => trim($data['nama']),
+            'email' => $data['email'] ?: null,
+            'no_hp' => $data['no_hp'] ?: null,
+            'jabatan' => $user->isPegawai() ? ($data['jabatan'] ?: null) : null,
+            'status' => $data['status'],
+        ]);
+
+        return back()->with('sukses', 'Data akun berhasil diperbarui.');
+    }
+
+    public function toggleStatus(Request $request, User $user): RedirectResponse
+    {
+        if ((int) $user->getKey() === (int) $request->user()->getKey()) {
+            return back()->with('galat', 'Anda tidak dapat menonaktifkan akun Anda sendiri.');
+        }
+
+        $statusBaru = $user->status === 'aktif' ? 'nonaktif' : 'aktif';
+        $user->update(['status' => $statusBaru]);
+
+        return back()->with('sukses', $statusBaru === 'aktif' ? 'Akun diaktifkan kembali.' : 'Akun dinonaktifkan.');
     }
 
     private function ringkas(User $u): array

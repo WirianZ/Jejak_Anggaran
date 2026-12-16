@@ -3,12 +3,12 @@ import { CircleCheck, CircleX } from 'lucide-react';
 // Status penanganan pengaduan. Selesai (hijau + centang) dan Ditolak (merah + silang)
 // sengaja dibedakan warna DAN ikon agar tidak tertukar.
 export const STATUS_PENGADUAN = {
-    baru: { label: 'Baru', kelas: 'bg-[#DBEAFE] text-[#1D4ED8] ring-[#BFDBFE]' },
-    diselidiki: { label: 'Sedang Diselidiki', kelas: 'bg-[#FEF9C3] text-[#854D0E] ring-[#FDE68A]' },
-    diproses: { label: 'Sedang Diproses', kelas: 'bg-[#EDE9FE] text-[#5B21B6] ring-[#DDD6FE]' },
-    menunggu_info: { label: 'Menunggu Informasi', kelas: 'bg-[#FFEDD5] text-[#9A3412] ring-[#FED7AA]' },
-    selesai: { label: 'Selesai', kelas: 'bg-[#DCFCE7] text-[#166534] ring-[#BBF7D0]', ikon: CircleCheck },
-    ditolak: { label: 'Ditolak', kelas: 'bg-[#FEE2E2] text-[#991B1B] ring-[#FECACA]', ikon: CircleX },
+    baru: { label: 'Baru', kelas: 'border-blue-200/80 bg-blue-50 text-blue-700' },
+    diselidiki: { label: 'Sedang Diselidiki', kelas: 'border-amber-200/80 bg-amber-50 text-amber-700' },
+    diproses: { label: 'Sedang Diproses', kelas: 'border-violet-200/80 bg-violet-50 text-violet-700' },
+    menunggu_info: { label: 'Menunggu Informasi', kelas: 'border-orange-200/80 bg-orange-50 text-orange-700' },
+    selesai: { label: 'Selesai', kelas: 'border-emerald-200/80 bg-emerald-50 text-emerald-700', ikon: CircleCheck },
+    ditolak: { label: 'Ditolak', kelas: 'border-rose-200/80 bg-rose-50 text-rose-700', ikon: CircleX },
 };
 
 export const URUTAN_STATUS = ['baru', 'diselidiki', 'diproses', 'menunggu_info', 'selesai', 'ditolak'];
@@ -48,11 +48,11 @@ export const ALASAN_TOLAK = [
 ];
 
 export default function StatusBadge({ status }) {
-    const st = STATUS_PENGADUAN[status] ?? { label: status, kelas: 'bg-surface text-body ring-line' };
+    const st = STATUS_PENGADUAN[status] ?? { label: status, kelas: 'border-slate-200 bg-slate-50 text-slate-600' };
     const Ikon = st.ikon;
     return (
-        <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${st.kelas}`}>
-            {Ikon && <Ikon className="h-3.5 w-3.5" aria-hidden="true" />}
+        <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${st.kelas}`}>
+            {Ikon && <Ikon className="h-3 w-3 shrink-0" aria-hidden="true" />}
             {st.label}
         </span>
     );

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useForm } from '@inertiajs/react';
+import Select2 from '../../../components/ui/select2';
 import ModalShell from '../shared/modalshell';
 import BerkasField from '../shared/berkasfield';
 import Berhasil from '../shared/berhasil';
@@ -32,27 +33,43 @@ function FormSurat({ tutup, jenisSurat }) {
         return <Berhasil judul="Permohonan terkirim" pesan="Permohonan Anda masuk antrean verifikasi." labelKode="Nomor permohonan" kode={kode} onTutup={tutup} />;
     }
 
+    const fieldList = Array.isArray(jenis?.fields)
+        ? jenis.fields
+        : Object.entries(jenis?.fields ?? {}).map(([key, label]) => ({
+            key,
+            label,
+            tipe: key.startsWith('tanggal_') ? 'Tanggal' : 'Teks',
+            wajib: true,
+        }));
+    const berkasError = Object.entries(errors).find(([k]) => k === 'berkas' || k.startsWith('berkas.'))?.[1];
+
     return (
         <form onSubmit={kirim} noValidate className="space-y-4">
             <FormField id="jenis-surat" label="Jenis surat" error={errors.id_surat}>
-                <select id="jenis-surat" value={data.id_surat} onChange={(e) => setData((d) => ({ ...d, id_surat: e.target.value, data: {} }))} className={`${inputClass(errors.id_surat)} h-11`}>
-                    <option value="">Pilih jenis surat…</option>
-                    {jenisSurat.map((j) => <option key={j.id} value={j.id}>{j.nama}</option>)}
-                </select>
+                <Select2
+                    id="jenis-surat"
+                    value={data.id_surat}
+                    onChange={(v) => setData((d) => ({ ...d, id_surat: v, data: {} }))}
+                    options={jenisSurat.map((j) => ({ value: j.id, label: j.nama }))}
+                    placeholder="Pilih jenis surat…"
+                    error={Boolean(errors.id_surat)}
+                    size="lg"
+                    triggerClassName="bg-white"
+                />
             </FormField>
 
             <FormField id="keperluan" label="Keperluan pengajuan" error={errors.keperluan}>
                 <input id="keperluan" value={data.keperluan} onChange={(e) => setData('keperluan', e.target.value)} className={`${inputClass(errors.keperluan)} h-11`} />
             </FormField>
 
-            {Object.entries(jenis?.fields ?? {}).map(([kunci, label]) => (
-                <FormField key={kunci} id={kunci} label={label} error={errors[`data.${kunci}`]}>
+            {fieldList.map((f) => (
+                <FormField key={f.key} id={f.key} label={`${f.label}${f.wajib ? '' : ' (opsional)'}`} error={errors[`data.${f.key}`]}>
                     <input
-                        id={kunci}
-                        type={kunci.startsWith('tanggal_') ? 'date' : 'text'}
-                        value={data.data[kunci] ?? ''}
-                        onChange={(e) => setData('data', { ...data.data, [kunci]: e.target.value })}
-                        className={`${inputClass(errors[`data.${kunci}`])} h-11`}
+                        id={f.key}
+                        type={f.tipe === 'Tanggal' ? 'date' : f.tipe === 'Angka' ? 'number' : 'text'}
+                        value={data.data[f.key] ?? ''}
+                        onChange={(e) => setData('data', { ...data.data, [f.key]: e.target.value })}
+                        className={`${inputClass(errors[`data.${f.key}`])} h-11`}
                     />
                 </FormField>
             ))}
@@ -61,14 +78,14 @@ function FormSurat({ tutup, jenisSurat }) {
                 id="berkas-surat"
                 label="Dokumen pendukung"
                 petunjuk="JPG, PNG, WebP, atau PDF, maksimal 2 MB per berkas"
-                error={errors.berkas ?? errors['berkas.0']}
+                error={berkasError}
                 onChange={(files) => setData('berkas', files)}
                 maks={4}
             />
 
-            <div className="flex justify-end gap-3">
-                <button type="button" onClick={tutup} className={tombolSekunder}>Batal</button>
-                <button type="submit" disabled={processing} className={tombolUtama}>
+            <div className="flex flex-col-reverse gap-2.5 pt-1 sm:flex-row sm:justify-end">
+                <button type="button" onClick={tutup} className={`${tombolSekunder} w-full sm:w-auto`}>Batal</button>
+                <button type="submit" disabled={processing} className={`${tombolUtama} w-full sm:w-auto`}>
                     {processing ? 'Mengirim…' : 'Ajukan Surat'}
                 </button>
             </div>

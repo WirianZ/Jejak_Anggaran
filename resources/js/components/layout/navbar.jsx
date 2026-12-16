@@ -6,8 +6,8 @@ import { NavShell, NavMenuButton, MobilePanel, navLinkClass } from './navshell';
 const NAV_LINKS = [
     { label: 'Layanan Surat', href: '#layanan-surat' },
     { label: 'Lacak Berkas', href: '#lacak-berkas' },
-    { label: 'Transparansi APBDes', href: '#transparansi' },
-    { label: 'Radar Proyek', href: '#radar-proyek' },
+    { label: 'Transparansi APBDes', href: '#transparansi-anggaran' },
+    { label: 'Radar Proyek', href: '#radar-pembangunan' },
     { label: 'FAQ', href: '#faq' },
 ];
 
@@ -47,16 +47,16 @@ export default function Navbar() {
                 ))}
             </nav>
 
-            <div className="hidden items-center gap-2 lg:flex">
+            <div className="hidden items-center gap-2.5 lg:flex">
                 <Link
                     href="/login"
-                    className="inline-flex h-9 items-center rounded-lg border border-line bg-white px-3.5 text-[13px] font-semibold text-navy transition-colors hover:border-primary hover:bg-surface focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary"
+                    className="inline-flex h-10 items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40"
                 >
                     Masuk
                 </Link>
                 <Link
                     href="/register"
-                    className="inline-flex h-9 items-center rounded-lg border border-cta bg-cta px-3.5 text-[13px] font-semibold text-white transition-colors hover:border-cta-hover hover:bg-cta-hover focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
+                    className="inline-flex h-10 items-center rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40 focus-visible:ring-offset-2"
                 >
                     Daftar Akun Warga
                 </Link>

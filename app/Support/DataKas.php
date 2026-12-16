@@ -26,20 +26,45 @@ class DataKas
     // Untuk Buku Kas pegawai
     public static function transaksi(): array
     {
-        return DB::table('transaksi_kas')->orderBy('tanggal')->orderBy('id')->get()->map(fn ($t) => [
-            'id' => $t->id,
-            'tanggal' => $t->tanggal,
-            'jenis' => $t->jenis,
-            'nama' => $t->nama,
-            'keterangan' => $t->keterangan ?? '',
-            'kategori' => $t->kategori,
-            'sektor' => $t->sektor,
-            'sumber' => $t->sumber,
-            'jumlah' => (int) $t->jumlah,
-            'lampiran' => json_decode($t->lampiran ?: '[]', true),
-            'ket_lampiran' => $t->ket_lampiran ?? '',
-            'riwayat' => json_decode($t->riwayat ?: '[]', true),
-        ])->all();
+        return DB::table('transaksi_kas')->orderBy('tanggal')->orderBy('id')->get()->map(function ($t) {
+            $lampiran = array_map(fn ($l) => [
+                'id' => $l['id'] ?? '',
+                'nama' => $l['nama'] ?? 'lampiran',
+                'tipe' => $l['tipe'] ?? 'dokumen',
+                'ukuran' => $l['ukuran'] ?? '',
+                'url' => ! empty($l['path']) ? asset('storage/'.$l['path']) : ($l['url'] ?? null),
+            ], json_decode($t->lampiran ?: '[]', true) ?: []);
+
+            return [
+                'id' => $t->id,
+                'tanggal' => $t->tanggal,
+                'jenis' => $t->jenis,
+                'nama' => $t->nama,
+                'keterangan' => $t->keterangan ?? '',
+                'kategori' => $t->kategori,
+                'sektor' => $t->sektor,
+                'sumber' => $t->sumber,
+                'jumlah' => (int) $t->jumlah,
+                'lampiran' => $lampiran,
+                'ket_lampiran' => $t->ket_lampiran ?? '',
+                'riwayat' => json_decode($t->riwayat ?: '[]', true) ?: [],
+            ];
+        })->all();
+    }
+
+    public static function daftarTahun(): array
+    {
+        $tahun = collect([now()->year])
+            ->merge(DB::table('anggaran_kas')->distinct()->pluck('tahun'))
+            ->merge(DB::table('transaksi_kas')->pluck('tanggal')->map(fn ($d) => (int) substr((string) $d, 0, 4)))
+            ->filter(fn ($y) => $y >= 2000 && $y <= 2100)
+            ->map(fn ($y) => (int) $y)
+            ->unique()
+            ->sortDesc()
+            ->values()
+            ->all();
+
+        return $tahun;
     }
 
     public static function anggaran(): array

@@ -29,9 +29,5 @@ export function Segel({ className = '' }) {
 }
 
 export default function LatarArsip() {
-    return (
-        <div aria-hidden="true" className="latar-arsip pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-            <Segel className="absolute -right-28 top-28 h-[30rem] w-[30rem] -rotate-12 text-primary-dark opacity-[0.10] sm:-right-16 sm:h-[38rem] sm:w-[38rem]" />
-        </div>
-    );
+    return <div aria-hidden="true" className="latar-arsip pointer-events-none absolute inset-0 -z-10" />;
 }

@@ -1,16 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
-import { router } from '@inertiajs/react';
-import { Camera, CheckCircle2, ImagePlus, Send, X } from 'lucide-react';
+import { Link, router } from '@inertiajs/react';
+import { Camera, CheckCircle2, ImagePlus, LogIn, Send, X } from 'lucide-react';
 
-const MAX_MB = 5;
+const MAX_MB_DEFAULT = 5;
+const MAX_MB_WARGA = 2;
 const field =
     'h-9 w-full rounded-xl border border-line bg-white px-3 text-[13px] text-navy placeholder:text-body/60 focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/20';
 
-// submitUrl: endpoint Laravel (POST, multipart). Bila kosong, komponen berjalan mode demo
-// (foto hanya ditambahkan di tampilan, tidak dikirim ke server).
-export default function UploadCard({ id = 'unggah-temuan', projects, defaultProjectId, submitUrl = null, onSubmitted }) {
+// submitUrl: endpoint Laravel (POST, multipart).
+// modeLaporanWarga: memakai skema POST /dashboard/warga/laporan (project_id, catatan, lokasi, foto).
+// wajibMasuk: bila pengunjung belum masuk sebagai warga, tampilkan ajakan masuk agar tidak memakai mode demo palsu.
+export default function UploadCard({
+    id = 'unggah-temuan',
+    projects,
+    defaultProjectId,
+    submitUrl = null,
+    modeLaporanWarga = false,
+    defaultName = '',
+    wajibMasuk = false,
+    onSubmitted,
+}) {
+    const MAX_MB = modeLaporanWarga ? MAX_MB_WARGA : MAX_MB_DEFAULT;
     const [projectId, setProjectId] = useState(defaultProjectId ?? projects[0]?.id ?? '');
-    const [form, setForm] = useState({ name: '', title: '', location: '' });
+    const [form, setForm] = useState({ name: defaultName, title: '', location: '' });
     const [file, setFile] = useState(null);
     const [preview, setPreview] = useState(null);
     const [error, setError] = useState('');
@@ -51,12 +63,13 @@ export default function UploadCard({ id = 'unggah-temuan', projects, defaultProj
             id: `up-${Date.now()}`,
             projectId,
             title: form.title.trim(),
-            user: form.name.trim(),
+            user: (defaultName || form.name).trim(),
             location: form.location.trim(),
-            src: preview, // object URL dipakai oleh daftar foto, jadi tidak di-revoke di sini
+            src: preview,
             pending: true,
         });
-        setForm({ name: '', title: '', location: '' });
+        setForm({ name: defaultName, title: '', location: '' });
+        if (preview) URL.revokeObjectURL(preview);
         setFile(null);
         setPreview(null);
         if (inputRef.current) inputRef.current.value = '';
@@ -66,25 +79,58 @@ export default function UploadCard({ id = 'unggah-temuan', projects, defaultProj
     const submit = (e) => {
         e.preventDefault();
         if (!file) return setError('Pilih foto terlebih dahulu.');
+        if (modeLaporanWarga && !form.location.trim()) return setError('Lokasi pengambilan wajib diisi.');
         setError('');
 
         if (!submitUrl) return finish();
 
+        const payload = modeLaporanWarga
+            ? { project_id: projectId, catatan: form.title.trim(), lokasi: form.location.trim(), foto: file }
+            : { project_id: projectId, name: form.name, title: form.title, location: form.location, photo: file };
+
         setSending(true);
-        router.post(
-            submitUrl,
-            { project_id: projectId, name: form.name, title: form.title, location: form.location, photo: file },
-            {
-                forceFormData: true,
-                preserveScroll: true,
-                onSuccess: finish,
-                onError: (errs) => setError(Object.values(errs)[0] ?? 'Gagal mengunggah. Coba lagi.'),
-                onFinish: () => setSending(false),
-            },
-        );
+        router.post(submitUrl, payload, {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: finish,
+            onError: (errs) => setError(Object.values(errs)[0] ?? 'Gagal mengunggah. Coba lagi.'),
+            onFinish: () => setSending(false),
+        });
     };
 
-    const canSubmit = projectId && form.name.trim() && form.title.trim() && file && !sending;
+    const canSubmit = modeLaporanWarga
+        ? projectId && form.title.trim() && form.location.trim() && file && !sending
+        : projectId && form.name.trim() && form.title.trim() && file && !sending;
+
+    if (wajibMasuk) {
+        return (
+            <section
+                id={id}
+                aria-labelledby="unggah-title"
+                className="scroll-mt-24 rounded-2xl border border-line bg-white p-4 shadow-[0_2px_8px_rgba(24,50,75,0.06)] sm:p-5"
+            >
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D5E5F4] bg-soft px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-navy">
+                    <Camera className="h-3 w-3 text-primary-dark" strokeWidth={2.2} aria-hidden="true" />
+                    Partisipasi Warga
+                </span>
+
+                <h3 id="unggah-title" className="mt-3 text-base font-bold tracking-[-0.01em] text-navy">
+                    Unggah Temuan Foto
+                </h3>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-body">
+                    Masuk ke akun warga untuk mengirim foto lapangan dan lokasi proyek secara langsung ke perangkat desa.
+                </p>
+
+                <Link
+                    href="/dashboard/warga"
+                    className="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-cta bg-cta px-4 text-[13px] font-semibold text-white transition-colors hover:border-cta-hover hover:bg-cta-hover focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
+                >
+                    <LogIn className="h-4 w-4" aria-hidden="true" />
+                    Masuk untuk Kirim Temuan
+                </Link>
+            </section>
+        );
+    }
 
     return (
         <section
@@ -152,10 +198,12 @@ export default function UploadCard({ id = 'unggah-temuan', projects, defaultProj
                     <input value={form.location} onChange={set('location')} maxLength={80} placeholder="Contoh: Dusun Krajan RT 03" className={field} />
                 </label>
 
-                <label className="block">
-                    <span className="mb-1 block text-[11px] font-bold text-navy">Nama pengunggah</span>
-                    <input value={form.name} onChange={set('name')} maxLength={60} placeholder="Nama Anda" className={field} />
-                </label>
+                {!modeLaporanWarga && (
+                    <label className="block">
+                        <span className="mb-1 block text-[11px] font-bold text-navy">Nama pengunggah</span>
+                        <input value={form.name} onChange={set('name')} maxLength={60} placeholder="Nama Anda" className={field} />
+                    </label>
+                )}
 
                 <div aria-live="polite">
                     {error && <p className="text-xs font-semibold text-rose-600">{error}</p>}

@@ -19,7 +19,7 @@ export default function FilePicker({ id, label, petunjuk, accept, multiple = fal
             if (gambar && !f.type.startsWith('image/')) tolak.push(`${f.name} bukan gambar`);
             else if (!gambar && !EKSTENSI_DOKUMEN.test(f.name)) tolak.push(`${f.name} bukan PDF, Word, atau Excel`);
             else if (f.size > maksMB * 1048576) tolak.push(`${f.name} lebih dari ${maksMB} MB`);
-            else lolos.push({ id: idBaru('u'), nama: f.name, ukuran: f.size, url: gambar ? URL.createObjectURL(f) : null });
+            else lolos.push({ id: idBaru('u'), nama: f.name, ukuran: f.size, file: f, url: gambar ? URL.createObjectURL(f) : null });
         }
         setPesan(tolak.length ? `Tidak diterima: ${tolak.join('; ')}.` : '');
         if (lolos.length) onTambah(multiple ? lolos : lolos.slice(0, 1));

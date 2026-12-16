@@ -25,12 +25,12 @@ export const TAHAPAN = [
 ];
 
 export const STATUS = {
-    diajukan: { label: 'Diajukan', kelas: 'bg-[#FFF7E6] text-[#9A5B00] ring-[#F6DDA8]' },
-    diverifikasi: { label: 'Diverifikasi', kelas: 'bg-[#EAF2FF] text-[#1D4ED8] ring-[#C7DAFB]' },
-    ttd: { label: 'Menunggu TTD Digital', kelas: 'bg-[#F1ECFE] text-[#5B33C4] ring-[#D9CCFA]' },
-    terbit: { label: 'Terbit', kelas: 'bg-[#ECFDF3] text-[#15803D] ring-[#BFE8CF]' },
-    perbaikan: { label: 'Perlu Perbaikan', kelas: 'bg-[#FFF1E7] text-[#9A3412] ring-[#FDD3B5]' },
-    ditolak: { label: 'Ditolak', kelas: 'bg-[#FDECEE] text-[#A8203A] ring-[#F3CBD1]' },
+    diajukan: { label: 'Diajukan', kelas: 'bg-amber-50 text-amber-700 ring-amber-200/80' },
+    diverifikasi: { label: 'Diverifikasi', kelas: 'bg-blue-50 text-blue-700 ring-blue-200/80' },
+    ttd: { label: 'Menunggu TTD Digital', kelas: 'bg-indigo-50 text-indigo-700 ring-indigo-200/80' },
+    terbit: { label: 'Terbit', kelas: 'bg-emerald-50 text-emerald-700 ring-emerald-200/80' },
+    perbaikan: { label: 'Perlu Perbaikan', kelas: 'bg-orange-50 text-orange-700 ring-orange-200/80' },
+    ditolak: { label: 'Ditolak', kelas: 'bg-rose-50 text-rose-700 ring-rose-200/80' },
 };
 
 export const tanggalIndo = (iso) =>

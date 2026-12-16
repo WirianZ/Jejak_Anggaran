@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FileText, Image as ImageIcon, TriangleAlert, Upload, X } from 'lucide-react';
+import DatePicker from '../../../../components/ui/datepicker';
+import Select2 from '../../../../components/ui/select2';
 import FormKolom, { kelasInput, tombolSekunder, tombolUtama } from '../../pengaduan/formkolom';
 import { KATEGORI_KELUAR, KATEGORI_MASUK, SEKTOR, SUMBER } from '../../data/mockbukukas';
 import { hariIni, rupiah } from '../../shared/bukukasformat';
@@ -78,7 +80,7 @@ export default function TransactionForm({ awal, tahun, sisaSektor = {}, onSimpan
         const lampiran = berkas
             ? [{ id: `baru-${Date.now()}`, nama: berkas.name, tipe: berkas.type.startsWith('image/') ? 'foto' : 'dokumen', ukuran: ukuranTeks(berkas.size), url: pratinjau }]
             : f.lampiranLama;
-        onSimpan({ jenis: f.jenis, tanggal: f.tanggal, nama: f.nama.trim(), keterangan: f.keterangan.trim(), kategori: f.kategori, sektor: f.jenis === 'pengeluaran' ? f.sektor : null, sumber: f.sumber, jumlah, lampiran, ket_lampiran: lampiran.length ? f.ketLampiran.trim() : '' });
+        onSimpan({ jenis: f.jenis, tanggal: f.tanggal, nama: f.nama.trim(), keterangan: f.keterangan.trim(), kategori: f.kategori, sektor: f.jenis === 'pengeluaran' ? f.sektor : null, sumber: f.sumber, jumlah, lampiran, lampiranFile: berkas, hapusLampiran: !berkas && lampiran.length === 0 && (awal?.lampiran?.length ?? 0) > 0, ket_lampiran: lampiran.length ? f.ketLampiran.trim() : '' });
     };
 
     const ada = (id) => (galat[id] ? { 'aria-invalid': 'true', 'aria-describedby': `${`trx-${id}`}-galat` } : {});
@@ -95,7 +97,16 @@ export default function TransactionForm({ awal, tahun, sisaSektor = {}, onSimpan
                     ))}
                 </div>
                 <FormKolom id="trx-tanggal" label="Tanggal transaksi" galat={galat.tanggal}>
-                    <input id="trx-tanggal" type="date" value={f.tanggal} min={`${tahun}-01-01`} max={hariIni().startsWith(String(tahun)) ? hariIni() : `${tahun}-12-31`} onChange={isi('tanggal')} className={kelasInput(galat.tanggal)} {...ada('tanggal')} />
+                    <DatePicker
+                        id="trx-tanggal"
+                        value={f.tanggal}
+                        min={`${tahun}-01-01`}
+                        max={hariIni().startsWith(String(tahun)) ? hariIni() : `${tahun}-12-31`}
+                        onChange={set('tanggal')}
+                        label="Tanggal transaksi"
+                        placeholder="Pilih tanggal transaksi"
+                        className="[&>button]:bg-white"
+                    />
                 </FormKolom>
                 <FormKolom id="trx-nama" label="Nama transaksi" galat={galat.nama}>
                     <input id="trx-nama" value={f.nama} maxLength={120} onChange={isi('nama')} placeholder="Contoh: Pembangunan Talud Sungai RT 04" className={kelasInput(galat.nama)} {...ada('nama')} />
@@ -108,24 +119,45 @@ export default function TransactionForm({ awal, tahun, sisaSektor = {}, onSimpan
             <Bagian judul="Klasifikasi">
                 <div className="grid gap-4 sm:grid-cols-2">
                     <FormKolom id="trx-kategori" label="Kategori" galat={galat.kategori}>
-                        <select id="trx-kategori" value={f.kategori} onChange={isi('kategori')} className={kelasInput(galat.kategori)} {...ada('kategori')}>
-                            <option value="">Pilih kategori</option>
-                            {kategoriOpsi.map((k) => <option key={k}>{k}</option>)}
-                        </select>
+                        <Select2
+                            id="trx-kategori"
+                            value={f.kategori}
+                            onChange={set('kategori')}
+                            options={kategoriOpsi}
+                            placeholder="Pilih kategori"
+                            error={Boolean(galat.kategori)}
+                            ariaDescribedBy={galat.kategori ? 'trx-kategori-galat' : undefined}
+                            size="lg"
+                            triggerClassName="bg-white"
+                        />
                     </FormKolom>
                     <FormKolom id="trx-sumber" label="Sumber dana" galat={galat.sumber}>
-                        <select id="trx-sumber" value={f.sumber} onChange={isi('sumber')} className={kelasInput(galat.sumber)} {...ada('sumber')}>
-                            <option value="">Pilih sumber dana</option>
-                            {SUMBER.map((s) => <option key={s.id} value={s.id}>{s.nama}</option>)}
-                        </select>
+                        <Select2
+                            id="trx-sumber"
+                            value={f.sumber}
+                            onChange={set('sumber')}
+                            options={SUMBER.map((s) => ({ value: s.id, label: s.nama }))}
+                            placeholder="Pilih sumber dana"
+                            error={Boolean(galat.sumber)}
+                            ariaDescribedBy={galat.sumber ? 'trx-sumber-galat' : undefined}
+                            size="lg"
+                            triggerClassName="bg-white"
+                        />
                     </FormKolom>
                 </div>
                 {f.jenis === 'pengeluaran' ? (
                     <FormKolom id="trx-sektor" label="Sektor anggaran" galat={galat.sektor} petunjuk="Pengeluaran ini mengurangi sisa anggaran sektor yang dipilih.">
-                        <select id="trx-sektor" value={f.sektor} onChange={isi('sektor')} className={kelasInput(galat.sektor)} {...ada('sektor')}>
-                            <option value="">Pilih sektor</option>
-                            {SEKTOR.map((s) => <option key={s.id} value={s.id}>{s.nama}</option>)}
-                        </select>
+                        <Select2
+                            id="trx-sektor"
+                            value={f.sektor}
+                            onChange={set('sektor')}
+                            options={SEKTOR.map((s) => ({ value: s.id, label: s.nama }))}
+                            placeholder="Pilih sektor"
+                            error={Boolean(galat.sektor)}
+                            ariaDescribedBy={galat.sektor ? 'trx-sektor-galat' : undefined}
+                            size="lg"
+                            triggerClassName="bg-white"
+                        />
                     </FormKolom>
                 ) : (
                     <p className="rounded-lg bg-surface px-3 py-2 text-[13px] text-body">Pemasukan tidak memakai sektor anggaran. Dana diterima dihitung per sumber dana.</p>

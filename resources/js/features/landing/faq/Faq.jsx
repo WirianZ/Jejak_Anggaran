@@ -12,31 +12,31 @@ export default function Faq({ faq = [] }) {
     if (items.length === 0) return null;
 
     return (
-        <section id="faq" aria-labelledby="faq-judul" className="relative -mt-px overflow-hidden bg-gradient-to-b from-surface to-soft px-5 pb-20 pt-16 sm:px-10 sm:pb-24 sm:pt-20">
+        <section id="faq" aria-labelledby="faq-judul" className="relative overflow-hidden bg-slate-50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
             <FaqBackdrop />
-            <div className="relative mx-auto max-w-[860px]">
+            <div className="relative mx-auto max-w-4xl">
                 <header className="text-center">
-                    <span className="inline-block rounded-full border border-edge bg-soft px-3.5 py-1.5 text-xs font-bold tracking-[0.08em] text-navy">
+                    <span className="inline-block rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.06em] text-blue-800">
                         PUSAT BANTUAN WARGA
                     </span>
-                    <h2 id="faq-judul" className="mt-4 text-balance text-3xl font-bold tracking-[-0.02em] text-navy sm:text-4xl">
+                    <h2 id="faq-judul" className="mt-4 text-balance text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
                         Pertanyaan yang Sering Diajukan
                     </h2>
-                    <p className="mx-auto mt-3 max-w-[520px] text-base leading-relaxed text-muted">
+                    <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
                         Informasi seputar mekanisme pengurusan surat digital dan transparansi anggaran desa.
                     </p>
                 </header>
 
-                <ul className="mt-10 flex flex-col gap-3.5">
+                <ul className="mt-10 flex flex-col gap-3">
                     {items.map((item, i) => {
                         const isOpen = open === i;
                         return (
                             <li
                                 key={item.id}
-                                className={`rounded-2xl border bg-white transition-[border-color,box-shadow] duration-200 ${
+                                className={`rounded-2xl border bg-white transition-all duration-200 ${
                                     isOpen
-                                        ? 'border-primary shadow-[0_10px_28px_-18px_rgba(24,50,75,0.35)]'
-                                        : 'border-edge hover:border-primary hover:shadow-[0_6px_18px_-14px_rgba(24,50,75,0.3)]'
+                                        ? 'border-blue-200 shadow-sm ring-1 ring-blue-100'
+                                        : 'border-slate-200 hover:border-slate-300'
                                 }`}
                             >
                                 <h3>

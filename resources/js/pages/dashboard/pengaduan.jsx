@@ -14,9 +14,22 @@ export default function PengaduanPegawai() {
 
     return (
         <>
-            <Head title="Pengaduan & Anti Pungli - Praja Hub" />
+            <Head title="Pengaduan & Anti Pungli - PrajaHub" />
             <EmployeeLayout aktif="pengaduan" judul="Pengaduan & Anti Pungli">
-                <p className="-mt-2 text-sm text-body">Kelola, tindak lanjuti, dan pantau laporan masyarakat.</p>
+                <header className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+                            Pengaduan & Anti-Pungli
+                        </h1>
+                        <span className="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700">
+                            Pengawasan Warga
+                        </span>
+                    </div>
+                    <p className="mt-1 text-xs text-slate-500 sm:text-[13px]">
+                        Kelola, selidiki, tindak lanjuti, dan pantau seluruh laporan pengaduan masyarakat secara transparan.
+                    </p>
+                </header>
+
                 <PengaduanSection awal={dariServer ?? PENGADUAN_CONTOH} namaPegawai={namaPegawai} contoh={!dariServer} />
             </EmployeeLayout>
         </>

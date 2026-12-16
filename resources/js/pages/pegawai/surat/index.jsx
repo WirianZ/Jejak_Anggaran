@@ -9,19 +9,22 @@ import FilterMeja from '../../../features/dashboard-pegawai/surat/filtermeja';
 import TabelPengajuan from '../../../features/dashboard-pegawai/surat/tabelpengajuan';
 import { URL_MEJA, tombolKecil } from '../../../features/dashboard-pegawai/surat/gaya';
 
-const KOSONG = { dari: '', sampai: '' };
-// Tanggal ISO (YYYY-MM-DD) berada di dalam rentang? Rentang kosong = lolos semua.
-const dalam = (iso, { dari, sampai }) => (!dari && !sampai) || (!!iso && (!dari || iso >= dari) && (!sampai || iso <= sampai));
-
-// Meja Kerja Surat: pusat pemantauan dan pemrosesan pengajuan surat dari warga.
-// Kata kunci, jenis, status, dan halaman diproses di server (ManajemenSuratController@index).
-// Rentang tanggal disaring di browser terhadap pengajuan pada halaman yang tampil.
+// Meja Kerja Surat: seluruh filter (kata kunci, jenis, status, rentang tanggal, dan halaman)
+// diproses di server (ManajemenSuratController@index).
 export default function MejaKerjaSurat({ pengajuan, paginasi, filter, opsiJenis, hitung }) {
     const [kata, setKata] = useState(filter.q ?? '');
-    const [tanggal, setTanggal] = useState({ aju: KOSONG, proses: KOSONG });
 
     const muat = (ubah) => {
-        const params = { q: kata, status: filter.status, jenis: filter.jenis, ...ubah };
+        const params = {
+            q: kata,
+            status: filter.status,
+            jenis: filter.jenis,
+            dari: filter.dari,
+            sampai: filter.sampai,
+            proses_dari: filter.proses_dari,
+            proses_sampai: filter.proses_sampai,
+            ...ubah,
+        };
         Object.keys(params).forEach((k) => {
             if (params[k] == null || params[k] === '' || params[k] === 'semua') delete params[k];
         });
@@ -41,15 +44,21 @@ export default function MejaKerjaSurat({ pengajuan, paginasi, filter, opsiJenis,
         return () => clearTimeout(t);
     }, [kata]);
 
-    // Tanggal pemrosesan baru bisa dipakai bila server mengirim `diproses` pada tiap pengajuan.
-    const prosesTersedia = pengajuan.length > 0 && pengajuan.every((p) => 'diproses' in p);
-    const tampil = pengajuan.filter((p) => dalam(p.tanggal, tanggal.aju) && dalam((p.diproses ?? '').slice(0, 10), tanggal.proses));
+    const tanggal = {
+        aju: { dari: filter.dari ?? '', sampai: filter.sampai ?? '' },
+        proses: { dari: filter.proses_dari ?? '', sampai: filter.proses_sampai ?? '' },
+    };
+    const setTanggal = (baru) => muat({
+        dari: baru.aju.dari,
+        sampai: baru.aju.sampai,
+        proses_dari: baru.proses.dari,
+        proses_sampai: baru.proses.sampai,
+    });
 
     const adaFilter = kata !== '' || !!filter.status || !!filter.jenis;
-    const adaTanggal = [tanggal.aju, tanggal.proses].some((r) => r.dari || r.sampai);
+    const adaTanggal = !!(filter.dari || filter.sampai || filter.proses_dari || filter.proses_sampai);
     const reset = () => {
         setKata('');
-        setTanggal({ aju: KOSONG, proses: KOSONG });
         router.get(URL_MEJA, {}, { preserveState: true, replace: true });
     };
 
@@ -70,13 +79,13 @@ export default function MejaKerjaSurat({ pengajuan, paginasi, filter, opsiJenis,
                         muat={muat}
                         tanggal={tanggal}
                         setTanggal={setTanggal}
-                        prosesTersedia={prosesTersedia}
+                        prosesTersedia
                         adaFilter={adaFilter}
                         adaTanggal={adaTanggal}
                         reset={reset}
                     />
 
-                    {tampil.length === 0 ? (
+                    {pengajuan.length === 0 ? (
                         <EmptyState
                             ikon={kosongKarenaFilter ? SearchX : FileSearch}
                             judul={kosongKarenaFilter ? 'Pengajuan tidak ditemukan' : 'Belum ada pengajuan'}
@@ -85,13 +94,14 @@ export default function MejaKerjaSurat({ pengajuan, paginasi, filter, opsiJenis,
                         />
                     ) : (
                         <>
-                            <TabelPengajuan pengajuan={tampil} />
+                            <TabelPengajuan pengajuan={pengajuan} />
                             <Pagination
                                 halaman={paginasi.halaman}
                                 jumlahHalaman={paginasi.jumlahHalaman}
                                 total={paginasi.total}
                                 ukuran={paginasi.ukuran}
                                 onHalaman={(n) => muat({ page: n })}
+                                satuan="pengajuan"
                             />
                         </>
                     )}

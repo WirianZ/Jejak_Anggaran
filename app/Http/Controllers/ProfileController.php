@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -69,5 +72,29 @@ class ProfileController extends Controller
         }
 
         return back();
+    }
+
+    public function destroy(Request $request)
+    {
+        $u = $request->user();
+        $foto = $u->foto;
+
+        try {
+            DB::transaction(fn () => $u->delete());
+        } catch (QueryException) {
+            return back()->withErrors([
+                'hapus_akun' => 'Akun tidak dapat dihapus karena masih terhubung dengan data pengajuan atau laporan.',
+            ]);
+        }
+
+        if ($foto) {
+            Storage::disk('public')->delete($foto);
+        }
+
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/');
     }
 }

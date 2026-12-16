@@ -1,6 +1,7 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { ArrowLeft, Plus, X } from 'lucide-react';
 import EmployeeLayout from '../../../components/layout/employeelayout';
+import Select2 from '../../../components/ui/select2';
 import { URL_JENIS, kartu, biru, putih, Bagian, bacaDokumen } from '../../../features/dashboard-pegawai/jenis-surat/bagian';
 
 const input = 'w-full rounded-xl border border-edge bg-white px-3.5 py-2.5 text-sm text-navy focus:border-primary-dark focus:outline-none focus:ring-[3px] focus:ring-primary/30';
@@ -31,9 +32,14 @@ export default function FormJenisSurat({ jenis }) {
         <div key={i} className="flex flex-wrap items-center gap-2">
             <input aria-label="Nama" className={`${input} min-w-40 flex-1`} value={x[kolom]} onChange={(e) => ubah(kunci, i, { [kolom]: e.target.value })} />
             {kunci === 'isian' && (
-                <select aria-label="Tipe data" className={`${input} !w-28`} value={x.tipe} onChange={(e) => ubah(kunci, i, { tipe: e.target.value })}>
-                    <option>Teks</option><option>Angka</option><option>Tanggal</option>
-                </select>
+                <Select2
+                    ariaLabel="Tipe data"
+                    value={x.tipe}
+                    onChange={(v) => ubah(kunci, i, { tipe: v })}
+                    options={['Teks', 'Angka', 'Tanggal']}
+                    className="w-32 shrink-0"
+                    triggerClassName="bg-white"
+                />
             )}
             <button type="button" className={putih} onClick={() => ubah(kunci, i, { wajib: !x.wajib })}>{x.wajib ? 'Wajib' : 'Jika ada'}</button>
             <button type="button" aria-label="Hapus baris" className={putih} onClick={() => buang(kunci, i)}><X className="h-4 w-4" /></button>

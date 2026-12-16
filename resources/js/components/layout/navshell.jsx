@@ -2,16 +2,16 @@ import { Menu, X } from 'lucide-react';
 
 // Gaya link navbar. `aktif` dipakai untuk menandai halaman yang sedang dibuka.
 export const navLinkClass = (aktif = false) =>
-    `rounded-lg px-2.5 py-1.5 text-[13px] font-semibold transition-colors focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary ${
-        aktif ? 'bg-soft text-navy' : 'text-body hover:bg-soft hover:text-navy'
+    `rounded-lg px-3 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40 ${
+        aktif ? 'bg-blue-50 font-semibold text-blue-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
     }`;
 
 // Kerangka bar: header menempel di atas, tinggi dan lebar isi yang sama untuk semua navbar.
 // `children` = isi bar (logo, link, sisi kanan). `mobile` = panel menu untuk layar kecil.
 export function NavShell({ children, mobile }) {
     return (
-        <header className="sticky top-0 z-50 border-b border-line bg-white/90 backdrop-blur">
-            <div className="mx-auto flex h-14 max-w-[1280px] items-center justify-between gap-6 px-5 sm:px-10">
+        <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
+            <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
                 {children}
             </div>
             {mobile}

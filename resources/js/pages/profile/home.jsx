@@ -1,5 +1,20 @@
 import { useRef, useState } from 'react';
-import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import {
+    AlertTriangle,
+    ArrowLeft,
+    Camera,
+    CheckCircle2,
+    KeyRound,
+    Lock,
+    Mail,
+    MapPin,
+    Pencil,
+    Phone,
+    Save,
+    ShieldCheck,
+    Trash2,
+} from 'lucide-react';
 import DashboardNavbar from '../../components/layout/dashboardnavbar';
 import EmployeeLayout from '../../components/layout/employeelayout';
 import Avatar from '../../components/ui/avatar';
@@ -8,45 +23,44 @@ import { PasswordField, SelectField, TextField, digitsOnly } from '../../compone
 const JENIS_KELAMIN = ['Laki-laki', 'Perempuan'];
 const AGAMA = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu'];
 
-const Svg = ({ className = 'h-5 w-5', children }) => (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        {children}
-    </svg>
-);
+const tombolBiru =
+    'inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-700 active:bg-blue-800 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-blue-500/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:h-10 sm:w-auto sm:text-[13px]';
 
-const Badge = ({ children, className }) => (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${className}`}>{children}</span>
-);
+const tombolSekunder =
+    'inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 shadow-xs transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-blue-500/30 sm:h-10 sm:w-auto sm:text-[13px]';
 
-function Kartu({ ikon, judul, deskripsi, children }) {
+const badgeKecil = (className) =>
+    `inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${className}`;
+
+function Kartu({ ikon, judul, deskripsi, aksiHeader, children, className = '' }) {
     return (
-        <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-sm sm:p-8">
-            <div className="flex items-start gap-3.5">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-soft text-primary-dark">{ikon}</span>
-                <div>
-                    <h2 className="text-base font-bold text-navy">{judul}</h2>
-                    <p className="mt-1 text-[13px] leading-relaxed text-muted">{deskripsi}</p>
+        <section className={`rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 ${className}`}>
+            <header className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-start sm:justify-between">
+                <div className="flex min-w-0 items-start gap-3">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600">
+                        {ikon}
+                    </span>
+                    <div className="min-w-0">
+                        <h2 className="text-base font-bold tracking-tight text-slate-900">{judul}</h2>
+                        <p className="mt-0.5 text-xs leading-relaxed text-slate-500">{deskripsi}</p>
+                    </div>
                 </div>
-            </div>
-            <div className="mt-6 border-t border-line pt-6">{children}</div>
+                {aksiHeader && <div className="shrink-0 self-start">{aksiHeader}</div>}
+            </header>
+            <div className="mt-5">{children}</div>
         </section>
     );
 }
 
-const tombolBiru =
-    'inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-cta bg-cta px-5 text-sm font-semibold text-white transition-colors hover:border-cta-hover hover:bg-cta-hover focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60';
-
-const Simpan = () => (
-    <Svg className="h-4 w-4">
-        <path d="M5 4h11l3 3v13H5z" />
-        <path d="M8 4v5h7V4M8 20v-6h8v6" />
-    </Svg>
-);
-
-function Tersimpan({ tampil }) {
+function Tersimpan({ tampil, pesan = 'Perubahan disimpan.' }) {
+    if (!tampil) return null;
     return (
-        <span role="status" className={`text-[13px] font-semibold text-[#15803D] transition-opacity ${tampil ? 'opacity-100' : 'opacity-0'}`}>
-            {tampil ? 'Perubahan disimpan.' : ''}
+        <span
+            role="status"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700"
+        >
+            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{pesan}</span>
         </span>
     );
 }
@@ -67,9 +81,20 @@ function FormProfil({ user }) {
 
     return (
         <Kartu
-            ikon={<Svg><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></Svg>}
+            ikon={<ShieldCheck className="h-5 w-5" aria-hidden="true" />}
             judul="Informasi Profil & Kependudukan"
-            deskripsi={`Perbarui kontak aktif dan domisili Anda untuk sinkronisasi E-Surat resmi desa.`}
+            deskripsi="Perbarui kontak aktif dan domisili Anda untuk sinkronisasi E-Surat resmi desa."
+            aksiHeader={
+                <span
+                    className={badgeKecil(
+                        edit
+                            ? 'border-blue-200 bg-blue-50 text-blue-700'
+                            : 'border-slate-200 bg-slate-50 text-slate-500'
+                    )}
+                >
+                    {edit ? 'Mode Edit' : 'Mode Lihat'}
+                </span>
+            }
         >
             <form
                 onSubmit={(e) => {
@@ -77,22 +102,27 @@ function FormProfil({ user }) {
                     put('/profile', { preserveScroll: true, onSuccess: () => { setDefaults(); setEdit(false); } });
                 }}
                 noValidate
-                className="space-y-4"
+                className="space-y-5"
             >
-                <fieldset disabled={!edit} className="grid gap-x-5 gap-y-4 disabled:opacity-80 sm:grid-cols-2">
+                <fieldset disabled={!edit} className="grid grid-cols-1 gap-4 disabled:opacity-85 sm:grid-cols-2">
                     <TextField
                         id="nik"
-                        label="Nomor Induk Kependudukan (NIK)"
+                        label="NIK"
                         icon="id"
                         readOnly
                         value={user.nik}
                         className="font-mono"
-                        hint="Terikat dengan data kependudukan desa dan tidak dapat diubah mandiri."
-                        aside={<Badge className="bg-surface text-muted ring-1 ring-line">Terkunci Permanen</Badge>}
+                        hint="Nomor Induk Kependudukan — terikat data desa dan tidak dapat diubah mandiri."
+                        aside={
+                            <span className={badgeKecil('border-slate-200 bg-slate-100 text-slate-500')}>
+                                <Lock className="h-3 w-3" aria-hidden="true" />
+                                Terkunci
+                            </span>
+                        }
                     />
                     <TextField
                         id="no_kk"
-                        label="Nomor Kartu Keluarga (KK)"
+                        label="Nomor KK"
                         icon="id"
                         inputMode="numeric"
                         placeholder="16 digit nomor KK"
@@ -100,20 +130,23 @@ function FormProfil({ user }) {
                         value={data.no_kk}
                         onChange={(e) => setData('no_kk', digitsOnly(e.target.value, 16))}
                         error={errors.no_kk}
-                        hint="Isi sesuai Kartu Keluarga Anda (16 digit angka)."
-                        aside={<span className="text-xs text-muted">Bisa diisi</span>}
+                        hint="Nomor Kartu Keluarga sesuai KK Anda (16 digit angka)."
+                        aside={<span className="text-[11px] font-medium text-slate-400">Bisa diisi</span>}
                     />
 
-                    <TextField
-                        id="nama"
-                        label="Nama Lengkap (Sesuai KTP)"
-                        icon="user"
-                        autoComplete="name"
-                        maxLength={100}
-                        value={data.nama}
-                        onChange={(e) => setData('nama', e.target.value)}
-                        error={errors.nama}
-                    />
+                    <div className="sm:col-span-2">
+                        <TextField
+                            id="nama"
+                            label="Nama Lengkap (Sesuai KTP)"
+                            icon="user"
+                            autoComplete="name"
+                            maxLength={100}
+                            value={data.nama}
+                            onChange={(e) => setData('nama', e.target.value)}
+                            error={errors.nama}
+                        />
+                    </div>
+
                     <SelectField
                         id="jenis_kelamin"
                         label="Jenis Kelamin"
@@ -125,7 +158,6 @@ function FormProfil({ user }) {
                         onChange={(e) => setData('jenis_kelamin', e.target.value)}
                         error={errors.jenis_kelamin}
                     />
-
                     <SelectField
                         id="agama"
                         label="Agama"
@@ -136,6 +168,7 @@ function FormProfil({ user }) {
                         onChange={(e) => setData('agama', e.target.value)}
                         error={errors.agama}
                     />
+
                     <TextField
                         id="tempat_lahir"
                         label="Tempat Lahir"
@@ -146,7 +179,6 @@ function FormProfil({ user }) {
                         onChange={(e) => setData('tempat_lahir', e.target.value)}
                         error={errors.tempat_lahir}
                     />
-
                     <TextField
                         id="tanggal_lahir"
                         label="Tanggal Lahir"
@@ -158,6 +190,7 @@ function FormProfil({ user }) {
                         onChange={(e) => setData('tanggal_lahir', e.target.value)}
                         error={errors.tanggal_lahir}
                     />
+
                     <TextField
                         id="nohp"
                         label="No. WhatsApp / HP Aktif"
@@ -165,11 +198,11 @@ function FormProfil({ user }) {
                         type="tel"
                         inputMode="tel"
                         autoComplete="tel"
+                        className="font-mono"
                         value={data.nohp}
                         onChange={(e) => setData('nohp', e.target.value)}
                         error={errors.nohp}
                     />
-
                     <TextField
                         id="email"
                         label="Alamat Email"
@@ -180,54 +213,73 @@ function FormProfil({ user }) {
                         value={data.email}
                         onChange={(e) => setData('email', e.target.value)}
                         error={errors.email}
-                        aside={<span className="text-xs text-muted">Opsional</span>}
+                        aside={<span className="text-[11px] font-medium text-slate-400">Opsional</span>}
                     />
-                    <TextField
-                        id="alamat"
-                        label="Alamat Domisili (RT/RW / Dusun)"
-                        icon="pin"
-                        autoComplete="street-address"
-                        value={data.alamat}
-                        onChange={(e) => setData('alamat', e.target.value)}
-                        error={errors.alamat}
-                    />
+
+                    <div className="sm:col-span-2">
+                        <TextField
+                            id="alamat"
+                            label="Alamat Domisili (RT/RW / Dusun)"
+                            icon="pin"
+                            autoComplete="street-address"
+                            value={data.alamat}
+                            onChange={(e) => setData('alamat', e.target.value)}
+                            error={errors.alamat}
+                        />
+                    </div>
                 </fieldset>
 
-                <div className="flex flex-wrap items-center gap-3 pt-2">
+                <div className="flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:flex-wrap sm:items-center">
                     {edit ? (
                         <>
                             <button key="simpan" type="submit" disabled={processing} className={tombolBiru}>
-                                <Simpan />
+                                <Save className="h-4 w-4" aria-hidden="true" />
                                 {processing ? 'Menyimpan…' : 'Simpan perubahan'}
                             </button>
-                            <button type="button" onClick={() => { reset(); clearErrors(); setEdit(false); }} className="h-11 rounded-xl border border-line px-5 text-sm font-semibold text-navy hover:bg-surface">
+                            <button
+                                type="button"
+                                onClick={() => { reset(); clearErrors(); setEdit(false); }}
+                                className={tombolSekunder}
+                            >
                                 Batal
                             </button>
                         </>
                     ) : (
-                        <button key="edit" type="button" onClick={(e) => { e.preventDefault(); setEdit(true); }} className={tombolBiru}>
+                        <button
+                            key="edit"
+                            type="button"
+                            onClick={(e) => { e.preventDefault(); setEdit(true); }}
+                            className={tombolBiru}
+                        >
+                            <Pencil className="h-4 w-4" aria-hidden="true" />
                             Edit profil
                         </button>
                     )}
-                    <Tersimpan tampil={recentlySuccessful} />
+                    <Tersimpan tampil={recentlySuccessful} pesan="Data profil berhasil disimpan." />
                 </div>
             </form>
         </Kartu>
     );
 }
 
-function FormSandi() {
+function FormSandi({ stickyClass = 'lg:sticky lg:top-24' }) {
     const { data, setData, put, processing, errors, reset, recentlySuccessful } = useForm({
         password_lama: '',
         password: '',
         password_confirmation: '',
     });
 
+    const sandiCocok =
+        Boolean(data.password) &&
+        Boolean(data.password_confirmation) &&
+        data.password === data.password_confirmation;
+
     return (
         <Kartu
-            ikon={<Svg><circle cx="8" cy="15" r="4" /><path d="M11 12l8-8M16 7l2.5 2.5M14 9l2 2" /></Svg>}
+            ikon={<KeyRound className="h-5 w-5" aria-hidden="true" />}
             judul="Perbarui Kata Sandi Akun"
-            deskripsi="Gunakan kombinasi kata sandi yang kuat untuk menjaga keamanan akun dan berkas dinas Anda."
+            deskripsi="Gunakan kombinasi kata sandi yang kuat untuk menjaga keamanan akun dan berkas Anda."
+            className={stickyClass}
         >
             <form
                 onSubmit={(e) => {
@@ -252,7 +304,7 @@ function FormSandi() {
                     icon="key"
                     autoComplete="new-password"
                     placeholder="Kombinasi huruf, angka, atau simbol"
-                    aside={<span className="text-xs text-muted">Minimal 8 karakter</span>}
+                    aside={<span className="text-[11px] font-medium text-slate-400">Min. 8 karakter</span>}
                     value={data.password}
                     onChange={(e) => setData('password', e.target.value)}
                     error={errors.password}
@@ -263,17 +315,29 @@ function FormSandi() {
                     icon="key"
                     autoComplete="new-password"
                     placeholder="Ketik ulang kata sandi baru Anda"
+                    aside={
+                        data.password_confirmation ? (
+                            <span className={`text-[11px] font-semibold ${sandiCocok ? 'text-emerald-600' : 'text-rose-600'}`}>
+                                {sandiCocok ? 'Cocok' : 'Belum cocok'}
+                            </span>
+                        ) : null
+                    }
                     value={data.password_confirmation}
                     onChange={(e) => setData('password_confirmation', e.target.value)}
                     error={errors.password_confirmation}
                 />
 
-                <div className="flex flex-wrap items-center gap-4 pt-2">
+                <div className="flex items-start gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3.5 py-2.5 text-xs leading-relaxed text-slate-500">
+                    <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                    <span>Jangan bagikan kata sandi akun kepada siapa pun untuk melindungi data kependudukan Anda.</span>
+                </div>
+
+                <div className="flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:flex-wrap sm:items-center">
                     <button type="submit" disabled={processing} className={tombolBiru}>
-                        <Simpan />
+                        <Save className="h-4 w-4" aria-hidden="true" />
                         {processing ? 'Memproses…' : 'Perbarui Kata Sandi'}
                     </button>
-                    <Tersimpan tampil={recentlySuccessful} />
+                    <Tersimpan tampil={recentlySuccessful} pesan="Kata sandi berhasil diperbarui." />
                 </div>
             </form>
         </Kartu>
@@ -281,59 +345,85 @@ function FormSandi() {
 }
 
 function ZonaBahaya() {
+    const { props } = usePage();
     const ref = useRef(null);
     const [proses, setProses] = useState(false);
 
     return (
-        <section className="rounded-2xl border border-[#F3CBD1] bg-[#FDF3F4] p-6 shadow-sm sm:p-8">
-            <div className="flex items-start gap-3.5">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#FADDE1] text-alert">
-                    <Svg><path d="M12 4l9 16H3z" /><path d="M12 10v4M12 17.2v.1" /></Svg>
-                </span>
-                <div>
-                    <h2 className="text-base font-bold text-[#7F2A36]">Zona Bahaya: Penonaktifan & Penghapusan Akun</h2>
-                    <p className="mt-1 text-[13px] leading-relaxed text-[#8C4A53]">
-                        Setelah akun dihapus, seluruh data identitas dan akses menuju E-Surat Anda akan dihapus secara permanen dari server desa. Tindakan ini tidak dapat dibatalkan.
-                    </p>
+        <section className="rounded-2xl border border-rose-200 bg-rose-50/50 p-4 shadow-sm sm:p-6">
+            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:gap-6">
+                <div className="flex min-w-0 items-start gap-3">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-rose-200/80 bg-rose-100 text-rose-600">
+                        <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                        <h2 className="text-base font-bold tracking-tight text-rose-900">
+                            Zona Bahaya: Penonaktifan & Penghapusan Akun
+                        </h2>
+                        <p className="mt-0.5 text-xs leading-relaxed text-rose-700/85">
+                            Setelah akun dihapus, seluruh data identitas dan akses menuju E-Surat Anda akan dihapus secara permanen dari server desa. Tindakan ini tidak dapat dibatalkan.
+                        </p>
+                    </div>
                 </div>
+
+                <button
+                    type="button"
+                    onClick={() => ref.current?.showModal()}
+                    className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-rose-700 active:bg-rose-800 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-rose-500/40 focus-visible:ring-offset-2 sm:h-10 sm:w-auto sm:text-[13px]"
+                >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    Hapus Akun Secara Permanen
+                </button>
             </div>
 
-            <button
-                type="button"
-                onClick={() => ref.current?.showModal()}
-                className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-[#C92A44] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#A8203A] focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#C92A44] focus-visible:ring-offset-2"
-            >
-                <Svg className="h-4 w-4">
-                    <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />
-                </Svg>
-                Hapus Akun Saya Secara Permanen
-            </button>
+            {props.errors?.hapus_akun && (
+                <p role="alert" className="mt-4 rounded-xl border border-rose-200 bg-white px-4 py-3 text-xs font-medium text-rose-700 sm:text-[13px]">
+                    {props.errors.hapus_akun}
+                </p>
+            )}
 
             {/* Konfirmasi sebelum menghapus */}
             <dialog
                 ref={ref}
                 aria-labelledby="hapus-judul"
                 onClick={(e) => e.target === ref.current && ref.current.close()}
-                className="m-auto w-[calc(100%-2rem)] max-w-[420px] rounded-3xl border border-edge bg-white p-7 text-navy shadow-[0_30px_70px_-24px_rgba(24,50,75,0.5)] backdrop:bg-navy/50"
+                className="m-auto w-[calc(100%-2rem)] max-w-[440px] rounded-2xl border border-slate-200 bg-white p-5 text-slate-800 shadow-2xl backdrop:bg-slate-900/45 backdrop:backdrop-blur-[2px] sm:p-6"
             >
-                <h2 id="hapus-judul" className="text-xl font-bold tracking-[-0.02em]">Hapus akun secara permanen?</h2>
-                <p className="mt-3 text-[15px] leading-relaxed text-body">
+                <div className="flex items-start gap-3 border-b border-slate-100 pb-4">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-rose-100 text-rose-600">
+                        <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                        <h2 id="hapus-judul" className="text-base font-bold tracking-tight text-slate-900">
+                            Hapus akun secara permanen?
+                        </h2>
+                        <p className="mt-0.5 text-xs text-slate-500">
+                            Tindakan permanen dan tidak dapat dipulihkan.
+                        </p>
+                    </div>
+                </div>
+                <p className="mt-4 text-sm leading-relaxed text-slate-600">
                     Seluruh data dan akses E-Surat Anda akan dihapus dari server desa dan tidak dapat dikembalikan.
                 </p>
-                <div className="mt-6 grid grid-cols-2 gap-3">
+                <div className="mt-6 flex flex-col-reverse gap-2.5 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end">
                     <button
                         type="button"
                         onClick={() => ref.current?.close()}
-                        className="inline-flex h-11 items-center justify-center rounded-xl border border-line bg-white text-sm font-semibold text-navy transition-colors hover:border-primary hover:bg-surface focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary"
+                        className={tombolSekunder}
                     >
                         Batal
                     </button>
                     <button
                         type="button"
                         disabled={proses}
-                        onClick={() => router.delete('/profile', { onStart: () => setProses(true), onFinish: () => setProses(false) })}
-                        className="inline-flex h-11 items-center justify-center rounded-xl bg-[#C92A44] text-sm font-semibold text-white transition-colors hover:bg-[#A8203A] focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#C92A44] focus-visible:ring-offset-2 disabled:opacity-60"
+                        onClick={() => router.delete('/profile', {
+                            onStart: () => setProses(true),
+                            onError: () => ref.current?.close(),
+                            onFinish: () => setProses(false),
+                        })}
+                        className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-rose-700 active:bg-rose-800 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-rose-500/40 focus-visible:ring-offset-2 disabled:opacity-60 sm:h-10 sm:w-auto sm:text-[13px]"
                     >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
                         {proses ? 'Menghapus…' : 'Ya, hapus'}
                     </button>
                 </div>
@@ -342,73 +432,10 @@ function ZonaBahaya() {
     );
 }
 
-const TAB = [
-    {
-        id: 'pribadi',
-        label: 'Informasi Pribadi',
-        ikon: <Svg className="h-4 w-4"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" /></Svg>,
-    },
-    {
-        id: 'keamanan',
-        label: 'Keamanan & Sandi',
-        ikon: <Svg className="h-4 w-4"><rect x="5" y="11" width="14" height="9" rx="2.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></Svg>,
-    },
-    {
-        id: 'akun',
-        label: 'Preferensi & Hapus Akun',
-        ikon: <Svg className="h-4 w-4"><path d="M12 4l9 16H3z" /><path d="M12 10v4M12 17.2v.1" /></Svg>,
-    },
-];
-
-function TabBar({ aktif, setAktif }) {
-    const refs = useRef([]);
-
-    // Panah kiri/kanan, Home, End memindahkan tab (pola WAI-ARIA).
-    const onKeyDown = (e, i) => {
-        const peta = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TAB.length - 1 };
-        if (!(e.key in peta)) return;
-        e.preventDefault();
-        const n = (peta[e.key] + TAB.length) % TAB.length;
-        setAktif(TAB[n].id);
-        refs.current[n]?.focus();
-    };
-
-    return (
-        <div className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <div role="tablist" aria-label="Pengaturan profil" className="mx-auto flex w-max min-w-full justify-start gap-1 border-b border-[#E2E8F0] sm:justify-center">
-                {TAB.map((t, i) => {
-                    const on = aktif === t.id;
-                    return (
-                        <button
-                            key={t.id}
-                            ref={(el) => (refs.current[i] = el)}
-                            type="button"
-                            role="tab"
-                            id={`tab-${t.id}`}
-                            aria-selected={on}
-                            aria-controls={`panel-${t.id}`}
-                            tabIndex={on ? 0 : -1}
-                            onClick={() => setAktif(t.id)}
-                            onKeyDown={(e) => onKeyDown(e, i)}
-                            className={`-mb-px inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary ${
-                                on ? 'border-cta text-cta' : 'border-transparent text-muted hover:text-navy'
-                            }`}
-                        >
-                            {t.ikon}
-                            {t.label}
-                        </button>
-                    );
-                })}
-            </div>
-        </div>
-    );
-}
-
 export default function ProfileHome() {
     const { props } = usePage();
     const user = props.profil;
     const pegawai = props.auth.user.id_role === 2;
-    const [aktif, setAktif] = useState('pribadi');
     const input = useRef(null);
 
     const gantiFoto = (e) => {
@@ -418,41 +445,169 @@ export default function ProfileHome() {
     };
 
     const isi = (
-        <div className="mx-auto max-w-5xl space-y-5 px-4 py-8 sm:px-6">
-            {/* Pegawai: kartu gradasi biru seperti dashboardnya. Warga: kartu putih seperti dashboardnya. */}
-            <section className={`flex flex-wrap items-center gap-5 rounded-3xl p-6 sm:p-7 ${pegawai ? 'bg-gradient-to-br from-[#14304F] via-[#1D4ED8] to-[#0EA5E9] text-white shadow-lg shadow-blue-900/15' : 'border border-line bg-white text-navy shadow-sm'}`}>
-                <button type="button" onClick={() => input.current.click()} className="group relative shrink-0 rounded-full focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary" aria-label="Ganti foto profil">
-                    <Avatar nama={user.nama} foto={user.foto} className="h-24 w-24 text-3xl ring-4 ring-white/40" />
-                    <span className="absolute -bottom-1 -right-1 rounded-full bg-white px-2 py-1 text-[11px] font-bold text-cta shadow">Ubah</span>
-                </button>
-                <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" onChange={gantiFoto} className="sr-only" tabIndex={-1} aria-hidden="true" />
-                <div className="min-w-0 flex-1">
-                    <h1 className="truncate text-2xl font-extrabold tracking-[-0.02em]">{user.nama}</h1>
-                    <p className="mt-1 text-sm opacity-80">{pegawai ? (user.jabatan ?? 'Pegawai Desa') : 'Warga'}</p>
-                    <p className="mt-1 font-mono text-sm opacity-80">NIK {user.nik || 'belum diisi'}</p>
-                    {props.errors.foto && <p role="alert" className="mt-2 inline-block rounded-lg bg-[#FEE2E2] px-2.5 py-1 text-xs font-semibold text-[#991B1B]">{props.errors.foto}</p>}
+        <div className="space-y-5 sm:space-y-6">
+            {/* Header Halaman */}
+            <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+                            Pengaturan Profil & Data Diri
+                        </h1>
+                        <span
+                            className={badgeKecil(
+                                pegawai
+                                    ? 'border-blue-200 bg-blue-50 text-blue-700'
+                                    : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                            )}
+                        >
+                            {pegawai ? 'Aparatur Desa' : 'Warga Mandiri'}
+                        </span>
+                    </div>
+                    <p className="mt-1 text-xs text-slate-500 sm:text-[13px]">
+                        Kelola data identitas kependudukan, kontak aktif pelayanan surat, dan keamanan akun PrajaHub.
+                    </p>
+                </div>
+
+                <Link
+                    href={pegawai ? '/dashboard/pegawai' : '/dashboard/warga'}
+                    className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 shadow-xs transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-blue-500/30 sm:h-9 sm:w-auto sm:px-3.5"
+                >
+                    <ArrowLeft className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                    <span>Kembali ke Dashboard</span>
+                </Link>
+            </header>
+
+            {/* Kartu Hero Identitas */}
+            <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+                <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between md:gap-6">
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center min-w-0">
+                        <button
+                            type="button"
+                            onClick={() => input.current?.click()}
+                            className="group relative mb-1.5 shrink-0 self-start rounded-full focus:outline-none focus-visible:ring-[3px] focus-visible:ring-blue-500/40 sm:mb-0"
+                            aria-label="Ganti foto profil"
+                            title="Ganti foto profil"
+                        >
+                            <Avatar
+                                nama={user.nama}
+                                foto={user.foto}
+                                className="h-16 w-16 text-xl ring-2 ring-slate-100 sm:h-20 sm:w-20 sm:text-2xl"
+                            />
+                            <span className="absolute -bottom-2 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[10px] font-bold text-blue-600 shadow-xs transition-colors group-hover:border-blue-200 group-hover:bg-blue-50">
+                                <Camera className="h-2.5 w-2.5" aria-hidden="true" />
+                                Ubah
+                            </span>
+                        </button>
+                        <input
+                            ref={input}
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={gantiFoto}
+                            className="sr-only"
+                            tabIndex={-1}
+                            aria-hidden="true"
+                        />
+
+                        <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <h2 className="break-words text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
+                                    {user.nama}
+                                </h2>
+                                <span className={badgeKecil('border-emerald-200 bg-emerald-50 text-emerald-700')}>
+                                    <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                                    Terverifikasi
+                                </span>
+                                <span
+                                    className={badgeKecil(
+                                        pegawai
+                                            ? 'border-blue-200 bg-blue-50 text-blue-700'
+                                            : 'border-slate-200 bg-slate-100 text-slate-700'
+                                    )}
+                                >
+                                    {pegawai ? (user.jabatan ?? 'Pegawai Desa') : 'Warga'}
+                                </span>
+                            </div>
+
+                            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-medium text-slate-500">
+                                <span className="font-mono font-semibold text-blue-700">
+                                    NIK: {user.nik || 'belum diisi'}
+                                </span>
+                                {user.alamat && (
+                                    <span className="inline-flex min-w-0 max-w-full items-center gap-1">
+                                        <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                                        <span className="truncate">{user.alamat}</span>
+                                    </span>
+                                )}
+                                {user.nohp && (
+                                    <span className="inline-flex items-center gap-1">
+                                        <Phone className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                                        <span className="font-mono">{user.nohp}</span>
+                                    </span>
+                                )}
+                                {user.email && (
+                                    <span className="inline-flex min-w-0 max-w-full items-center gap-1">
+                                        <Mail className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                                        <span className="break-all sm:truncate">{user.email}</span>
+                                    </span>
+                                )}
+                            </div>
+
+                            {props.errors.foto && (
+                                <p role="alert" className="mt-2.5 inline-block rounded-lg border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">
+                                    {props.errors.foto}
+                                </p>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="grid shrink-0 grid-cols-2 gap-2.5 border-t border-slate-100 pt-4 sm:flex sm:gap-3 md:border-t-0 md:pt-0">
+                        <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 px-3.5 py-2.5 text-center sm:min-w-[132px]">
+                            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Status Akun</div>
+                            <div className="mt-0.5 flex items-center justify-center gap-1 text-xs font-bold text-emerald-600">
+                                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                <span>Layanan Aktif</span>
+                            </div>
+                        </div>
+                        <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 px-3.5 py-2.5 text-center sm:min-w-[132px]">
+                            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">E-Surat</div>
+                            <div className="mt-0.5 text-xs font-bold text-blue-700">
+                                Terhubung NIK
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
 
-            <TabBar aktif={aktif} setAktif={setAktif} />
-
-            <div role="tabpanel" id={`panel-${aktif}`} aria-labelledby={`tab-${aktif}`} tabIndex={0} className="focus:outline-none">
-                {aktif === 'pribadi' && <FormProfil user={user} />}
-                {aktif === 'keamanan' && <FormSandi />}
-                {aktif === 'akun' && <ZonaBahaya />}
+            {/* Grid Formulir: Informasi Profil & Keamanan Sandi */}
+            <div className={`grid grid-cols-1 gap-5 sm:gap-6 ${pegawai ? 'xl:grid-cols-12 xl:items-start' : 'lg:grid-cols-12 lg:items-start'}`}>
+                <div className={pegawai ? 'xl:col-span-7' : 'lg:col-span-7'}>
+                    <FormProfil user={user} />
+                </div>
+                <div className={pegawai ? 'xl:col-span-5' : 'lg:col-span-5'}>
+                    <FormSandi stickyClass={pegawai ? 'xl:sticky xl:top-24' : 'lg:sticky lg:top-24'} />
+                </div>
             </div>
+
+            {/* Zona Bahaya */}
+            <ZonaBahaya />
         </div>
     );
 
     return (
         <>
-            <Head title="Profil - Praja Hub" />
+            <Head title="Pengaturan Profil & Data Diri - PrajaHub" />
             {pegawai ? (
-                <EmployeeLayout aktif="" judul="Profil Saya">{isi}</EmployeeLayout>
+                <EmployeeLayout aktif="" judul="Profil Saya">
+                    {isi}
+                </EmployeeLayout>
             ) : (
                 <>
                     <DashboardNavbar halaman="profil" />
-                    <main className="min-h-[calc(100dvh-56px)] bg-surface">{isi}</main>
+                    <main className="min-h-[calc(100dvh-64px)] bg-slate-100/80 text-slate-800">
+                        <div className="mx-auto max-w-6xl px-3.5 py-5 sm:px-6 sm:py-8 lg:px-8">
+                            {isi}
+                        </div>
+                    </main>
                 </>
             )}
         </>

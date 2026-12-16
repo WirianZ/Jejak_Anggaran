@@ -11,7 +11,9 @@ class AuthController extends Controller
 {
     public function showLogin()
     {
-        return Inertia::render('landing/home');
+        return Inertia::render('auth/login', [
+            'loginCepat' => app()->isLocal(),
+        ]);
     }
 
     public function login(Request $request)
@@ -22,6 +24,15 @@ class AuthController extends Controller
         ]);
 
         if (Auth::attempt($data, $request->boolean('remember'))) {
+            $user = $request->user();
+            if ($user->status !== null && strtolower((string) $user->status) !== 'aktif') {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()->withErrors(['nik' => 'Akun Anda sedang dinonaktifkan. Hubungi perangkat desa.'])->onlyInput('nik');
+            }
+
             $request->session()->regenerate();
             return redirect()->intended(route('dashboard'));
         }
@@ -44,6 +55,7 @@ class AuthController extends Controller
             'nama_lengkap' => $data['nama'],
             'no_hp' => $data['nohp'] ?? null,
             'password' => $data['password'],
+            'status' => 'aktif',
         ]);
 
         Auth::login($user);

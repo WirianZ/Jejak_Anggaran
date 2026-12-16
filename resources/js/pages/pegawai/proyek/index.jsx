@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Head, Link, usePage } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Info, Plus } from 'lucide-react';
 import EmployeeLayout from '../../../components/layout/employeelayout';
 import ToastStack, { useToast } from '../../../components/ui/toast';
 import ProyekStats from '../../../features/dashboard-pegawai/proyek/proyekstats';
@@ -13,9 +13,10 @@ import { URL_TAMBAH } from '../../../features/dashboard-pegawai/proyek/proyekurl
 const UKURAN_HALAMAN = 6;
 let sudahMemuat = false; // skeleton hanya tampil saat pertama kali halaman dibuka
 
-// Proyek Fisik & Audit: daftar proyek. Data dan aksinya masih di sisi layar (proyekstore.js).
+// Proyek Fisik & Audit: daftar proyek tersambung ke server (fallback lokal bila props.daftarProyek tidak dikirim).
 export default function DaftarProyek() {
     const { props } = usePage();
+    const modeServer = Array.isArray(props.daftarProyek);
     const semua = useProyek();
     const [filter, setFilter] = useState(FILTER_AWAL);
     const [halaman, setHalaman] = useState(1);
@@ -26,6 +27,8 @@ export default function DaftarProyek() {
     useEffect(() => {
         const pesan = ambilPesan();
         if (pesan) tampil(pesan.pesan, pesan.jenis);
+        if (props.flash?.sukses) tampil(props.flash.sukses, 'sukses');
+        if (props.flash?.galat) tampil(props.flash.galat, 'galat');
         if (!memuat) return undefined;
         const t = setTimeout(() => {
             sudahMemuat = true;
@@ -46,30 +49,62 @@ export default function DaftarProyek() {
     };
 
     const konfirmasiHapus = () => {
-        const r = hapusProyek(dihapus.id);
-        tampil(r.ok ? `Proyek "${dihapus.nama}" dihapus.` : r.pesan, r.ok ? 'sukses' : 'galat');
+        if (!dihapus) return;
+        if (!modeServer) {
+            const r = hapusProyek(dihapus.id);
+            tampil(r.ok ? `Proyek "${dihapus.nama}" dihapus.` : r.pesan, r.ok ? 'sukses' : 'galat');
+            setDihapus(null);
+            return;
+        }
+        const target = dihapus;
         setDihapus(null);
+        router.delete(`${URL_PROYEK}/${target.id}`, {
+            preserveScroll: true,
+            onSuccess: (page) => {
+                const flash = page.props?.flash;
+                if (flash?.galat) tampil(flash.galat, 'galat');
+                else tampil(flash?.sukses || `Proyek "${target.nama}" dihapus.`, 'sukses');
+            },
+            onError: () => tampil('Gagal menghapus proyek.', 'galat'),
+        });
     };
 
     return (
         <>
             <Head title="Proyek Fisik & Audit - Praja Hub" />
             <EmployeeLayout aktif="proyek-audit" judul="Proyek Fisik & Audit">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold tracking-[-0.02em] text-navy">Proyek Fisik &amp; Audit</h1>
-                        <p className="mt-1 max-w-2xl text-sm text-body">Pantau pembangunan desa: progres, penggunaan anggaran, dokumentasi, dan laporan audit warga di satu tempat.</p>
+                <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+                                Proyek Fisik &amp; Audit
+                            </h1>
+                            <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">
+                                Pembangunan Desa
+                            </span>
+                        </div>
+                        <p className="mt-1 max-w-2xl text-xs text-slate-500 sm:text-[13px]">
+                            Pantau pembangunan desa: progres fisik, penggunaan anggaran, dokumentasi, dan laporan audit warga di satu tempat.
+                        </p>
                     </div>
-                    <Link href={URL_TAMBAH} className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-cta bg-cta px-5 text-sm font-semibold text-white transition-colors hover:border-cta-hover hover:bg-cta-hover focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2">
+                    <Link
+                        href={URL_TAMBAH}
+                        className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700 active:bg-blue-800 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-blue-500/40 focus-visible:ring-offset-2 sm:h-9 sm:w-auto sm:text-[13px]"
+                    >
                         <Plus className="h-4 w-4" aria-hidden="true" />
                         Tambah Proyek
                     </Link>
-                </div>
+                </header>
 
-                <p role="note" className="rounded-xl border border-dashed border-primary bg-soft px-4 py-2.5 text-[13px] text-body">
-                    <strong className="text-navy">{props.proyek ? 'Aksi belum tersambung ke server.' : 'Data contoh.'}</strong>{' '}
-                    Tambah, ubah, dan hapus hanya tersimpan selama halaman tidak dimuat ulang.
-                </p>
+                {!modeServer && (
+                    <p role="note" className="flex items-start gap-2.5 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3.5 py-2.5 text-xs leading-relaxed text-amber-800 sm:px-4">
+                        <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+                        <span>
+                            <strong className="font-semibold text-amber-900">Data contoh.</strong>{' '}
+                            Tambah, ubah, dan hapus hanya tersimpan selama halaman tidak dimuat ulang.
+                        </span>
+                    </p>
+                )}
 
                 <ProyekStats proyek={semua} />
                 <ProyekFilter nilai={filter} onUbah={ubahFilter} onReset={reset} jumlah={hasil.length} />

@@ -1,18 +1,17 @@
-import { BungaKawung } from './kawung';
-
-// Pembungkus tiap bagian halaman: nomor bagian bernada emas, judul, dan hiasan bunga kawung di sudut kanan atas.
+// Pembungkus tiap bagian halaman Profil Desa dengan gaya kartu putih lembut seragam.
 export default function Lembar({ no, judul, ket, children }) {
     return (
-        <section className="relative overflow-hidden rounded-3xl border border-white bg-white/90 p-5 shadow-sm backdrop-blur sm:p-6">
-            <BungaKawung className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 text-[#B45309] opacity-[0.1]" />
-            <div className="relative flex items-start gap-3.5">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#FEF3C7] text-sm font-extrabold text-[#92400E] ring-1 ring-[#F5DFA3]">{no}</span>
-                <div>
-                    <h2 className="text-lg font-bold tracking-[-0.01em] text-navy">{judul}</h2>
-                    <p className="text-[13px] text-muted">{ket}</p>
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+            <header className="flex items-start gap-3 border-b border-slate-100 pb-3.5">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-blue-100 bg-blue-50 text-xs font-extrabold text-blue-600 tabular-nums">
+                    {no}
+                </span>
+                <div className="min-w-0">
+                    <h2 className="text-[15px] font-bold tracking-tight text-slate-900">{judul}</h2>
+                    <p className="mt-0.5 text-xs text-slate-500">{ket}</p>
                 </div>
-            </div>
-            <div className="relative mt-4 space-y-4">{children}</div>
+            </header>
+            <div className="mt-4 space-y-4">{children}</div>
         </section>
     );
 }

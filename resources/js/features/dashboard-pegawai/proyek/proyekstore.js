@@ -26,6 +26,7 @@ import { usePage } from '@inertiajs/react';
  * ------------------------------------------------------------------ */
 
 let data = PROYEK_CONTOH;
+let kunciServerTerakhir = null;
 const pendengar = new Set();
 const simpan = (berikut) => {
     data = berikut;
@@ -37,8 +38,16 @@ const langganan = (f) => {
 };
 
 // Semua proyek, dan memicu render ulang bila data berubah.
-export const useProyek = () =>
-    (usePage().props.daftarProyek ?? []).map((p) => ({ ...p, foto: p.foto || gambarContoh(p.nama) }));
+// Disinkronkan dari props.daftarProyek bila data server berubah, tanpa menimpa aksi lokal di antara navigasi.
+export const useProyek = () => {
+    const server = usePage().props.daftarProyek;
+    const kunci = server ? JSON.stringify(server) : null;
+    if (server && kunci !== kunciServerTerakhir) {
+        data = server.map((p) => ({ ...p, foto: p.foto || gambarContoh(p.nama) }));
+        kunciServerTerakhir = kunci;
+    }
+    return useSyncExternalStore(langganan, () => data, () => data);
+};
 export const useProyekById = (id) => useProyek().find((p) => p.id === id) ?? null;
 
 const gagal = (pesan) => ({ ok: false, pesan });

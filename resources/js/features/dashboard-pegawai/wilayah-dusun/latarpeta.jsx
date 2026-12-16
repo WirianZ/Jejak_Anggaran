@@ -16,10 +16,5 @@ function Kontur({ benih, cx, cy, mulai, jarak, jumlah, className }) {
 }
 
 export default function LatarPeta() {
-    return (
-        <div aria-hidden="true" className="latar-peta pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-            <Kontur benih={7} cx={300} cy={300} mulai={16} jarak={19} jumlah={15} className="absolute -right-40 -top-24 h-[34rem] w-[34rem] text-[#0F766E] opacity-[0.13] sm:-right-20 sm:h-[42rem] sm:w-[42rem]" />
-            <Kontur benih={19} cx={300} cy={300} mulai={14} jarak={22} jumlah={12} className="absolute -bottom-52 -left-44 hidden h-[34rem] w-[34rem] text-[#0F766E] opacity-[0.10] lg:block" />
-        </div>
-    );
+    return <div aria-hidden="true" className="latar-peta pointer-events-none absolute inset-0 -z-10" />;
 }

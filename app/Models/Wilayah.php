@@ -11,7 +11,8 @@ class Wilayah extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'nama_dusun', 'nama_kepala_dusun', 'no_hp_kepala_dusun',
+        'nama_dusun', 'nama_kepala_dusun', 'no_hp_kepala_dusun', 'nik_kepala_dusun',
+        'alamat', 'deskripsi', 'ketua_rw', 'ketua_rt',
         'rt', 'rw', 'jumlah_penduduk', 'jumlah_kk',
     ];
 }

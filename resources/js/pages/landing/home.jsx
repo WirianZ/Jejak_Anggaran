@@ -15,7 +15,7 @@ export default function Home({ title, faq }) {
             <Head title={title} />
 
             <Navbar />
-            <main>
+            <main className="bg-slate-50 text-slate-800 overflow-x-hidden">
                 <HeroSection/>
                 <InfoStrip />            
                 <ECatalogSection />

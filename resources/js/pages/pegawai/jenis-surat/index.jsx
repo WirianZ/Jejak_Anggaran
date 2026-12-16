@@ -5,19 +5,18 @@ import EmployeeLayout from '../../../components/layout/employeelayout';
 import SearchInput from '../../../components/ui/searchinput';
 import FilterSelect from '../../../components/ui/filterselect';
 import EmptyState from '../../../components/ui/emptystate';
-import { URL_JENIS, biru, Pesan } from '../../../features/dashboard-pegawai/jenis-surat/bagian';
+import { URL_JENIS, Pesan } from '../../../features/dashboard-pegawai/jenis-surat/bagian';
 import LatarArsip from '../../../features/dashboard-pegawai/jenis-surat/latar';
 import Komposisi from '../../../features/dashboard-pegawai/jenis-surat/komposisi';
 import MapSurat from '../../../features/dashboard-pegawai/jenis-surat/map';
 import Karcis from '../../../features/dashboard-pegawai/jenis-surat/karcis';
 
 const KUNCI_TAB = 'tab-master-jenis-surat';
-const panel = 'rounded-2xl border border-white bg-white/80 shadow-sm backdrop-blur';
+const panel = 'rounded-2xl border border-slate-200 bg-white shadow-sm';
 
 // Saringan antrean, dinamai menurut pekerjaan pegawai pada tiap tahap.
 const TAHAP_ANTREAN = [
     ['semua', 'Semua'],
-    ['diajukan', 'Perlu diverifikasi'],
     ['diverifikasi', 'Perlu dibuatkan surat'],
     ['ttd', 'Menunggu tanda tangan'],
 ];
@@ -67,17 +66,32 @@ export default function MasterJenisSurat({ jenis, pesanan }) {
         <EmployeeLayout aktif="master-jenis-surat" judul="Master Jenis Surat" latar={<LatarArsip />}>
             <Head title="Master Jenis Surat" />
             <Pesan />
-            <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl font-extrabold tracking-[-0.01em] text-navy">Manajemen Jenis Surat</h1>
-                    <p className="mt-1 text-sm text-slate-600">Proses pesanan surat warga dan kelola layanan surat desa.</p>
+            <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+                            Manajemen Jenis Surat
+                        </h1>
+                        <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">
+                            Layanan Surat
+                        </span>
+                    </div>
+                    <p className="mt-1 text-xs text-slate-500 sm:text-[13px]">
+                        Proses pesanan surat warga dan kelola layanan surat desa.
+                    </p>
                 </div>
                 {tab === 'jenis' && (
-                    <Link href={`${URL_JENIS}/tambah`} className={biru}><Plus className="h-4 w-4" aria-hidden="true" />Tambah Jenis Surat</Link>
+                    <Link
+                        href={`${URL_JENIS}/tambah`}
+                        className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700 active:bg-blue-800 sm:h-9 sm:w-auto"
+                    >
+                        <Plus className="h-4 w-4" aria-hidden="true" />
+                        Tambah Jenis Surat
+                    </Link>
                 )}
-            </div>
+            </header>
 
-            <div className="inline-flex gap-1 rounded-2xl border border-white bg-white/80 p-1 shadow-sm backdrop-blur" role="group" aria-label="Pilih tampilan">
+            <div className="inline-flex w-full gap-1 rounded-2xl border border-slate-200 bg-white p-1 shadow-xs sm:w-auto" role="group" aria-label="Pilih tampilan">
                 {daftarTab.map((t) => {
                     const on = tab === t.id;
                     const Ikon = t.ikon;
@@ -87,11 +101,15 @@ export default function MasterJenisSurat({ jenis, pesanan }) {
                             type="button"
                             aria-pressed={on}
                             onClick={() => pilihTab(t.id)}
-                            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-semibold transition-colors focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary ${on ? 'bg-navy text-white' : 'text-slate-600 hover:bg-white hover:text-navy'}`}
+                            className={`inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-xs font-semibold transition-all focus:outline-none focus-visible:ring-[3px] focus-visible:ring-blue-500/30 sm:flex-initial ${
+                                on
+                                    ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/20'
+                                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                            }`}
                         >
-                            <Ikon className="h-4 w-4" aria-hidden="true" />
-                            {t.label}
-                            <span className={`rounded-full px-1.5 text-[11px] tabular-nums ${on ? 'bg-white/20' : t.id === 'pesanan' && t.jumlah > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-500'}`}>{t.jumlah}</span>
+                            <Ikon className={`h-3.5 w-3.5 ${on ? 'text-white' : 'text-slate-400'}`} aria-hidden="true" />
+                            <span>{t.label}</span>
+                            <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums ${on ? 'bg-white/20 text-white' : t.id === 'pesanan' && t.jumlah > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-500'}`}>{t.jumlah}</span>
                         </button>
                     );
                 })}
@@ -99,22 +117,28 @@ export default function MasterJenisSurat({ jenis, pesanan }) {
 
             {tab === 'pesanan' ? (
                 <section aria-label="Antrean pesanan dari warga" className="space-y-4">
-                    <div className="flex flex-wrap gap-2" role="group" aria-label="Saring menurut tahap">
-                        {TAHAP_ANTREAN.map(([k, label]) => {
-                            const on = tahap === k;
-                            return (
-                                <button
-                                    key={k}
-                                    type="button"
-                                    aria-pressed={on}
-                                    onClick={() => setTahap(k)}
-                                    className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition-colors focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary ${on ? 'border-navy bg-navy text-white' : 'border-slate-300 bg-white/80 text-slate-700 hover:border-primary hover:bg-white'}`}
-                                >
-                                    {label}
-                                    <span className={`tabular-nums ${on ? 'text-white/70' : 'text-slate-400'}`}>{hitung(k)}</span>
-                                </button>
-                            );
-                        })}
+                    <div className="-mx-3.5 overflow-x-auto px-3.5 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                        <div className="flex w-max gap-1.5 sm:w-auto sm:flex-wrap" role="group" aria-label="Saring menurut tahap">
+                            {TAHAP_ANTREAN.map(([k, label]) => {
+                                const on = tahap === k;
+                                return (
+                                    <button
+                                        key={k}
+                                        type="button"
+                                        aria-pressed={on}
+                                        onClick={() => setTahap(k)}
+                                        className={`inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 text-xs font-semibold transition-all focus:outline-none focus-visible:ring-[3px] focus-visible:ring-blue-500/30 ${
+                                            on
+                                                ? 'border-blue-600 bg-blue-600 text-white shadow-xs shadow-blue-600/20'
+                                                : 'border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:bg-blue-50/60 hover:text-blue-700'
+                                        }`}
+                                    >
+                                        <span>{label}</span>
+                                        <span className={`tabular-nums ${on ? 'text-white/80' : 'text-slate-400'}`}>{hitung(k)}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
 
                     {antrean.length === 0 ? (
@@ -126,7 +150,7 @@ export default function MasterJenisSurat({ jenis, pesanan }) {
                             />
                         </div>
                     ) : (
-                        <ol className="grid gap-4 lg:grid-cols-2">
+                        <ol className="grid gap-3.5 lg:grid-cols-2">
                             {antrean.map((p, i) => (
                                 <Karcis key={p.id} p={p} posisi={posisi.get(p.id)} utama={tahap === 'semua' && i === 0} />
                             ))}
@@ -134,10 +158,10 @@ export default function MasterJenisSurat({ jenis, pesanan }) {
                     )}
                 </section>
             ) : (
-                <section aria-label="Daftar jenis surat" className="space-y-5">
+                <section aria-label="Daftar jenis surat" className="space-y-4">
                     <Komposisi jenis={jenis} sorot={sorot} onSorot={setSorot} />
 
-                    <div className="flex flex-col gap-3 sm:flex-row">
+                    <div className="flex flex-col gap-2.5 sm:flex-row sm:gap-3">
                         <SearchInput value={cari} onChange={setCari} placeholder="Cari jenis surat…" className="flex-1" />
                         <FilterSelect label="Saring status" value={status} onChange={setStatus} className="sm:w-44" options={[{ value: 'semua', label: 'Semua status' }, { value: 'aktif', label: 'Aktif' }, { value: 'nonaktif', label: 'Nonaktif' }]} />
                     </div>
@@ -145,7 +169,7 @@ export default function MasterJenisSurat({ jenis, pesanan }) {
                     {tampil.length === 0 ? (
                         <div className={panel}><EmptyState ikon={SearchX} judul="Jenis surat tidak ditemukan" deskripsi="Coba kata kunci lain atau ubah saringan status." /></div>
                     ) : (
-                        <div className="grid grid-flow-dense gap-x-5 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
+                        <div className="grid grid-flow-dense gap-x-4 gap-y-5 sm:grid-cols-2 xl:grid-cols-3">
                             {urutan.map((j) => (
                                 <MapSurat
                                     key={j.id}

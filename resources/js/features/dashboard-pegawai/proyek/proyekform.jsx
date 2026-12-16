@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
 import { Save } from 'lucide-react';
 import Dialog from '../../../components/ui/dialog';
+import DatePicker from '../../../components/ui/datepicker';
+import Select2 from '../../../components/ui/select2';
 import FormKolom, { kelasInput, tombolSekunder, tombolUtama } from '../pengaduan/formkolom';
 import FilePicker from './filepicker';
 import { DUSUN, KATEGORI_PROYEK, SUMBER_DANA, TAHUN_ANGGARAN } from './proyekdata';
@@ -12,6 +14,7 @@ const KOSONG = {
     nama: '', kategori: '', deskripsi: '', lokasi: '', dusun: '',
     anggaran: '', sumberDana: '', tahun: String(new Date().getFullYear()), terpakai: '0',
     mulai: '', target: '', status: 'persiapan', progres: '0',
+    kontraktor: '', volume: '', lat: '', lng: '',
 };
 
 // Nilai awal form. Angka disimpan sebagai teks (uang diberi titik ribuan) supaya mudah diketik.
@@ -19,6 +22,8 @@ const dariProyek = (p) => ({
     nama: p.nama, kategori: p.kategori, deskripsi: p.deskripsi, lokasi: p.lokasi, dusun: p.dusun,
     anggaran: ribuan(p.anggaran), sumberDana: p.sumberDana, tahun: String(p.tahun), terpakai: ribuan(p.terpakai),
     mulai: p.mulai, target: p.target, status: p.status, progres: String(p.progres),
+    kontraktor: p.kontraktor ?? '', volume: p.volume ?? '',
+    lat: p.lat ? String(p.lat) : '', lng: p.lng ? String(p.lng) : '',
 });
 
 export function validasiProyek(n) {
@@ -49,32 +54,40 @@ export function validasiProyek(n) {
 
 function Seksi({ nomor, judul, deskripsi, children }) {
     return (
-        <section aria-labelledby={`seksi-${nomor}`} className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
-            <div className="mb-5 flex items-start gap-3">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-soft text-sm font-bold text-cta" aria-hidden="true">{nomor}</span>
+        <section aria-labelledby={`seksi-${nomor}`} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+            <div className="mb-4 flex items-start gap-3 border-b border-slate-100 pb-3.5 sm:mb-5">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-blue-100 bg-blue-50 text-xs font-extrabold text-blue-600 tabular-nums" aria-hidden="true">{nomor}</span>
                 <div>
-                    <h2 id={`seksi-${nomor}`} className="text-base font-bold text-navy">{judul}</h2>
-                    <p className="text-[13px] text-muted">{deskripsi}</p>
+                    <h2 id={`seksi-${nomor}`} className="text-[15px] font-bold tracking-tight text-slate-900">{judul}</h2>
+                    <p className="mt-0.5 text-xs text-slate-500">{deskripsi}</p>
                 </div>
             </div>
-            <div className="grid gap-5 md:grid-cols-2">{children}</div>
+            <div className="grid gap-4 md:grid-cols-2 md:gap-5">{children}</div>
         </section>
     );
 }
 
 function Pilih({ id, nilai, onUbah, galat, opsi, placeholder }) {
     return (
-        <select id={id} value={nilai} onChange={(e) => onUbah(e.target.value)} aria-invalid={galat ? 'true' : undefined} className={`${kelasInput(galat)} h-11`}>
-            <option value="">{placeholder}</option>
-            {opsi.map((o) => <option key={o.value ?? o} value={o.value ?? o}>{o.label ?? o}</option>)}
-        </select>
+        <Select2
+            id={id}
+            value={nilai}
+            onChange={onUbah}
+            options={opsi}
+            placeholder={placeholder}
+            error={Boolean(galat)}
+            size="lg"
+            triggerClassName="bg-white"
+        />
     );
 }
 
 // Form tambah dan ubah proyek (komponen yang sama). `awal` kosong = tambah.
 // Memberi tahu pegawai bila meninggalkan form dengan perubahan yang belum disimpan.
-export default function ProyekForm({ awal, memproses = false, onSimpan, onBatal }) {
+export default function ProyekForm({ awal, opsiDusun = DUSUN, memproses = false, onSimpan, onBatal }) {
     const mode = awal ? 'ubah' : 'tambah';
+    const daftarDusun = Array.isArray(opsiDusun) && opsiDusun.length > 0 ? opsiDusun : DUSUN;
+    const opsiSemuaDusun = awal?.dusun && !daftarDusun.includes(awal.dusun) ? [awal.dusun, ...daftarDusun] : daftarDusun;
     const [n, setN] = useState(() => (awal ? dariProyek(awal) : KOSONG));
     const [foto, setFoto] = useState(null);
     const [galeri, setGaleri] = useState([]);
@@ -124,13 +137,17 @@ export default function ProyekForm({ awal, memproses = false, onSimpan, onBatal 
             return;
         }
         lepasGuard.current = true;
-        const hasil = onSimpan({
-            nama: n.nama, kategori: n.kategori, deskripsi: n.deskripsi, lokasi: n.lokasi, dusun: n.dusun,
-            anggaran: angkaDari(n.anggaran), sumberDana: n.sumberDana, tahun: Number(n.tahun), terpakai: angkaDari(n.terpakai),
-            mulai: n.mulai, target: n.target, status: n.status, progres: Number(n.progres),
-            foto: foto?.url ?? null, galeri, dokumen,
-        });
-        if (!hasil?.ok) lepasGuard.current = false; // simpan ditolak: penjaga aktif lagi
+        const hasil = onSimpan(
+            {
+                nama: n.nama, kategori: n.kategori, deskripsi: n.deskripsi, lokasi: n.lokasi, dusun: n.dusun,
+                anggaran: angkaDari(n.anggaran), sumberDana: n.sumberDana, tahun: Number(n.tahun), terpakai: angkaDari(n.terpakai),
+                mulai: n.mulai, target: n.target, status: n.status, progres: Number(n.progres),
+                kontraktor: n.kontraktor.trim(), volume: n.volume.trim(), lat: n.lat.trim(), lng: n.lng.trim(),
+                foto: foto?.url ?? null, fotoFile: foto?.file ?? null, galeri, dokumen,
+            },
+            () => { lepasGuard.current = false; },
+        );
+        if (hasil && hasil.ok === false) lepasGuard.current = false; // simpan ditolak: penjaga aktif lagi
     };
 
     const batal = () => (kotor ? setKonfirmasiBatal(true) : onBatal());
@@ -159,7 +176,7 @@ export default function ProyekForm({ awal, memproses = false, onSimpan, onBatal 
                     <Pilih id="kategori" nilai={n.kategori} onUbah={ubah('kategori')} galat={galat.kategori} opsi={KATEGORI_PROYEK} placeholder="Pilih kategori" />
                 </FormKolom>
                 <FormKolom id="dusun" label="Dusun terkait" galat={galat.dusun}>
-                    <Pilih id="dusun" nilai={n.dusun} onUbah={ubah('dusun')} galat={galat.dusun} opsi={DUSUN.map((d) => ({ value: d, label: `Dusun ${d}` }))} placeholder="Pilih dusun" />
+                    <Pilih id="dusun" nilai={n.dusun} onUbah={ubah('dusun')} galat={galat.dusun} opsi={opsiSemuaDusun.map((d) => ({ value: d, label: `Dusun ${d}` }))} placeholder="Pilih dusun" />
                 </FormKolom>
                 <div className="md:col-span-2">
                     <FormKolom id="lokasi" label="Lokasi proyek" galat={galat.lokasi} petunjuk="Alamat atau patokan lokasi pekerjaan, mis. nama jalan dan RT/RW.">
@@ -190,10 +207,10 @@ export default function ProyekForm({ awal, memproses = false, onSimpan, onBatal 
 
             <Seksi nomor="3" judul="Informasi Pelaksanaan" deskripsi="Jadwal, status, dan kemajuan pekerjaan.">
                 <FormKolom id="mulai" label="Tanggal mulai" galat={galat.mulai}>
-                    <input type="date" {...input('mulai')} className={`${kelasInput(galat.mulai)} h-11`} />
+                    <DatePicker id="mulai" value={n.mulai} max={n.target || undefined} onChange={ubah('mulai')} label="Tanggal mulai" placeholder="Pilih tanggal mulai" className="[&>button]:bg-white" />
                 </FormKolom>
                 <FormKolom id="target" label="Target penyelesaian" galat={galat.target}>
-                    <input type="date" min={n.mulai || undefined} {...input('target')} className={`${kelasInput(galat.target)} h-11`} />
+                    <DatePicker id="target" value={n.target} min={n.mulai || undefined} onChange={ubah('target')} label="Target penyelesaian" placeholder="Pilih target penyelesaian" align="right" className="[&>button]:bg-white" />
                 </FormKolom>
                 <FormKolom id="status" label="Status proyek">
                     <Pilih id="status" nilai={n.status} onUbah={ubah('status')} opsi={URUTAN_STATUS_PROYEK.map((s) => ({ value: s, label: STATUS_PROYEK[s].label }))} placeholder="Pilih status" />
@@ -207,14 +224,26 @@ export default function ProyekForm({ awal, memproses = false, onSimpan, onBatal 
                         </div>
                     </div>
                 </FormKolom>
+                <FormKolom id="kontraktor" label="Pelaksana / Kontraktor (opsional)">
+                    <input type="text" maxLength={150} placeholder="Contoh: CV Karya Mandiri / Swakelola TPK" {...input('kontraktor')} className={`${kelasInput(false)} h-11`} />
+                </FormKolom>
+                <FormKolom id="volume" label="Volume fisik (opsional)">
+                    <input type="text" maxLength={200} placeholder="Contoh: Drainase beton 320 m" {...input('volume')} className={`${kelasInput(false)} h-11`} />
+                </FormKolom>
+                <FormKolom id="lat" label="Latitude peta (opsional)" petunjuk="Contoh: -7.5765 untuk pin di Radar Proyek.">
+                    <input type="number" step="any" placeholder="-7.5765" {...input('lat')} className={`${kelasInput(false)} h-11 font-mono`} />
+                </FormKolom>
+                <FormKolom id="lng" label="Longitude peta (opsional)" petunjuk="Contoh: 112.2255 untuk pin di Radar Proyek.">
+                    <input type="number" step="any" placeholder="112.2255" {...input('lng')} className={`${kelasInput(false)} h-11 font-mono`} />
+                </FormKolom>
             </Seksi>
 
-            <section aria-labelledby="seksi-4" className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
-                <div className="mb-5 flex items-start gap-3">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-soft text-sm font-bold text-cta" aria-hidden="true">4</span>
+            <section aria-labelledby="seksi-4" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+                <div className="mb-4 flex items-start gap-3 border-b border-slate-100 pb-3.5 sm:mb-5">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-blue-100 bg-blue-50 text-xs font-extrabold text-blue-600 tabular-nums" aria-hidden="true">4</span>
                     <div>
-                        <h2 id="seksi-4" className="text-base font-bold text-navy">Dokumentasi</h2>
-                        <p className="text-[13px] text-muted">Foto dan berkas pendukung. Pratinjau hanya di layar ini sampai backend tersambung.</p>
+                        <h2 id="seksi-4" className="text-[15px] font-bold tracking-tight text-slate-900">Dokumentasi</h2>
+                        <p className="mt-0.5 text-xs text-slate-500">Unggah foto utama, galeri dokumentasi, dan dokumen pendukung proyek.</p>
                     </div>
                 </div>
                 <div className="grid gap-6 lg:grid-cols-2">
@@ -240,8 +269,8 @@ export default function ProyekForm({ awal, memproses = false, onSimpan, onBatal 
                 </p>
             )}
 
-            <div className="flex flex-col-reverse gap-2 rounded-2xl border border-line bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-[13px] text-muted">{kotor ? 'Ada perubahan yang belum disimpan.' : mode === 'ubah' ? 'Belum ada perubahan.' : 'Isian bertanda wajib harus lengkap.'}</p>
+            <div className="flex flex-col-reverse gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs text-slate-500">{kotor ? 'Ada perubahan yang belum disimpan.' : mode === 'ubah' ? 'Belum ada perubahan.' : 'Isian bertanda wajib harus lengkap.'}</p>
                 <div className="flex flex-col-reverse gap-2 sm:flex-row">
                     <button type="button" onClick={batal} className={tombolSekunder}>Batal</button>
                     <button type="submit" disabled={memproses || (mode === 'ubah' && !kotor)} className={tombolUtama}>

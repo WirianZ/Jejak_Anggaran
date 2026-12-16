@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\PengajuanSurat;
+use App\Models\ProfilDesa;
 use App\Models\SuratTerbit;
 use App\Support\FieldSurat;
 use App\Support\TemplateSurat;
@@ -32,6 +33,7 @@ class SuratTerbitController extends Controller
 
         $pengajuan->load(['surat', 'pemohon', 'suratTerbit']);
         $surat = $pengajuan->suratTerbit;
+        $desa = ProfilDesa::untukSurat();
 
         return Inertia::render('pegawai/surat/buat', [
             'pengajuan' => [
@@ -42,8 +44,8 @@ class SuratTerbitController extends Controller
             'form' => [
                 'nomor_surat' => $surat?->nomor_surat ?? $this->nomorUsulan(),
                 'tanggal_surat' => ($surat?->tanggal_surat ?? now())->toDateString(),
-                'penandatangan_nama' => $surat?->penandatangan_nama ?? config('desa.kepala_desa'),
-                'penandatangan_jabatan' => $surat?->penandatangan_jabatan ?? config('desa.jabatan_penandatangan'),
+                'penandatangan_nama' => $surat?->penandatangan_nama ?? $desa['kepala_desa'],
+                'penandatangan_jabatan' => $surat?->penandatangan_jabatan ?? $desa['jabatan_penandatangan'],
             ],
             'sudahAda' => (bool) $surat,
             'dariMaster' => $this->dariMaster($request),
@@ -130,6 +132,26 @@ class SuratTerbitController extends Controller
             ->stream($nama);
     }
 
+    public function unduhWarga(Request $request, string $kode)
+    {
+        $pengajuan = PengajuanSurat::with(['surat', 'pemohon', 'suratTerbit'])
+            ->where('nomor', strtoupper(trim($kode)))
+            ->firstOrFail();
+
+        $user = $request->user();
+        abort_unless($user && ((int) $pengajuan->id_pemohon === (int) $user->getKey() || $user->isPegawai()), 403);
+
+        $surat = $pengajuan->suratTerbit;
+        $view = TemplateSurat::view((int) $pengajuan->id_surat);
+        abort_unless($surat && $view && $pengajuan->status === PengajuanSurat::TERBIT, 404);
+
+        $nama = 'Surat-'.Str::slug($pengajuan->surat?->nama_surat ?? 'surat').'-'.Str::slug($pengajuan->nomor).'.pdf';
+
+        return Pdf::loadView($view, $this->dataSurat($pengajuan, $surat))
+            ->setPaper('a4', 'portrait')
+            ->download($nama);
+    }
+
     public function terbitkan(Request $request, PengajuanSurat $pengajuan): RedirectResponse
     {
         $pegawaiId = $request->user()->getKey();
@@ -184,8 +206,9 @@ class SuratTerbitController extends Controller
     {
         $tahun = now()->year;
         $urut = SuratTerbit::whereYear('created_at', $tahun)->count() + 1;
+        $desa = ProfilDesa::untukSurat();
 
-        return sprintf('%03d/%s/%d', $urut, config('desa.kode_surat'), $tahun);
+        return sprintf('%03d/%s/%d', $urut, $desa['kode_surat'], $tahun);
     }
 
     /** True bila permintaan datang dari menu Master Jenis Surat (bukan Meja Kerja Surat). */
@@ -211,8 +234,14 @@ class SuratTerbitController extends Controller
     /** Data yang dikirim ke template Blade. */
     private function dataSurat(PengajuanSurat $pengajuan, SuratTerbit $surat): array
     {
+        $rincian = $pengajuan->surat
+            ? FieldSurat::rincianUntukSurat($pengajuan->surat, $pengajuan->data)
+            : FieldSurat::rincian((int) $pengajuan->id_surat, $pengajuan->data);
+
         return [
-            'desa' => config('desa'),
+            'judulSurat' => $pengajuan->surat?->nama_surat ?? 'Surat Keterangan',
+            'rincian' => $rincian,
+            'desa' => ProfilDesa::untukSurat(),
             'pemohon' => $pengajuan->pemohon,
             'data' => $pengajuan->data ?? [],
             'keperluan' => $pengajuan->keperluan,

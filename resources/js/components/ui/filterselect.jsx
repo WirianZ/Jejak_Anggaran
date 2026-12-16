@@ -1,23 +1,20 @@
 import { useId } from 'react';
-import { ChevronDown } from 'lucide-react';
+import Select2 from './select2';
 
-// Filter berbentuk dropdown. options: [{ value, label }]
-export default function FilterSelect({ label, value, onChange, options, className = '' }) {
+// Filter dropdown bergaya Select2. options: [{ value, label }]
+export default function FilterSelect({ label, value, onChange, options, placeholder = 'Pilih…', className = '' }) {
     const id = useId();
     return (
-        <div className={`relative ${className}`}>
+        <div className={className}>
             <label htmlFor={id} className="sr-only">{label}</label>
-            <select
+            <Select2
                 id={id}
                 value={value}
-                onChange={(e) => onChange(e.target.value)}
-                className="h-10 w-full appearance-none rounded-xl border border-edge bg-white pl-3.5 pr-9 text-sm font-medium text-navy transition-colors hover:border-primary focus:border-primary-dark focus:outline-none focus:ring-[3px] focus:ring-primary/30"
-            >
-                {options.map((o) => (
-                    <option key={o.value} value={o.value}>{o.label}</option>
-                ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7C8CA0]" aria-hidden="true" />
+                onChange={onChange}
+                options={options}
+                placeholder={placeholder}
+                ariaLabel={label}
+            />
         </div>
     );
 }

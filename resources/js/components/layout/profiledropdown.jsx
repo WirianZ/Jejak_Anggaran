@@ -22,19 +22,19 @@ export default function ProfileDropdown({ nama, role, foto }) {
                 onClick={() => setBuka((v) => !v)}
                 aria-expanded={buka}
                 aria-controls="menu-profil-pegawai"
-                className="flex items-center gap-2.5 rounded-xl p-1.5 text-left transition-colors hover:bg-surface focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary sm:pr-3"
+                className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-2 py-1 text-left transition-colors hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40 sm:pr-3"
             >
-                <Avatar nama={nama} foto={foto} className="h-9 w-9 text-[13px]" />
+                <Avatar nama={nama} foto={foto} className="h-8 w-8 text-xs" />
                 <span className="hidden min-w-0 sm:block">
-                    <span className="block max-w-[150px] truncate text-[13px] font-bold leading-tight text-navy">{nama}</span>
-                    <span className="mt-0.5 block text-[11px] font-medium leading-tight text-body">{role}</span>
+                    <span className="block max-w-[150px] truncate text-xs font-bold leading-tight text-slate-900">{nama}</span>
+                    <span className="mt-0.5 block text-[11px] font-medium leading-tight text-slate-500">{role}</span>
                 </span>
-                <ChevronDown className={`hidden h-4 w-4 text-body transition-transform sm:block ${buka ? 'rotate-180' : ''}`} aria-hidden="true" />
+                <ChevronDown className={`hidden h-3.5 w-3.5 text-slate-400 transition-transform sm:block ${buka ? 'rotate-180' : ''}`} aria-hidden="true" />
                 <span className="sr-only">Menu profil {nama}</span>
             </button>
 
             {buka && (
-                <div id="menu-profil-pegawai" className="absolute right-0 top-[calc(100%+8px)] z-40 w-56 rounded-2xl border border-line bg-white p-2 shadow-[0_20px_44px_-18px_rgba(24,50,75,0.35)]">
+                <div id="menu-profil-pegawai" className="absolute right-0 top-[calc(100%+8px)] z-40 w-56 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg shadow-slate-900/10">
                     <div className="px-3 pb-2.5 pt-2 sm:hidden">
                         <p className="truncate text-sm font-bold text-navy">{nama}</p>
                         <p className="mt-0.5 text-xs font-medium text-body">{role}</p>

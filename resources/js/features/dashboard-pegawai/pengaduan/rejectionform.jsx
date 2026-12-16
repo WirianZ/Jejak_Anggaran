@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Select2 from '../../../components/ui/select2';
 import { ALASAN_TOLAK } from '../shared/pengaduanstatus';
 import { hariIni, tanggalIndo } from '../shared/pengaduanformat';
 import FormKolom, { kelasInput, tombolSekunder } from './formkolom';
@@ -7,7 +8,7 @@ const MIN = 20;
 
 // Form penolakan laporan. Semua kolom wajib. Modal ini sekaligus menjadi konfirmasi:
 // pegawai harus mencentang pernyataan sebelum keputusan dikirim.
-export default function RejectionForm({ pengaduan, namaPegawai, onTolak, onBatal }) {
+export default function RejectionForm({ pengaduan, namaPegawai, onTolak, onBatal, memproses = false }) {
     const [alasan, setAlasan] = useState('');
     const [hasil, setHasil] = useState('');
     const [catatan, setCatatan] = useState('');
@@ -40,10 +41,16 @@ export default function RejectionForm({ pengaduan, namaPegawai, onTolak, onBatal
             </FormKolom>
 
             <FormKolom id="tolak-alasan" label="Alasan penolakan" galat={galat.alasan}>
-                <select id="tolak-alasan" value={alasan} onChange={(e) => setAlasan(e.target.value)} aria-invalid={galat.alasan ? 'true' : undefined} className={kelasInput(galat.alasan)}>
-                    <option value="">Pilih alasan</option>
-                    {ALASAN_TOLAK.map((a) => <option key={a} value={a}>{a}</option>)}
-                </select>
+                <Select2
+                    id="tolak-alasan"
+                    value={alasan}
+                    onChange={setAlasan}
+                    options={ALASAN_TOLAK}
+                    placeholder="Pilih alasan"
+                    error={Boolean(galat.alasan)}
+                    size="lg"
+                    triggerClassName="bg-white"
+                />
             </FormKolom>
 
             <FormKolom id="tolak-hasil" label="Hasil pemeriksaan atau penyelidikan" galat={galat.hasil} petunjuk="Jelaskan apa yang diperiksa dan temuannya. Tercatat di riwayat dan dapat dilihat pelapor.">
@@ -63,9 +70,9 @@ export default function RejectionForm({ pengaduan, namaPegawai, onTolak, onBatal
             </div>
 
             <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
-                <button type="button" onClick={onBatal} className={tombolSekunder}>Batal</button>
-                <button type="submit" className="inline-flex h-11 items-center justify-center rounded-xl border border-alert bg-alert px-5 text-sm font-semibold text-white transition-colors hover:border-[#9E4450] hover:bg-[#9E4450] focus:outline-none focus-visible:ring-[3px] focus-visible:ring-alert/40 focus-visible:ring-offset-2">
-                    Tolak Laporan
+                <button type="button" onClick={onBatal} disabled={memproses} className={tombolSekunder}>Batal</button>
+                <button type="submit" disabled={memproses} className="inline-flex h-11 items-center justify-center rounded-xl border border-alert bg-alert px-5 text-sm font-semibold text-white transition-colors hover:border-[#9E4450] hover:bg-[#9E4450] focus:outline-none focus-visible:ring-[3px] focus-visible:ring-alert/40 focus-visible:ring-offset-2 disabled:opacity-60">
+                    {memproses ? 'Memproses…' : 'Tolak Laporan'}
                 </button>
             </div>
         </form>

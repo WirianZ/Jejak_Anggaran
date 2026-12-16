@@ -35,12 +35,17 @@ class WilayahDusunController extends Controller
     {
         $data = $request->validate([
             'nama'                      => 'required|string|max:100',
+            'alamat'                    => 'nullable|string|max:255',
+            'deskripsi'                 => 'nullable|string|max:1000',
             'kepala_nama'               => 'nullable|string|max:100',
+            'kepala_nik'                => 'nullable|digits:16',
             'kepala_telepon'            => 'nullable|string|max:20',
             'wilayah'                   => 'required|array|min:1',
             'wilayah.*.id'              => 'nullable|integer',
             'wilayah.*.rw'              => 'required|string|max:5',
             'wilayah.*.rt'              => 'required|string|max:5',
+            'wilayah.*.ketua_rw'        => 'nullable|string|max:100',
+            'wilayah.*.ketua_rt'        => 'nullable|string|max:100',
             'wilayah.*.jumlah_penduduk' => 'required|integer|min:0',
             'wilayah.*.jumlah_kk'       => 'required|integer|min:0',
         ]);
@@ -65,7 +70,10 @@ class WilayahDusunController extends Controller
         DB::transaction(function () use ($data, $lama) {
             $umum = [
                 'nama_dusun'         => $data['nama'],
+                'alamat'             => $data['alamat'] ?: null,
+                'deskripsi'          => $data['deskripsi'] ?: null,
                 'nama_kepala_dusun'  => $data['kepala_nama'] ?: null,
+                'nik_kepala_dusun'   => $data['kepala_nik'] ?: null,
                 'no_hp_kepala_dusun' => $data['kepala_telepon'] ?: null,
             ];
             $dipakai = [];
@@ -74,6 +82,8 @@ class WilayahDusunController extends Controller
                 $isi = $umum + [
                     'rw'              => $w['rw'],
                     'rt'              => $w['rt'],
+                    'ketua_rw'        => $w['ketua_rw'] ?: null,
+                    'ketua_rt'        => $w['ketua_rt'] ?: null,
                     'jumlah_penduduk' => $w['jumlah_penduduk'],
                     'jumlah_kk'       => $w['jumlah_kk'],
                 ];
@@ -87,6 +97,16 @@ class WilayahDusunController extends Controller
         });
 
         return redirect('/dashboard/pegawai/wilayah-dusun')->with('sukses', 'Data dusun berhasil disimpan.');
+    }
+
+    public function destroy(int $id)
+    {
+        $awal = Wilayah::findOrFail($id);
+        $nama = $awal->nama_dusun;
+
+        DB::transaction(fn () => Wilayah::where('nama_dusun', $nama)->delete());
+
+        return redirect('/dashboard/pegawai/wilayah-dusun')->with('sukses', "Dusun {$nama} berhasil dihapus.");
     }
 
     private static function cari(int $id): array
@@ -106,21 +126,21 @@ class WilayahDusunController extends Controller
                     'id'         => $awal->id_wilayah,
                     'kode'       => 'DSN-' . str_pad($awal->id_wilayah, 3, '0', STR_PAD_LEFT),
                     'nama'       => $nama,
-                    'alamat'     => '-',
-                    'keterangan' => '-',
-                    'deskripsi'  => '-',
+                    'alamat'     => $awal->alamat ?: '-',
+                    'keterangan' => $awal->deskripsi ?: '-',
+                    'deskripsi'  => $awal->deskripsi ?: '-',
                     'rt'         => $baris->count(),
                     'rw'         => $baris->pluck('rw')->unique()->count(),
                     'kepala'     => $kepala ? [
                         'nama'    => $kepala->nama_kepala_dusun,
-                        'nik'     => '-',
+                        'nik'     => $kepala->nik_kepala_dusun ?: '-',
                         'telepon' => $kepala->no_hp_kepala_dusun ?: '-',
                     ] : null,
                     'penduduk'   => ['jiwa' => (int) $baris->sum('jumlah_penduduk'), 'kk' => (int) $baris->sum('jumlah_kk')],
                     'struktur'   => $baris->groupBy('rw')->map(fn ($r, $rw) => [
                         'rw'    => $rw,
-                        'ketua' => '-',
-                        'rt'    => $r->map(fn ($x) => ['no' => $x->rt, 'ketua' => '-'])->values()->all(),
+                        'ketua' => $r->first(fn ($x) => filled($x->ketua_rw))?->ketua_rw ?: '-',
+                        'rt'    => $r->map(fn ($x) => ['no' => $x->rt, 'ketua' => $x->ketua_rt ?: '-'])->values()->all(),
                     ])->values()->all(),
                     'riwayat'    => [],
                     // Baris mentah per RT/RW, dipakai form edit.
@@ -128,6 +148,8 @@ class WilayahDusunController extends Controller
                         'id'              => $b->id_wilayah,
                         'rw'              => $b->rw,
                         'rt'              => $b->rt,
+                        'ketua_rw'        => $b->ketua_rw ?? '',
+                        'ketua_rt'        => $b->ketua_rt ?? '',
                         'jumlah_penduduk' => $b->jumlah_penduduk,
                         'jumlah_kk'       => $b->jumlah_kk,
                     ])->values()->all(),

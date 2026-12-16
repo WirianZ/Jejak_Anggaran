@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Select2 from './select2';
 
 const ICON_PATHS = {
     id: <><rect x="3" y="5" width="18" height="14" rx="2.5" /><circle cx="9" cy="11" r="2" /><path d="M6.5 16c.6-1.4 1.6-2 2.5-2s1.9.6 2.5 2M14 10h4M14 13.5h3" /></>,
@@ -16,14 +17,14 @@ const ICON_PATHS = {
 function LeadingIcon({ name }) {
     if (!name) return null;
     return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#7C8CA0]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 z-10 h-[18px] w-[18px] -translate-y-1/2 text-[#7C8CA0]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             {ICON_PATHS[name]}
         </svg>
     );
 }
 
 export const inputClass = (error) =>
-    `h-[46px] w-full rounded-xl border bg-white px-4 text-[15px] text-navy placeholder:text-[#94A3B8] transition-colors focus:outline-none focus:ring-[3px] read-only:cursor-not-allowed read-only:bg-surface read-only:text-muted ${
+    `h-[46px] w-full rounded-xl border bg-white px-4 text-base text-navy placeholder:text-[#94A3B8] transition-colors focus:outline-none focus:ring-[3px] read-only:cursor-not-allowed read-only:bg-surface read-only:text-muted sm:h-11 sm:text-sm ${
         error
             ? 'border-alert focus:ring-alert/25'
             : 'border-edge hover:border-primary focus:border-primary-dark focus:ring-primary/30'
@@ -31,21 +32,21 @@ export const inputClass = (error) =>
 
 function Wrapper({ id, label, error, hint, aside, children }) {
     return (
-        <div>
-            <div className="mb-2 flex items-center justify-between gap-3">
-                <label htmlFor={id} className="block text-sm font-semibold text-navy">
+        <div className="min-w-0">
+            <div className="mb-1.5 flex min-h-6 flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                <label htmlFor={id} className="block text-[13px] font-semibold text-navy">
                     {label}
                 </label>
                 {aside}
             </div>
             {children}
             {error ? (
-                <p id={`${id}-error`} role="alert" className="mt-2 text-[13px] font-medium text-alert">
+                <p id={`${id}-error`} role="alert" className="mt-1.5 text-xs font-medium text-alert">
                     {error}
                 </p>
             ) : (
                 hint && (
-                    <p id={`${id}-hint`} className="mt-2 text-[13px] text-muted">
+                    <p id={`${id}-hint`} className="mt-1.5 text-xs leading-relaxed text-muted">
                         {hint}
                     </p>
                 )
@@ -74,28 +75,23 @@ export function TextField({ id, label, error, hint, icon, aside, className = '',
     );
 }
 
-export function SelectField({ id, label, error, hint, icon, aside, options = [], placeholder = 'Pilih…', ...props }) {
+export function SelectField({ id, label, error, hint, icon, aside, options = [], placeholder = 'Pilih…', value = '', onChange, disabled, ...props }) {
     return (
         <Wrapper id={id} label={label} error={error} hint={hint} aside={aside}>
-            <div className="relative">
-                <LeadingIcon name={icon} />
-                <select
-                    id={id}
-                    name={id}
-                    aria-invalid={error ? 'true' : undefined}
-                    aria-describedby={describedBy(id, error, hint)}
-                    className={`${inputClass(error)} appearance-none pr-10 ${icon ? 'pl-11' : ''} ${props.value ? '' : 'text-[#94A3B8]'}`}
-                    {...props}
-                >
-                    <option value="">{placeholder}</option>
-                    {options.map((o) => (
-                        <option key={o} value={o} className="text-navy">{o}</option>
-                    ))}
-                </select>
-                <svg viewBox="0 0 24 24" aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7C8CA0]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M6 9l6 6 6-6" />
-                </svg>
-            </div>
+            <Select2
+                id={id}
+                name={id}
+                value={value}
+                onChange={(v) => onChange?.({ target: { name: id, value: v } })}
+                options={options}
+                placeholder={placeholder}
+                disabled={disabled}
+                error={Boolean(error)}
+                leadingIcon={icon ? <LeadingIcon name={icon} /> : null}
+                size="lg"
+                ariaDescribedBy={describedBy(id, error, hint)}
+                triggerClassName="bg-white"
+            />
         </Wrapper>
     );
 }

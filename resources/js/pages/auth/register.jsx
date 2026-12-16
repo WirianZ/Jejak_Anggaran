@@ -1,4 +1,4 @@
-import { Link, router, useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import AuthLayout from '../../components/auth/authlayout';
 import { PasswordField, TextField, digitsOnly, submitClass } from '../../components/ui/field';
 
@@ -8,13 +8,6 @@ export default function Register() {
     const submit = (e) => {
         e.preventDefault();
         post('/register', {
-            onSuccess: () => {
-                // Setelah daftar, kembali ke halaman login dengan pesan "berhasil daftar".
-                // Jika server sudah mengarahkan ke /login sendiri, langkah ini dilewati.
-                if (window.location.pathname !== '/login') {
-                    router.visit('/login?registered=1', { replace: true });
-                }
-            },
             onFinish: () => reset('password'),
         });
     };

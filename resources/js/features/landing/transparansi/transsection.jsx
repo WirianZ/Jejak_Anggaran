@@ -59,12 +59,11 @@ export default function TransparencySection() {
         <section
             id="transparansi-anggaran"
             aria-labelledby="transparansi-title"
-            // Mulai dari white agar menyambung dengan akhir gradient section katalog di atasnya
-            className="relative -mt-px overflow-hidden bg-gradient-to-b from-white to-soft py-8 sm:py-10 lg:py-8"
+            className="relative overflow-hidden border-b border-slate-200/80 bg-white py-14 sm:py-16 lg:py-20"
         >
             <TransparencyBackdrop />
 
-            <div className="relative mx-auto max-w-[1280px] px-5 sm:px-10">
+            <div className="relative mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
                 <Reveal>
                     <TransparencyHeader
                         year={meta.year}
@@ -74,7 +73,7 @@ export default function TransparencySection() {
                     />
                 </Reveal>
 
-                <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3 lg:mt-5">
+                <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3 lg:mt-10">
                     {cards.map(({ id, ...card }, i) => (
                         <Reveal key={id} delay={i * 80} className="h-full">
                             <SummaryCard {...card} />
@@ -82,13 +81,13 @@ export default function TransparencySection() {
                     ))}
                 </div>
 
-                <div className="mt-4">
+                <div className="mt-5">
                     <Reveal>
                         <AllocationBar allocations={allocations} total={s.realisasi} />
                     </Reveal>
                 </div>
 
-                <div className="mt-8 lg:mt-8">
+                <div className="mt-8 lg:mt-10">
                     <Reveal>
                         <TransTabs />
                     </Reveal>

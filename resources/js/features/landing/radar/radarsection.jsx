@@ -9,12 +9,17 @@ import { RadarBackdrop } from '../../../components/ui/backdrops';
 import { sampleDocs } from './radardata';
 
 // Semua prop opsional. Kirim dari Laravel lewat Inertia bila data sudah dinamis.
-// submitUrl: endpoint POST untuk unggah foto (kosong = mode demo).
-export default function RadarSection({ photos: initialPhotos = sampleDocs, submitUrl = null }) {
-    const projects = usePage().props.proyek ?? [];
+export default function RadarSection({ photos: initialPhotos = sampleDocs }) {
+    const { props } = usePage();
+    const projects = props.proyek ?? [];
+    const user = props.auth?.user ?? null;
+    const isWarga = Number(user?.id_role) === 1;
+    const serverPhotos = Array.isArray(props.fotoProyek) ? props.fotoProyek : initialPhotos;
+
     const [filter, setFilter] = useState('semua');
     const [selectedId, setSelectedId] = useState(projects[0]?.id ?? null);
-    const [photos, setPhotos] = useState(initialPhotos);
+    const [tambahan, setTambahan] = useState([]);
+    const photos = Array.isArray(props.fotoProyek) ? serverPhotos : [...tambahan, ...serverPhotos];
 
     const filtered = useMemo(
         () => (filter === 'semua' ? projects : projects.filter((p) => p.status === filter)),
@@ -46,14 +51,14 @@ export default function RadarSection({ photos: initialPhotos = sampleDocs, submi
         <section
             id="radar-pembangunan"
             aria-labelledby="radar-title"
-            className="relative -mt-px overflow-hidden bg-gradient-to-b from-soft to-surface pb-10 pt-6 sm:pb-12 sm:pt-8 lg:pb-10 lg:pt-8"
+            className="relative overflow-hidden border-b border-slate-200/80 bg-slate-50 py-14 sm:py-16 lg:py-20"
         >
             <RadarBackdrop />
-            <div className="relative mx-auto max-w-[1280px] px-5 sm:px-10">
+            <div className="relative mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
                 <RadarHeader projectCount={projects.length} photoCount={photos.length} onUploadClick={goToUpload} />
 
                 {/* Urutan di mobile: peta, daftar, detail, unggah. Di desktop: 2 kolom x 2 baris */}
-                <div className="mt-5 grid grid-cols-1 gap-4 lg:mt-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start xl:grid-cols-[minmax(0,1fr)_380px]">
+                <div className="mt-8 grid grid-cols-1 gap-5 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start xl:grid-cols-[minmax(0,1fr)_400px]">
                     <RadarMap
                         projects={filtered}
                         selectedId={selected?.id}
@@ -79,8 +84,15 @@ export default function RadarSection({ photos: initialPhotos = sampleDocs, submi
                         <UploadCard
                             projects={projects}
                             defaultProjectId={selected?.id}
-                            submitUrl={submitUrl}
-                            onSubmitted={(photo) => setPhotos((prev) => [photo, ...prev])}
+                            submitUrl={isWarga ? '/dashboard/warga/laporan' : null}
+                            modeLaporanWarga={isWarga}
+                            defaultName={user?.nama ?? ''}
+                            wajibMasuk={!isWarga}
+                            onSubmitted={(photo) => {
+                                if (!Array.isArray(props.fotoProyek)) {
+                                    setTambahan((prev) => [photo, ...prev]);
+                                }
+                            }}
                         />
                     </div>
                 </div>

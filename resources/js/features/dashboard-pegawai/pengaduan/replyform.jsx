@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Send } from 'lucide-react';
+import Select2 from '../../../components/ui/select2';
 import StatusBadge, { STATUS_PENGADUAN, TRANSISI } from '../shared/pengaduanstatus';
 import FormKolom, { kelasInput, tombolSekunder, tombolUtama } from './formkolom';
 
@@ -7,7 +8,7 @@ const MAKS = 1000;
 
 // Form tanggapan pegawai. Tanggapan dikirim ke pelapor; status boleh diperbarui sekaligus
 // (isi tanggapan menjadi keterangan di riwayat). Isi laporan asli warga tidak bisa diubah dari sini.
-export default function ReplyForm({ pengaduan, onKirim, onBatal }) {
+export default function ReplyForm({ pengaduan, onKirim, onBatal, memproses = false }) {
     const [isi, setIsi] = useState('');
     const [statusBaru, setStatusBaru] = useState('');
     const [galat, setGalat] = useState('');
@@ -46,12 +47,18 @@ export default function ReplyForm({ pengaduan, onKirim, onBatal }) {
                 label="Perbarui status (opsional)"
                 petunjuk={statusBaru ? 'Isi tanggapan di atas dicatat sebagai keterangan perubahan status.' : 'Biarkan bila status tidak berubah.'}
             >
-                <select id="status-baru" value={statusBaru} onChange={(e) => setStatusBaru(e.target.value)} className={kelasInput(false)}>
-                    <option value="">Tidak ubah status (tetap {STATUS_PENGADUAN[pengaduan.status].label})</option>
-                    {pilihan.map((s) => (
-                        <option key={s} value={s}>{STATUS_PENGADUAN[s].label}</option>
-                    ))}
-                </select>
+                <Select2
+                    id="status-baru"
+                    value={statusBaru}
+                    onChange={setStatusBaru}
+                    options={[
+                        { value: '', label: `Tidak ubah status (tetap ${STATUS_PENGADUAN[pengaduan.status].label})` },
+                        ...pilihan.map((s) => ({ value: s, label: STATUS_PENGADUAN[s].label })),
+                    ]}
+                    placeholder={`Tidak ubah status (tetap ${STATUS_PENGADUAN[pengaduan.status].label})`}
+                    size="lg"
+                    triggerClassName="bg-white"
+                />
             </FormKolom>
 
             {statusBaru && (
@@ -61,10 +68,10 @@ export default function ReplyForm({ pengaduan, onKirim, onBatal }) {
             )}
 
             <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
-                <button type="button" onClick={onBatal} className={tombolSekunder}>Batal</button>
-                <button type="submit" className={tombolUtama}>
+                <button type="button" onClick={onBatal} disabled={memproses} className={tombolSekunder}>Batal</button>
+                <button type="submit" disabled={memproses} className={tombolUtama}>
                     <Send className="h-4 w-4" aria-hidden="true" />
-                    Kirim Tanggapan
+                    {memproses ? 'Mengirim…' : 'Kirim Tanggapan'}
                 </button>
             </div>
         </form>

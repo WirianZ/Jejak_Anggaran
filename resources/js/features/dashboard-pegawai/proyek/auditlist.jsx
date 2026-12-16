@@ -19,40 +19,66 @@ export default function AuditList({ audit, onBuka }) {
 
     if (audit.length === 0) {
         return (
-            <div className="rounded-2xl border border-line bg-white shadow-sm">
+            <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <EmptyState ikon={ShieldCheck} judul="Belum ada laporan audit" deskripsi="Laporan warga mengenai proyek ini akan muncul di sini." />
             </div>
         );
     }
 
-    const pil = (id, label) => (
-        <button
-            key={id}
-            type="button"
-            aria-pressed={status === id}
-            onClick={() => setStatus(id)}
-            className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition-colors focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary ${status === id ? 'border-cta bg-cta text-white' : 'border-edge bg-white text-navy hover:border-primary'}`}
-        >
-            {label}
-            <span className={`rounded-full px-1.5 text-[11px] ${status === id ? 'bg-white/25' : 'bg-surface text-body'}`}>{jumlah(id)}</span>
-        </button>
-    );
+    const pil = (id, label) => {
+        const on = status === id;
+        return (
+            <button
+                key={id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setStatus(id)}
+                className={`inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 text-xs font-semibold transition-all duration-150 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-blue-500/30 ${
+                    on
+                        ? 'border-blue-600 bg-blue-600 text-white shadow-xs shadow-blue-600/20'
+                        : 'border-slate-200 bg-slate-50/70 text-slate-600 hover:border-blue-200 hover:bg-blue-50/60 hover:text-blue-700'
+                }`}
+            >
+                <span>{label}</span>
+                <span
+                    className={`grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[10px] font-bold leading-none tabular-nums ${
+                        on ? 'bg-white/20 text-white' : 'border border-slate-200/80 bg-white text-slate-500'
+                    }`}
+                >
+                    {jumlah(id)}
+                </span>
+            </button>
+        );
+    };
 
     return (
         <section aria-label="Daftar laporan audit" className="space-y-4">
-            <div className="rounded-2xl border border-line bg-white p-4 shadow-sm sm:p-5">
-                <div className="-mx-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                    <div className="flex w-max gap-2" role="group" aria-label="Saring menurut status laporan">
+            <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+                <div className="-mx-4 overflow-x-auto border-b border-slate-100 px-4 pb-3 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    <div className="flex w-max gap-1.5 sm:w-auto sm:flex-wrap" role="group" aria-label="Saring menurut status laporan">
                         {pil('semua', 'Semua')}
                         {URUTAN_STATUS_AUDIT.map((s) => pil(s, STATUS_AUDIT[s].label))}
                     </div>
                 </div>
-                <SearchInput value={kata} onChange={setKata} placeholder="Cari judul atau isi laporan…" label="Cari laporan audit" className="mt-3" />
+                <SearchInput value={kata} onChange={setKata} placeholder="Cari judul atau isi laporan…" label="Cari laporan audit" />
             </div>
 
             {tampil.length === 0 ? (
-                <div className="rounded-2xl border border-line bg-white shadow-sm">
-                    <EmptyState ikon={SearchX} judul="Tidak ada laporan yang cocok" deskripsi="Ganti status atau kata kunci pencarian." aksi={<button type="button" onClick={() => { setStatus('semua'); setKata(''); }} className="inline-flex h-10 items-center rounded-xl border border-edge bg-white px-4 text-sm font-semibold text-navy hover:border-primary hover:bg-surface">Reset</button>} />
+                <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+                    <EmptyState
+                        ikon={SearchX}
+                        judul="Tidak ada laporan yang cocok"
+                        deskripsi="Ganti status atau kata kunci pencarian."
+                        aksi={
+                            <button
+                                type="button"
+                                onClick={() => { setStatus('semua'); setKata(''); }}
+                                className="inline-flex h-9 items-center rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                            >
+                                Reset filter
+                            </button>
+                        }
+                    />
                 </div>
             ) : (
                 <div className="space-y-3">

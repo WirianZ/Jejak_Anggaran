@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Send } from 'lucide-react';
 import Dialog from '../../../components/ui/dialog';
+import Select2 from '../../../components/ui/select2';
 import FormKolom, { kelasInput, tombolSekunder, tombolUtama } from '../pengaduan/formkolom';
 import { AuditStatusBadge, STATUS_AUDIT, TRANSISI_AUDIT } from './proyekstatus';
 
@@ -14,6 +15,7 @@ export default function AuditReply({ laporan: a, onKirim }) {
     const [statusBaru, setStatusBaru] = useState('');
     const [galat, setGalat] = useState('');
     const [konfirmasi, setKonfirmasi] = useState(false);
+    const [memproses, setMemproses] = useState(false);
 
     const pilihan = TRANSISI_AUDIT[a.status];
     if (pilihan.length === 0) {
@@ -25,15 +27,18 @@ export default function AuditReply({ laporan: a, onKirim }) {
     }
 
     const kirim = () => {
-        const r = onKirim({ isi, statusBaru });
-        if (r.ok) {
-            setIsi('');
-            setStatusBaru('');
-            setGalat('');
-        } else {
-            setGalat(r.pesan);
-        }
-        setKonfirmasi(false);
+        setMemproses(true);
+        onKirim({ isi, statusBaru }, (r) => {
+            setMemproses(false);
+            if (r?.ok) {
+                setIsi('');
+                setStatusBaru('');
+                setGalat('');
+            } else {
+                setGalat(r?.pesan || 'Gagal mengirim tanggapan.');
+            }
+            setKonfirmasi(false);
+        });
     };
 
     const periksa = (e) => {
@@ -50,16 +55,24 @@ export default function AuditReply({ laporan: a, onKirim }) {
             </FormKolom>
 
             <FormKolom id="status-audit" label="Ubah status (opsional)" petunjuk={statusBaru ? undefined : 'Biarkan bila status tidak berubah.'}>
-                <select id="status-audit" value={statusBaru} onChange={(e) => setStatusBaru(e.target.value)} className={`${kelasInput(false)} h-11`}>
-                    <option value="">Tidak ubah status (tetap {STATUS_AUDIT[a.status].label})</option>
-                    {pilihan.map((s) => <option key={s} value={s}>{STATUS_AUDIT[s].label}</option>)}
-                </select>
+                <Select2
+                    id="status-audit"
+                    value={statusBaru}
+                    onChange={setStatusBaru}
+                    options={[
+                        { value: '', label: `Tidak ubah status (tetap ${STATUS_AUDIT[a.status].label})` },
+                        ...pilihan.map((s) => ({ value: s, label: STATUS_AUDIT[s].label })),
+                    ]}
+                    placeholder={`Tidak ubah status (tetap ${STATUS_AUDIT[a.status].label})`}
+                    size="lg"
+                    triggerClassName="bg-white"
+                />
             </FormKolom>
 
             <div className="flex justify-end">
-                <button type="submit" disabled={!isi.trim()} className={tombolUtama}>
+                <button type="submit" disabled={memproses || !isi.trim()} className={tombolUtama}>
                     <Send className="h-4 w-4" aria-hidden="true" />
-                    Kirim Tanggapan
+                    {memproses ? 'Mengirim…' : 'Kirim Tanggapan'}
                 </button>
             </div>
 
@@ -72,8 +85,8 @@ export default function AuditReply({ laporan: a, onKirim }) {
                     Pelapor akan melihat perubahan ini dan tanggapan Anda.
                 </p>
                 <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                    <button type="button" onClick={() => setKonfirmasi(false)} className={tombolSekunder}>Periksa lagi</button>
-                    <button type="button" onClick={kirim} className={tombolUtama}>Ya, ubah status</button>
+                    <button type="button" onClick={() => setKonfirmasi(false)} disabled={memproses} className={tombolSekunder}>Periksa lagi</button>
+                    <button type="button" onClick={kirim} disabled={memproses} className={tombolUtama}>{memproses ? 'Mengirim…' : 'Ya, ubah status'}</button>
                 </div>
             </Dialog>
         </form>

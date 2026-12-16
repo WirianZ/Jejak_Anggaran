@@ -2,12 +2,13 @@
 
 namespace App\Support;
 
+use App\Models\Surat;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * Daftar isian khusus tiap jenis surat (isi kolom JSON `pengajuan_surat.data`).
- * Kunci luar = surat.id_surat. Nanti dipakai juga untuk form warga dan template surat,
- * jadi menambah atau mengubah isian cukup di sini.
+ * Jenis bawaan (ID 1–6) memakai daftar LABEL di bawah; jenis surat baru otomatis membaca kolom `surat.isian`.
  */
 class FieldSurat
 {
@@ -52,6 +53,72 @@ class FieldSurat
         ],
     ];
 
+    /** @return array<int, array{key: string, label: string, tipe: string, wajib: bool}> */
+    public static function untukForm(Surat $surat): array
+    {
+        $id = (int) $surat->id_surat;
+        if (isset(self::LABEL[$id])) {
+            $hasil = [];
+            foreach (self::LABEL[$id] as $key => $label) {
+                $tipe = str_starts_with($key, 'tanggal_')
+                    ? 'Tanggal'
+                    : (in_array($key, ['penghasilan_bulanan', 'jumlah_tanggungan'], true) ? 'Angka' : 'Teks');
+                $hasil[] = ['key' => $key, 'label' => $label, 'tipe' => $tipe, 'wajib' => true];
+            }
+
+            return $hasil;
+        }
+
+        $isian = is_array($surat->isian) ? $surat->isian : [];
+        $hasil = [];
+        $dipakai = [];
+        foreach ($isian as $i => $item) {
+            $label = trim((string) ($item['label'] ?? ''));
+            if ($label === '') {
+                continue;
+            }
+            $dasar = Str::slug($label, '_') ?: 'isian_'.($i + 1);
+            $key = $dasar;
+            $n = 2;
+            while (in_array($key, $dipakai, true)) {
+                $key = "{$dasar}_{$n}";
+                $n++;
+            }
+            $dipakai[] = $key;
+            $hasil[] = [
+                'key' => $key,
+                'label' => $label,
+                'tipe' => in_array($item['tipe'] ?? 'Teks', ['Teks', 'Angka', 'Tanggal'], true) ? $item['tipe'] : 'Teks',
+                'wajib' => (bool) ($item['wajib'] ?? true),
+            ];
+        }
+
+        return $hasil;
+    }
+
+    /** @return array<int, array{label: string, nilai: string}> */
+    public static function rincianUntukSurat(Surat $surat, ?array $data): array
+    {
+        $data ??= [];
+        $baris = [];
+
+        foreach (self::untukForm($surat) as $field) {
+            $kunci = $field['key'];
+            if (isset($data[$kunci]) && $data[$kunci] !== '') {
+                $baris[] = ['label' => $field['label'], 'nilai' => self::format($kunci, $data[$kunci], $field['tipe'])];
+            }
+            unset($data[$kunci]);
+        }
+
+        foreach ($data as $kunci => $nilai) {
+            if (is_scalar($nilai) && $nilai !== '') {
+                $baris[] = ['label' => ucfirst(str_replace('_', ' ', (string) $kunci)), 'nilai' => (string) $nilai];
+            }
+        }
+
+        return $baris;
+    }
+
     /** @return array<int, array{label: string, nilai: string}> */
     public static function rincian(int $idSurat, ?array $data): array
     {
@@ -75,9 +142,9 @@ class FieldSurat
         return $baris;
     }
 
-    private static function format(string $kunci, mixed $nilai): string
+    private static function format(string $kunci, mixed $nilai, ?string $tipe = null): string
     {
-        if (str_starts_with($kunci, 'tanggal_')) {
+        if ($tipe === 'Tanggal' || str_starts_with($kunci, 'tanggal_')) {
             try {
                 return Carbon::parse($nilai)->locale('id')->translatedFormat('j F Y');
             } catch (\Throwable) {

@@ -77,14 +77,14 @@ export default function MenuSearch() {
                 aria-controls="hasil-cari-menu"
                 aria-autocomplete="list"
                 aria-activedescendant={buka && hasil[sorot] ? `cari-menu-${hasil[sorot].id}` : undefined}
-                className="h-10 w-full rounded-xl border border-transparent bg-surface pl-9 pr-14 text-sm text-navy placeholder:text-body focus:border-primary focus:bg-white focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40"
+                className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-14 text-[13px] text-slate-900 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/35"
             />
-            <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-md bg-white px-1.5 py-0.5 text-[10px] font-semibold text-body ring-1 ring-line" aria-hidden="true">
+            <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-500" aria-hidden="true">
                 {mac ? '⌘ K' : 'Ctrl K'}
             </kbd>
 
             {buka && (
-                <ul id="hasil-cari-menu" role="listbox" aria-label="Hasil pencarian menu" className="absolute left-0 right-0 top-[calc(100%+8px)] z-40 max-h-72 overflow-y-auto rounded-2xl border border-line bg-white p-1.5 shadow-[0_20px_44px_-18px_rgba(24,50,75,0.35)]">
+                <ul id="hasil-cari-menu" role="listbox" aria-label="Hasil pencarian menu" className="absolute left-0 right-0 top-[calc(100%+8px)] z-40 max-h-72 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg shadow-slate-900/10">
                     {hasil.length ? (
                         hasil.map((m, i) => {
                             const Ikon = m.ikon;
@@ -97,16 +97,16 @@ export default function MenuSearch() {
                                     onMouseEnter={() => setSorot(i)}
                                     onMouseDown={(e) => e.preventDefault()}
                                     onClick={() => pergi(m)}
-                                    className={`flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold text-navy ${i === sorot ? 'bg-soft' : ''}`}
+                                    className={`flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-semibold text-slate-800 transition-colors ${i === sorot ? 'bg-blue-50 text-blue-700' : 'hover:bg-slate-50'}`}
                                 >
-                                    <Ikon className="h-4 w-4 shrink-0 text-cta" aria-hidden="true" />
+                                    <Ikon className="h-4 w-4 shrink-0 text-blue-600" aria-hidden="true" />
                                     <span className="truncate">{m.label}</span>
-                                    <span className="ml-auto text-[11px] font-medium text-body">{m.grup}</span>
+                                    <span className="ml-auto shrink-0 text-[11px] font-medium text-slate-400">{m.grup}</span>
                                 </li>
                             );
                         })
                     ) : (
-                        <li className="px-3 py-3 text-sm text-body">Menu tidak ditemukan.</li>
+                        <li className="px-3 py-3 text-[13px] text-slate-500">Menu tidak ditemukan.</li>
                     )}
                 </ul>
             )}

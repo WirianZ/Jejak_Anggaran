@@ -20,11 +20,11 @@ class TemplateSurat
 
     public static function ada(int $idSurat): bool
     {
-        return isset(self::VIEW[$idSurat]);
+        return isset(self::VIEW[$idSurat]) || view()->exists('surat.umum');
     }
 
     public static function view(int $idSurat): ?string
     {
-        return self::VIEW[$idSurat] ?? null;
+        return self::VIEW[$idSurat] ?? (view()->exists('surat.umum') ? 'surat.umum' : null);
     }
 }

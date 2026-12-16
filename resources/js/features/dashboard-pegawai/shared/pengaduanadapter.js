@@ -21,22 +21,36 @@ function satu(p) {
     const nama = p.user?.nama_lengkap ?? 'Warga';
     const status = STATUS_PENGADUAN[p.status] ? p.status : 'baru';
 
+    const kode = `ADU-${tahun}-${String(id).padStart(4, '0')}`;
+
     return {
-        kode: `ADU-${tahun}-${String(id).padStart(4, '0')}`,
+        kode,
         subjek: p.judul ?? '(tanpa judul)',
         deskripsi: p.isi ?? '',
         kategori: KATEGORI_PENGADUAN.includes(p.kategori) ? p.kategori : 'Lainnya',
         tanggal: tgl(p.created_at),
         status,
         diarsipkan: Boolean(p.diarsipkan),
-        ditangani_oleh: null,
+        ditangani_oleh: p.ditangani_oleh ?? null,
         pelapor: { nama: p.anonim ? 'Pelapor anonim' : nama, nik: '', hp: '', anonim: Boolean(p.anonim) },
-        lampiran: [],
-        komunikasi: p.tanggapan
-            ? [{ id: `t${id}`, dari: 'pegawai', nama: 'Pegawai', waktu: jam(p.updated_at), isi: p.tanggapan }]
+        lampiran: Array.isArray(p.lampiran)
+            ? p.lampiran.map((l) => ({
+                id: l.id ?? '',
+                nama: l.nama ?? 'lampiran',
+                tipe: l.tipe ?? 'dokumen',
+                ukuran: l.ukuran ?? '',
+                url: l.id ? `/dashboard/pegawai/pengaduan/${encodeURIComponent(kode)}/lampiran/${encodeURIComponent(l.id)}` : null,
+            }))
             : [],
-        riwayat: [{ id: `d${id}`, waktu: jam(p.created_at), jenis: 'dibuat', oleh: nama, keterangan: 'Laporan diterima sistem.' }],
-        penolakan: null,
+        komunikasi: Array.isArray(p.komunikasi) && p.komunikasi.length > 0
+            ? p.komunikasi
+            : p.tanggapan
+                ? [{ id: `t${id}`, dari: 'pegawai', nama: p.ditangani_oleh ?? 'Pegawai', waktu: jam(p.updated_at), isi: p.tanggapan }]
+                : [],
+        riwayat: Array.isArray(p.riwayat) && p.riwayat.length > 0
+            ? p.riwayat
+            : [{ id: `d${id}`, waktu: jam(p.created_at), jenis: 'dibuat', oleh: p.anonim ? 'Pelapor anonim' : nama, keterangan: 'Laporan diterima sistem.' }],
+        penolakan: p.penolakan ?? null,
     };
 }
 

@@ -19,21 +19,21 @@ function StatChip({ icon: Icon, value, label }) {
 
 export default function RadarHeader({ projectCount, photoCount, onUploadClick }) {
     return (
-        <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
-            <div className="max-w-xl">
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#D5E5F4] bg-soft px-3 py-1.5">
-                    <span className="h-[6px] w-[6px] rounded-full bg-primary-dark" aria-hidden="true" />
-                    <span className="text-[11px] font-bold tracking-[0.08em] text-navy">RADAR PEMBANGUNAN</span>
+        <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+            <div className="max-w-2xl">
+                <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1.5">
+                    <span className="h-[6px] w-[6px] rounded-full bg-blue-600" aria-hidden="true" />
+                    <span className="text-[11px] font-bold tracking-[0.06em] text-blue-800">RADAR PEMBANGUNAN</span>
                 </div>
 
                 <h2
                     id="radar-title"
-                    className="mt-3 text-balance text-[clamp(20px,2.3vw,28px)] font-extrabold leading-[1.1] tracking-[-0.03em] text-navy"
+                    className="mt-4 text-balance text-2xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-3xl lg:text-4xl"
                 >
-                    Pantau Pembangunan <span className="text-primary-dark">Langsung dari Lokasinya</span>
+                    Pantau Pembangunan <span className="text-blue-600">Langsung dari Lokasinya</span>
                 </h2>
 
-                <p className="mt-2 text-[13px] leading-[1.6] text-body">
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
                     Lihat titik proyek yang sedang dikerjakan di peta desa, cek kemajuan dan serapan
                     anggarannya, lalu bantu awasi dengan mengunggah foto kondisi di lapangan.
                 </p>

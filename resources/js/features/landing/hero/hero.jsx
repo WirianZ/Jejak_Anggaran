@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Link } from '@inertiajs/react';
 import {
     FileSearch, Scale, ClipboardList, ArrowRight, Search, MailCheck,
     Inbox, ShieldCheck, Cog, BadgeCheck, LifeBuoy, Lock, Check,
@@ -66,7 +65,7 @@ function TrackCard() {
         <section
             id="lacak-berkas"
             aria-labelledby="lacak-title"
-            className="relative flex w-full max-w-[460px] flex-col rounded-[18px] border border-line bg-white p-5 shadow-[0_30px_60px_-28px_rgba(24,50,75,0.35),0_2px_8px_rgba(24,50,75,0.06)]"
+            className="relative flex w-full max-w-[480px] flex-col rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-[0_20px_50px_-24px_rgba(15,23,42,0.16),0_1px_3px_rgba(15,23,42,0.06)]"
         >
             <div className="flex items-center justify-between gap-3">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D5E5F4] bg-soft px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-navy">
@@ -223,51 +222,51 @@ function TrackCard() {
 
 export default function Hero() {
     return (
-        <section aria-label="Beranda" className="relative overflow-hidden bg-gradient-to-b from-white to-surface">
+        <section aria-label="Beranda" className="relative overflow-hidden border-b border-slate-200/80 bg-slate-50">
             <HeroBackdrop />
 
-            <div className="relative mx-auto flex max-w-[1280px] flex-wrap items-center gap-8 px-5 pb-6 pt-6 sm:px-10 lg:gap-14 lg:pb-4 lg:pt-6">
+            <div className="relative mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-20">
                 {/* Kolom kiri */}
-                <div className="min-w-0 max-w-[580px] flex-[1_1_440px]">
-                    <div className="hero-in inline-flex items-center gap-2 rounded-full border border-[#D5E5F4] bg-soft px-3 py-1.5" style={{ '--d': '100ms' }}>
-                        <span className="h-[6px] w-[6px] rounded-full bg-primary-dark" aria-hidden="true" />
-                        <span className="text-[11px] font-bold tracking-[0.08em] text-navy">TRANSPARANSI ANGGARAN PUBLIK</span>
+                <div className="min-w-0 lg:col-span-7">
+                    <div className="hero-in inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1.5" style={{ '--d': '100ms' }}>
+                        <span className="h-[6px] w-[6px] rounded-full bg-blue-600" aria-hidden="true" />
+                        <span className="text-[11px] font-bold tracking-[0.06em] text-blue-800">TRANSPARANSI ANGGARAN PUBLIK</span>
                     </div>
 
-                    <h1 className="hero-in mt-5 text-balance text-[clamp(30px,min(3.6vw,6vh),50px)] font-extrabold leading-[1.1] tracking-[-0.03em] text-navy" style={{ '--d': '220ms' }}>
-                        Mengawal <span className="text-primary-dark">Anggaran</span>, Membangun{' '}
-                        <span className="text-primary-dark">Transparansi.</span>
+                    <h1 className="hero-in mt-5 text-balance text-3xl font-extrabold leading-[1.12] tracking-tight text-slate-900 sm:text-5xl lg:text-[54px]" style={{ '--d': '220ms' }}>
+                        Mengawal <span className="text-blue-600">Anggaran</span>, Membangun{' '}
+                        <span className="text-blue-600">Transparansi.</span>
                     </h1>
 
-                    <p className="hero-in mt-5 max-w-[500px] text-[15px] leading-[1.6] text-body" style={{ '--d': '340ms' }}>
+                    <p className="hero-in mt-5 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base lg:text-lg" style={{ '--d': '340ms' }}>
                         Periksa kewajaran anggaran proyek publik, pahami rincian biaya, dan dorong transparansi dengan analisis yang lebih mudah.
                     </p>
 
-                    <div className="hero-in mt-7 flex flex-wrap gap-3" style={{ '--d': '460ms' }}>
-                        <a href="#layanan-surat" className={btnPrimary}>
+                    <div className="hero-in mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap" style={{ '--d': '460ms' }}>
+                        <a href="#layanan-surat" className={`${btnPrimary} w-full sm:w-auto`}>
                             Ajukan Surat Mandiri
                             <ArrowRight className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
                         </a>
-                        <Link href="/transparansi-dana-desa" className={btnSecondary}>
+                        <a href="#transparansi-anggaran" className={`${btnSecondary} w-full sm:w-auto`}>
                             Transparansi Dana Desa
-                        </Link>
+                        </a>
                     </div>
 
                     {/* 3 fitur dalam satu baris */}
-                    <ul className="hero-in mt-6 flex flex-nowrap items-center gap-x-5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ '--d': '580ms' }}>
+                    <ul className="hero-in mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-slate-200/80 pt-6" style={{ '--d': '580ms' }}>
                         {BENEFITS.map(({ label, icon: Icon }) => (
                             <li key={label} className="flex shrink-0 items-center gap-2">
-                                <span className="grid h-7 w-7 place-items-center rounded-lg bg-soft text-primary-dark" aria-hidden="true">
-                                    <Icon className="h-3.5 w-3.5" strokeWidth={1.9} />
+                                <span className="grid h-8 w-8 place-items-center rounded-lg bg-blue-50 text-blue-600" aria-hidden="true">
+                                    <Icon className="h-4 w-4" strokeWidth={1.9} />
                                 </span>
-                                <span className="whitespace-nowrap text-xs font-semibold text-navy">{label}</span>
+                                <span className="whitespace-nowrap text-xs font-semibold text-slate-700 sm:text-[13px]">{label}</span>
                             </li>
                         ))}
                     </ul>
                 </div>
 
                 {/* Kolom kanan: form lacak pengajuan surat */}
-                <div className="hero-in relative flex min-w-0 max-w-[600px] flex-[1_1_380px] justify-center lg:justify-end" style={{ '--d': '300ms' }}>
+                <div className="hero-in relative flex min-w-0 justify-center lg:col-span-5 lg:justify-end" style={{ '--d': '300ms' }}>
                     <TrackCard />
                 </div>
             </div>

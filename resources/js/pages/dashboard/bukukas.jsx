@@ -13,7 +13,13 @@ export default function BukuKas() {
         <>
             <Head title="Buku Kas - Praja Hub" />
             <EmployeeLayout aktif="buku-kas" judul="Buku Kas">
-                <BukuKasSection awal={contoh ? TRANSAKSI_CONTOH : props.transaksi} anggaran={props.anggaran ?? ANGGARAN} namaPegawai={props.pegawai?.nama ?? 'Pegawai'} contoh={contoh} />
+                <BukuKasSection
+                    awal={contoh ? TRANSAKSI_CONTOH : props.transaksi}
+                    anggaran={props.anggaran ?? ANGGARAN}
+                    daftarTahun={props.daftarTahun}
+                    namaPegawai={props.pegawai?.nama ?? 'Pegawai'}
+                    contoh={contoh}
+                />
             </EmployeeLayout>
         </>
     );
